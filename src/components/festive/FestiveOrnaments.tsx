@@ -3,104 +3,258 @@
 import { motion } from "framer-motion";
 import { cn } from "@/lib/utils/cn";
 
-interface FairyBulb {
+interface GarlandBulb {
+  id: string;
   leftPct: number;
   topPx: number;
   sizePx: number;
   tone: "gold" | "ivory" | "burgundy";
   durationSec: number;
   delaySec: number;
-  hideOnMobile?: boolean;
+}
+
+interface HangingCharm {
+  id: string;
+  leftPct: number;
+  wireTopPx: number;
+  dropPx: number;
+  kind: "gold-bauble" | "burgundy-bauble" | "star";
+  swayDurationSec: number;
+  swayDelaySec: number;
 }
 
 /**
- * Curated bulb positions computed directly along the four downward catenary
- * swags (`M0 0 Q180 18 360 0 Q540 18 720 0 Q900 18 1080 0 Q1260 18 1440 0`).
- * Every bulb rests directly on the wire with natural size & phase variation.
+ * Desktop 4-swag catenary geometry (viewBox 1440 x 64):
+ * Path: M0 6 Q180 42 360 6 Q540 42 720 6 Q900 42 1080 6 Q1260 42 1440 6
+ * For each 25% swag span (u in [0,1]): y(u) = 6 + 2 * u * (1 - u) * 36
+ *   u = 0.22 -> y ≈ 18.4px
+ *   u = 0.50 -> y = 24.0px
+ *   u = 0.78 -> y ≈ 18.4px
+ *   pinch (u = 0/1) -> y = 6.0px
  */
-const FAIRY_BULBS: readonly FairyBulb[] = [
+const DESKTOP_BULBS: readonly GarlandBulb[] = [
   // Swag 1 (0% – 25%)
-  { leftPct: 5, topPx: 6, sizePx: 6, tone: "gold", durationSec: 3.1, delaySec: 0.0 },
-  { leftPct: 12.5, topPx: 9, sizePx: 8, tone: "ivory", durationSec: 3.8, delaySec: 0.9 },
-  { leftPct: 20, topPx: 6, sizePx: 7, tone: "burgundy", durationSec: 4.4, delaySec: 1.6, hideOnMobile: true },
+  { id: "d1", leftPct: 5.5, topPx: 18, sizePx: 6, tone: "gold", durationSec: 3.2, delaySec: 0.0 },
+  { id: "d2", leftPct: 12.5, topPx: 24, sizePx: 8, tone: "ivory", durationSec: 3.9, delaySec: 0.8 },
+  { id: "d3", leftPct: 19.5, topPx: 18, sizePx: 6, tone: "gold", durationSec: 3.4, delaySec: 1.7 },
   // Pinch 1
-  { leftPct: 25, topPx: 1, sizePx: 5, tone: "gold", durationSec: 2.9, delaySec: 0.5, hideOnMobile: true },
+  { id: "d4", leftPct: 25, topPx: 6, sizePx: 5, tone: "burgundy", durationSec: 4.3, delaySec: 0.4 },
   // Swag 2 (25% – 50%)
-  { leftPct: 30, topPx: 6, sizePx: 7, tone: "ivory", durationSec: 4.1, delaySec: 2.1, hideOnMobile: true },
-  { leftPct: 37.5, topPx: 9, sizePx: 8, tone: "gold", durationSec: 3.3, delaySec: 1.1 },
-  { leftPct: 45, topPx: 6, sizePx: 6, tone: "ivory", durationSec: 3.6, delaySec: 2.4, hideOnMobile: true },
+  { id: "d5", leftPct: 30.5, topPx: 18, sizePx: 6, tone: "ivory", durationSec: 3.7, delaySec: 2.1 },
+  { id: "d6", leftPct: 37.5, topPx: 24, sizePx: 8, tone: "gold", durationSec: 3.0, delaySec: 1.1 },
+  { id: "d7", leftPct: 44.5, topPx: 18, sizePx: 6, tone: "ivory", durationSec: 3.6, delaySec: 2.5 },
   // Pinch 2 (Center)
-  { leftPct: 50, topPx: 1, sizePx: 6, tone: "burgundy", durationSec: 4.6, delaySec: 0.7 },
+  { id: "d8", leftPct: 50, topPx: 6, sizePx: 6, tone: "gold", durationSec: 4.1, delaySec: 0.7 },
   // Swag 3 (50% – 75%)
-  { leftPct: 55, topPx: 6, sizePx: 7, tone: "gold", durationSec: 3.0, delaySec: 1.8, hideOnMobile: true },
-  { leftPct: 62.5, topPx: 9, sizePx: 8, tone: "ivory", durationSec: 3.9, delaySec: 0.3 },
-  { leftPct: 70, topPx: 6, sizePx: 6, tone: "gold", durationSec: 2.8, delaySec: 1.4, hideOnMobile: true },
+  { id: "d9", leftPct: 55.5, topPx: 18, sizePx: 6, tone: "gold", durationSec: 3.3, delaySec: 1.9 },
+  { id: "d10", leftPct: 62.5, topPx: 24, sizePx: 8, tone: "ivory", durationSec: 3.8, delaySec: 0.3 },
+  { id: "d11", leftPct: 69.5, topPx: 18, sizePx: 6, tone: "gold", durationSec: 2.9, delaySec: 1.4 },
   // Pinch 3
-  { leftPct: 75, topPx: 1, sizePx: 5, tone: "burgundy", durationSec: 4.2, delaySec: 2.2, hideOnMobile: true },
+  { id: "d12", leftPct: 75, topPx: 6, sizePx: 5, tone: "burgundy", durationSec: 4.5, delaySec: 2.2 },
   // Swag 4 (75% – 100%)
-  { leftPct: 80, topPx: 6, sizePx: 7, tone: "ivory", durationSec: 3.5, delaySec: 0.6, hideOnMobile: true },
-  { leftPct: 87.5, topPx: 9, sizePx: 8, tone: "gold", durationSec: 3.2, delaySec: 1.9 },
-  { leftPct: 95, topPx: 6, sizePx: 6, tone: "ivory", durationSec: 3.7, delaySec: 1.2 },
+  { id: "d13", leftPct: 80.5, topPx: 18, sizePx: 6, tone: "ivory", durationSec: 3.5, delaySec: 0.6 },
+  { id: "d14", leftPct: 87.5, topPx: 24, sizePx: 8, tone: "gold", durationSec: 3.1, delaySec: 1.8 },
+  { id: "d15", leftPct: 94.5, topPx: 18, sizePx: 6, tone: "ivory", durationSec: 3.7, delaySec: 1.2 },
+];
+
+const DESKTOP_CHARMS: readonly HangingCharm[] = [
+  { id: "c1", leftPct: 12.5, wireTopPx: 24, dropPx: 14, kind: "gold-bauble", swayDurationSec: 5.8, swayDelaySec: 0.0 },
+  { id: "c2", leftPct: 37.5, wireTopPx: 24, dropPx: 13, kind: "burgundy-bauble", swayDurationSec: 6.4, swayDelaySec: 0.7 },
+  { id: "c3", leftPct: 50.0, wireTopPx: 6, dropPx: 18, kind: "star", swayDurationSec: 5.2, swayDelaySec: 0.3 },
+  { id: "c4", leftPct: 62.5, wireTopPx: 24, dropPx: 14, kind: "gold-bauble", swayDurationSec: 6.1, swayDelaySec: 1.1 },
+  { id: "c5", leftPct: 87.5, wireTopPx: 24, dropPx: 13, kind: "burgundy-bauble", swayDurationSec: 5.5, swayDelaySec: 0.5 },
 ];
 
 /**
- * Luxury festive fairy-light garland suspended seamlessly from the bottom edge
- * of the site header (transparent container, overflow-visible so soft radial
- * bulb halos are never clipped into a horizontal seam).
+ * Simplified 2-swag mobile garland (viewBox 400 x 44):
+ * Path: M0 5 Q100 31 200 5 Q300 31 400 5
+ * u = 0.25 -> y ≈ 14.8px, u = 0.50 -> y = 18px
  */
-export function FestiveFairyLights() {
+const MOBILE_BULBS: readonly GarlandBulb[] = [
+  { id: "m1", leftPct: 12.5, topPx: 15, sizePx: 6, tone: "gold", durationSec: 3.2, delaySec: 0.0 },
+  { id: "m2", leftPct: 25, topPx: 18, sizePx: 7, tone: "ivory", durationSec: 3.9, delaySec: 0.9 },
+  { id: "m3", leftPct: 37.5, topPx: 15, sizePx: 6, tone: "burgundy", durationSec: 4.3, delaySec: 1.6 },
+  { id: "m4", leftPct: 50, topPx: 5, sizePx: 6, tone: "gold", durationSec: 3.5, delaySec: 0.4 },
+  { id: "m5", leftPct: 62.5, topPx: 15, sizePx: 6, tone: "ivory", durationSec: 3.8, delaySec: 2.0 },
+  { id: "m6", leftPct: 75, topPx: 18, sizePx: 7, tone: "gold", durationSec: 3.1, delaySec: 1.1 },
+  { id: "m7", leftPct: 87.5, topPx: 15, sizePx: 6, tone: "ivory", durationSec: 3.6, delaySec: 1.8 },
+];
+
+/**
+ * Dedicated full-width festive garland strip in normal document flow directly
+ * beneath SiteHeader. Shares the exact canonical `#10231D` (Midnight Forest)
+ * background as the header so header + garland appear as one seamless,
+ * borderless luxury festive architectural unit with zero hero-image bleed.
+ */
+export function FestiveGarlandStrip() {
   return (
     <div
       aria-hidden="true"
       data-testid="festive-fairy-lights"
-      className="pointer-events-none absolute inset-x-0 top-full h-7 overflow-visible"
+      className="pointer-events-none relative z-30 h-[44px] w-full select-none bg-midnight-forest sm:h-[64px]"
     >
-      {/* Four gentle downward catenary swags emerging seamlessly from header bottom */}
-      <svg
-        viewBox="0 0 1440 28"
-        preserveAspectRatio="none"
-        className="absolute inset-x-0 top-0 h-7 w-full overflow-visible"
-      >
-        <path
-          d="M0 0 Q180 18 360 0 Q540 18 720 0 Q900 18 1080 0 Q1260 18 1440 0"
-          fill="none"
-          stroke="#D8B878"
-          strokeOpacity="0.34"
-          strokeWidth="1.1"
-        />
-      </svg>
+      {/* Desktop & Tablet 4-Swag Garland */}
+      <div className="relative hidden h-full w-full sm:block">
+        <svg
+          viewBox="0 0 1440 64"
+          preserveAspectRatio="none"
+          className="absolute inset-0 h-full w-full"
+        >
+          <path
+            d="M0 6 Q180 42 360 6 Q540 42 720 6 Q900 42 1080 6 Q1260 42 1440 6"
+            fill="none"
+            stroke="#D8B878"
+            strokeOpacity="0.42"
+            strokeWidth="1.25"
+          />
+        </svg>
 
-      {FAIRY_BULBS.map((bulb) => (
-        <span
-          key={bulb.leftPct}
-          style={{
-            left: `${bulb.leftPct}%`,
-            top: `${bulb.topPx}px`,
-            width: `${bulb.sizePx}px`,
-            height: `${bulb.sizePx}px`,
-            animationDuration: `${bulb.durationSec}s`,
-            animationDelay: `${bulb.delaySec}s`,
-          }}
-          className={cn(
-            "ff-bulb-glow absolute -translate-x-1/2 -translate-y-1/2 rounded-full",
-            bulb.hideOnMobile && "hidden sm:block",
-            bulb.tone === "gold" &&
-              "bg-champagne-gold shadow-[0_0_12px_3px_rgba(216,184,120,0.85)]",
-            bulb.tone === "ivory" &&
-              "bg-snow-white shadow-[0_0_12px_3px_rgba(255,253,248,0.82)]",
-            bulb.tone === "burgundy" &&
-              "bg-velvet-burgundy ring-1 ring-champagne-gold/85 shadow-[0_0_12px_3px_rgba(216,184,120,0.58)]",
-          )}
-        />
-      ))}
+        {DESKTOP_BULBS.map((bulb) => (
+          <span
+            key={bulb.id}
+            style={{
+              left: `${bulb.leftPct}%`,
+              top: `${bulb.topPx}px`,
+              width: `${bulb.sizePx}px`,
+              height: `${bulb.sizePx}px`,
+              animationDuration: `${bulb.durationSec}s`,
+              animationDelay: `${bulb.delaySec}s`,
+            }}
+            className={cn(
+              "ff-bulb-glow absolute rounded-full",
+              bulb.tone === "gold" &&
+                "bg-champagne-gold shadow-[0_0_12px_3px_rgba(216,184,120,0.82)]",
+              bulb.tone === "ivory" &&
+                "bg-snow-white shadow-[0_0_11px_2px_rgba(255,253,248,0.78)]",
+              bulb.tone === "burgundy" &&
+                "bg-velvet-burgundy ring-1 ring-champagne-gold/85 shadow-[0_0_10px_2px_rgba(216,184,120,0.55)]",
+            )}
+          />
+        ))}
+
+        {DESKTOP_CHARMS.map((charm) => (
+          <motion.div
+            key={charm.id}
+            style={{
+              left: `${charm.leftPct}%`,
+              top: `${charm.wireTopPx}px`,
+            }}
+            animate={{ rotate: [-2.4, 2.4, -2.4] }}
+            transition={{
+              duration: charm.swayDurationSec,
+              delay: charm.swayDelaySec,
+              repeat: Infinity,
+              ease: "easeInOut",
+            }}
+            className="absolute -translate-x-1/2 origin-top"
+          >
+            <div
+              className="mx-auto w-px bg-champagne-gold/45"
+              style={{ height: `${charm.dropPx}px` }}
+            />
+            {charm.kind === "star" ? (
+              <svg
+                width="16"
+                height="16"
+                viewBox="0 0 16 16"
+                fill="none"
+                className="-mt-0.5 drop-shadow-[0_0_6px_rgba(216,184,120,0.7)]"
+              >
+                <path
+                  d="M8 0.5L9.7 5.8L15 7.5L9.7 9.2L8 14.5L6.3 9.2L1 7.5L6.3 5.8L8 0.5Z"
+                  fill="#D8B878"
+                />
+              </svg>
+            ) : (
+              <svg
+                width="18"
+                height="20"
+                viewBox="0 0 18 20"
+                fill="none"
+                className="-mt-0.5"
+              >
+                <rect x="6.5" y="0" width="5" height="3" rx="1" fill="#D8B878" />
+                <circle
+                  cx="9"
+                  cy="11"
+                  r="7.2"
+                  fill={
+                    charm.kind === "gold-bauble"
+                      ? "url(#garlandGold)"
+                      : "url(#garlandBurgundy)"
+                  }
+                  stroke="#D8B878"
+                  strokeOpacity="0.65"
+                  strokeWidth="0.9"
+                />
+                <circle cx="6.8" cy="8.5" r="1.5" fill="#FFFDF8" fillOpacity="0.45" />
+                <defs>
+                  <radialGradient id="garlandGold" cx="0.35" cy="0.3" r="0.75">
+                    <stop offset="0%" stopColor="#F8F2E8" stopOpacity="0.9" />
+                    <stop offset="50%" stopColor="#D8B878" />
+                    <stop offset="100%" stopColor="#18372C" />
+                  </radialGradient>
+                  <radialGradient id="garlandBurgundy" cx="0.35" cy="0.3" r="0.75">
+                    <stop offset="0%" stopColor="#D8B878" stopOpacity="0.55" />
+                    <stop offset="48%" stopColor="#5C1728" />
+                    <stop offset="100%" stopColor="#111827" />
+                  </radialGradient>
+                </defs>
+              </svg>
+            )}
+          </motion.div>
+        ))}
+      </div>
+
+      {/* Simplified Airy 2-Swag Mobile Garland */}
+      <div className="relative h-full w-full sm:hidden">
+        <svg
+          viewBox="0 0 400 44"
+          preserveAspectRatio="none"
+          className="absolute inset-0 h-full w-full"
+        >
+          <path
+            d="M0 5 Q100 31 200 5 Q300 31 400 5"
+            fill="none"
+            stroke="#D8B878"
+            strokeOpacity="0.4"
+            strokeWidth="1.15"
+          />
+        </svg>
+
+        {MOBILE_BULBS.map((bulb) => (
+          <span
+            key={bulb.id}
+            style={{
+              left: `${bulb.leftPct}%`,
+              top: `${bulb.topPx}px`,
+              width: `${bulb.sizePx}px`,
+              height: `${bulb.sizePx}px`,
+              animationDuration: `${bulb.durationSec}s`,
+              animationDelay: `${bulb.delaySec}s`,
+            }}
+            className={cn(
+              "ff-bulb-glow absolute rounded-full",
+              bulb.tone === "gold" &&
+                "bg-champagne-gold shadow-[0_0_10px_2px_rgba(216,184,120,0.8)]",
+              bulb.tone === "ivory" &&
+                "bg-snow-white shadow-[0_0_10px_2px_rgba(255,253,248,0.75)]",
+              bulb.tone === "burgundy" &&
+                "bg-velvet-burgundy ring-1 ring-champagne-gold/80 shadow-[0_0_9px_2px_rgba(216,184,120,0.5)]",
+            )}
+          />
+        ))}
+      </div>
     </div>
   );
 }
 
+/** Backwards-compatible alias for existing imports & tests. */
+export const FestiveFairyLights = FestiveGarlandStrip;
+
 /**
- * Architectural hanging Christmas baubles (Champagne Gold & Velvet Burgundy)
- * suspended from top corners of hero/reveal sections. Gently sway via GPU
- * transforms and never overlap readable text or controls.
+ * Architectural hanging Christmas baubles for standalone ceremonial cards
+ * (such as the recipient gift reveal view).
  */
 export function HangingOrnaments({ className }: { className?: string }) {
   return (
@@ -111,167 +265,44 @@ export function HangingOrnaments({ className }: { className?: string }) {
         className,
       )}
     >
-      {/* Left Cluster */}
-      <div className="flex items-start gap-6">
+      <div className="flex items-start gap-5">
         <motion.svg
-          width="36"
-          height="108"
-          viewBox="0 0 36 108"
+          width="30"
+          height="84"
+          viewBox="0 0 30 84"
           fill="none"
           className="origin-top"
-          animate={{ rotate: [-2.2, 2.2, -2.2] }}
-          transition={{ duration: 6.5, repeat: Infinity, ease: "easeInOut" }}
+          animate={{ rotate: [-2, 2, -2] }}
+          transition={{ duration: 6.2, repeat: Infinity, ease: "easeInOut" }}
         >
-          <line
-            x1="18"
-            y1="0"
-            x2="18"
-            y2="68"
-            stroke="#D8B878"
-            strokeOpacity="0.45"
-            strokeWidth="1"
-          />
-          <rect x="14" y="66" width="8" height="5" rx="1.5" fill="#D8B878" />
-          <circle
-            cx="18"
-            cy="86"
-            r="15"
-            fill="url(#ornamentGold)"
-            stroke="#D8B878"
-            strokeOpacity="0.65"
-            strokeWidth="1"
-          />
-          <path
-            d="M18 76L19.6 81.2L25 82.8L19.6 84.4L18 89.6L16.4 84.4L11 82.8L16.4 81.2L18 76Z"
-            fill="#FFFDF8"
-            fillOpacity="0.7"
-          />
+          <line x1="15" y1="0" x2="15" y2="50" stroke="#D8B878" strokeOpacity="0.42" strokeWidth="1" />
+          <rect x="12" y="48" width="6" height="4" rx="1" fill="#D8B878" />
+          <circle cx="15" cy="64" r="12" fill="url(#ornGold2)" stroke="#D8B878" strokeOpacity="0.6" strokeWidth="1" />
           <defs>
-            <radialGradient id="ornamentGold" cx="0.35" cy="0.3" r="0.75">
+            <radialGradient id="ornGold2" cx="0.35" cy="0.3" r="0.75">
               <stop offset="0%" stopColor="#F8F2E8" stopOpacity="0.85" />
-              <stop offset="45%" stopColor="#D8B878" />
+              <stop offset="48%" stopColor="#D8B878" />
               <stop offset="100%" stopColor="#18372C" />
-            </radialGradient>
-          </defs>
-        </motion.svg>
-
-        <motion.svg
-          width="28"
-          height="78"
-          viewBox="0 0 28 78"
-          fill="none"
-          className="origin-top"
-          animate={{ rotate: [2, -2, 2] }}
-          transition={{
-            duration: 5.4,
-            delay: 0.6,
-            repeat: Infinity,
-            ease: "easeInOut",
-          }}
-        >
-          <line
-            x1="14"
-            y1="0"
-            x2="14"
-            y2="48"
-            stroke="#D8B878"
-            strokeOpacity="0.38"
-            strokeWidth="1"
-          />
-          <rect x="11" y="46" width="6" height="4" rx="1" fill="#D8B878" />
-          <circle
-            cx="14"
-            cy="61"
-            r="11.5"
-            fill="url(#ornamentBurgundy)"
-            stroke="#D8B878"
-            strokeOpacity="0.55"
-            strokeWidth="1"
-          />
-          <defs>
-            <radialGradient id="ornamentBurgundy" cx="0.35" cy="0.3" r="0.75">
-              <stop offset="0%" stopColor="#D8B878" stopOpacity="0.55" />
-              <stop offset="45%" stopColor="#5C1728" />
-              <stop offset="100%" stopColor="#10231D" />
             </radialGradient>
           </defs>
         </motion.svg>
       </div>
 
-      {/* Right Cluster */}
-      <div className="flex items-start gap-6">
+      <div className="flex items-start gap-5">
         <motion.svg
-          width="26"
-          height="74"
-          viewBox="0 0 26 74"
+          width="30"
+          height="80"
+          viewBox="0 0 30 80"
           fill="none"
           className="origin-top"
-          animate={{ rotate: [-1.8, 1.8, -1.8] }}
-          transition={{
-            duration: 5.8,
-            delay: 0.3,
-            repeat: Infinity,
-            ease: "easeInOut",
-          }}
+          animate={{ rotate: [2, -2, 2] }}
+          transition={{ duration: 6.6, delay: 0.7, repeat: Infinity, ease: "easeInOut" }}
         >
-          <line
-            x1="13"
-            y1="0"
-            x2="13"
-            y2="46"
-            stroke="#D8B878"
-            strokeOpacity="0.4"
-            strokeWidth="1"
-          />
-          <path
-            d="M13 46L15.4 53.2L23 55.6L15.4 58L13 65.2L10.6 58L3 55.6L10.6 53.2L13 46Z"
-            fill="#D8B878"
-            fillOpacity="0.85"
-          />
-        </motion.svg>
-
-        <motion.svg
-          width="34"
-          height="100"
-          viewBox="0 0 34 100"
-          fill="none"
-          className="origin-top"
-          animate={{ rotate: [2.1, -2.1, 2.1] }}
-          transition={{
-            duration: 6.8,
-            delay: 0.9,
-            repeat: Infinity,
-            ease: "easeInOut",
-          }}
-        >
-          <line
-            x1="17"
-            y1="0"
-            x2="17"
-            y2="62"
-            stroke="#D8B878"
-            strokeOpacity="0.45"
-            strokeWidth="1"
-          />
-          <rect
-            x="13.5"
-            y="60"
-            width="7"
-            height="4.5"
-            rx="1.2"
-            fill="#D8B878"
-          />
-          <circle
-            cx="17"
-            cy="79"
-            r="14"
-            fill="url(#ornamentBurgundyR)"
-            stroke="#D8B878"
-            strokeOpacity="0.65"
-            strokeWidth="1"
-          />
+          <line x1="15" y1="0" x2="15" y2="46" stroke="#D8B878" strokeOpacity="0.42" strokeWidth="1" />
+          <rect x="12" y="44" width="6" height="4" rx="1" fill="#D8B878" />
+          <circle cx="15" cy="60" r="12" fill="url(#ornBurg2)" stroke="#D8B878" strokeOpacity="0.6" strokeWidth="1" />
           <defs>
-            <radialGradient id="ornamentBurgundyR" cx="0.32" cy="0.28" r="0.78">
+            <radialGradient id="ornBurg2" cx="0.35" cy="0.3" r="0.75">
               <stop offset="0%" stopColor="#F8F2E8" stopOpacity="0.45" />
               <stop offset="48%" stopColor="#5C1728" />
               <stop offset="100%" stopColor="#111827" />

@@ -4,7 +4,7 @@ import Image from "next/image";
 import { motion } from "framer-motion";
 import { ArrowRight, Sparkles } from "lucide-react";
 import { Container } from "@/components/design-system/Container";
-import { FESTIVE_EASE, HangingOrnaments } from "@/components/festive";
+import { FESTIVE_EASE } from "@/components/festive";
 import { StyledLink } from "@/components/ui/Link";
 import { HeroTreeLights } from "./HeroTreeLights";
 
@@ -56,10 +56,7 @@ export function HeroSection() {
         }}
       />
 
-      {/* Swaying architectural champagne-gold & velvet-burgundy Christmas ornaments */}
-      <HangingOrnaments />
-
-      <Container className="relative py-20 sm:py-28 lg:py-36">
+      <Container className="relative py-16 sm:py-24 lg:py-32">
         <motion.div
           initial={{ opacity: 0, y: 16 }}
           animate={{ opacity: 1, y: 0 }}

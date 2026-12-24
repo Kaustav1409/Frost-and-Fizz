@@ -3,6 +3,7 @@ import { Cormorant, Lato, Source_Code_Pro } from "next/font/google";
 import type { ReactNode } from "react";
 import { BRAND } from "@/components/design-system/tokens";
 import {
+  FestiveGarlandStrip,
   GlobalSnowfall,
   SantaGloveCursorProvider,
 } from "@/components/festive";
@@ -61,6 +62,7 @@ export default function RootLayout({ children }: { children: ReactNode }) {
                 Skip to main content
               </a>
               <SiteHeader />
+              <FestiveGarlandStrip />
               <main id="main-content" className="relative z-10 flex-1">
                 {children}
               </main>

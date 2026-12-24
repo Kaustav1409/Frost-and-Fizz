@@ -1,5 +1,9 @@
 export { GlobalSnowfall } from "./GlobalSnowfall";
-export { FestiveFairyLights, HangingOrnaments } from "./FestiveOrnaments";
+export {
+  FestiveFairyLights,
+  FestiveGarlandStrip,
+  HangingOrnaments,
+} from "./FestiveOrnaments";
 export {
   SantaGloveCursorProvider,
   useSantaCursor,

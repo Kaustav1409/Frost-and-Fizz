@@ -1,16 +1,12 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { usePathname } from "next/navigation";
 import { AnimatePresence, motion } from "framer-motion";
 import { Menu, X } from "lucide-react";
 import { BrandWordmark } from "@/components/design-system/BrandWordmark";
 import { Container } from "@/components/design-system/Container";
-import {
-  FESTIVE_EASE,
-  FestiveFairyLights,
-  FestiveSoundToggle,
-} from "@/components/festive";
+import { FESTIVE_EASE, FestiveSoundToggle } from "@/components/festive";
 import { StyledLink } from "@/components/ui/Link";
 import { cn } from "@/lib/utils/cn";
 
@@ -25,11 +21,22 @@ const PRIMARY_NAV_ITEMS = [
 export function SiteHeader() {
   const pathname = usePathname();
   const [mobileOpen, setMobileOpen] = useState(false);
+  const [scrolled, setScrolled] = useState(false);
+
+  useEffect(() => {
+    const onScroll = () => {
+      setScrolled(window.scrollY > 12);
+    };
+    onScroll();
+    window.addEventListener("scroll", onScroll, { passive: true });
+    return () => window.removeEventListener("scroll", onScroll);
+  }, []);
 
   return (
     <header
       className={cn(
-        "sticky top-0 z-40 bg-midnight-forest/92 backdrop-blur-md",
+        "sticky top-0 z-40 w-full bg-midnight-forest transition-shadow duration-200",
+        scrolled && "shadow-[0_6px_24px_rgba(17,24,39,0.55)]",
         mobileOpen && "border-b border-champagne-gold/15",
       )}
     >
@@ -111,7 +118,7 @@ export function SiteHeader() {
             animate={{ opacity: 1, height: "auto" }}
             exit={{ opacity: 0, height: 0 }}
             transition={{ duration: 0.25, ease: FESTIVE_EASE }}
-            className="overflow-hidden border-t border-champagne-gold/15 bg-midnight-forest/98 px-5 lg:hidden"
+            className="overflow-hidden border-t border-champagne-gold/15 bg-midnight-forest px-5 lg:hidden"
           >
             <div className="mx-auto flex max-w-7xl flex-col gap-1.5 py-5">
               {PRIMARY_NAV_ITEMS.map((item) => (
@@ -139,7 +146,7 @@ export function SiteHeader() {
                   href="/create"
                   variant="pill-primary"
                   onClick={() => setMobileOpen(false)}
-                  className={cn("w-full justify-center")}
+                  className="w-full justify-center"
                 >
                   Create Your Gift
                 </StyledLink>
@@ -171,8 +178,6 @@ export function SiteHeader() {
           </motion.nav>
         )}
       </AnimatePresence>
-      {/* Refined festive fairy-light garland hanging gracefully below the header */}
-      {!mobileOpen && <FestiveFairyLights />}
     </header>
   );
 }
