@@ -27,8 +27,7 @@ export function SiteHeader() {
   const [mobileOpen, setMobileOpen] = useState(false);
 
   return (
-    <header className="sticky top-0 z-40 border-b border-champagne-gold/20 bg-midnight-forest/90 backdrop-blur-md">
-      <FestiveFairyLights />
+    <header className="sticky top-0 z-40 border-b border-champagne-gold/20 bg-midnight-forest/92 backdrop-blur-md">
       <Container className="flex items-center justify-between gap-4 py-4">
         <BrandWordmark size="sm" href="/" className="shrink-0" />
 
@@ -167,6 +166,8 @@ export function SiteHeader() {
           </motion.nav>
         )}
       </AnimatePresence>
+      {/* Refined festive fairy-light garland hanging gracefully below the header */}
+      {!mobileOpen && <FestiveFairyLights />}
     </header>
   );
 }

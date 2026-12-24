@@ -6,55 +6,60 @@ import { cn } from "@/lib/utils/cn";
 interface FairyBulb {
   leftPct: number;
   topPx: number;
+  sizePx: number;
   tone: "gold" | "ivory" | "burgundy";
   durationSec: number;
   delaySec: number;
+  hideOnMobile?: boolean;
 }
 
+/**
+ * Curated catenary bulb positions aligned along the delicate scalloped garland
+ * wire hanging immediately beneath the site header. Alternate bulbs hide on
+ * narrow mobile screens for an airy, uncluttered silhouette.
+ */
 const FAIRY_BULBS: readonly FairyBulb[] = [
-  { leftPct: 3, topPx: 5, tone: "gold", durationSec: 2.6, delaySec: 0.0 },
-  { leftPct: 9, topPx: 9, tone: "ivory", durationSec: 3.4, delaySec: 0.7 },
-  { leftPct: 15, topPx: 10, tone: "burgundy", durationSec: 4.1, delaySec: 1.3 },
-  { leftPct: 21, topPx: 7, tone: "gold", durationSec: 2.9, delaySec: 0.4 },
-  { leftPct: 27, topPx: 4, tone: "ivory", durationSec: 3.7, delaySec: 1.9 },
-  { leftPct: 33, topPx: 8, tone: "gold", durationSec: 2.4, delaySec: 0.9 },
-  { leftPct: 39, topPx: 11, tone: "ivory", durationSec: 3.2, delaySec: 2.1 },
-  { leftPct: 45, topPx: 8, tone: "burgundy", durationSec: 4.3, delaySec: 0.5 },
-  { leftPct: 51, topPx: 5, tone: "gold", durationSec: 2.7, delaySec: 1.5 },
-  { leftPct: 57, topPx: 9, tone: "ivory", durationSec: 3.5, delaySec: 0.2 },
-  { leftPct: 63, topPx: 11, tone: "gold", durationSec: 2.3, delaySec: 1.8 },
-  { leftPct: 69, topPx: 7, tone: "burgundy", durationSec: 3.9, delaySec: 1.1 },
-  { leftPct: 75, topPx: 4, tone: "gold", durationSec: 3.1, delaySec: 2.4 },
-  { leftPct: 81, topPx: 8, tone: "ivory", durationSec: 2.8, delaySec: 0.6 },
-  { leftPct: 87, topPx: 10, tone: "gold", durationSec: 3.6, delaySec: 1.7 },
-  { leftPct: 93, topPx: 7, tone: "burgundy", durationSec: 4.0, delaySec: 0.8 },
-  { leftPct: 97, topPx: 4, tone: "ivory", durationSec: 2.5, delaySec: 2.0 },
+  { leftPct: 4, topPx: 8, sizePx: 7, tone: "gold", durationSec: 3.1, delaySec: 0.0 },
+  { leftPct: 10.5, topPx: 14, sizePx: 8, tone: "ivory", durationSec: 3.8, delaySec: 0.9, hideOnMobile: true },
+  { leftPct: 17, topPx: 12, sizePx: 7, tone: "burgundy", durationSec: 4.4, delaySec: 1.6 },
+  { leftPct: 24, topPx: 6, sizePx: 6, tone: "gold", durationSec: 2.9, delaySec: 0.5, hideOnMobile: true },
+  { leftPct: 31, topPx: 13, sizePx: 8, tone: "ivory", durationSec: 4.1, delaySec: 2.1 },
+  { leftPct: 37.5, topPx: 15, sizePx: 7, tone: "gold", durationSec: 3.3, delaySec: 1.1, hideOnMobile: true },
+  { leftPct: 44, topPx: 9, sizePx: 6, tone: "ivory", durationSec: 3.6, delaySec: 2.4 },
+  { leftPct: 50, topPx: 14, sizePx: 8, tone: "burgundy", durationSec: 4.6, delaySec: 0.7, hideOnMobile: true },
+  { leftPct: 56.5, topPx: 12, sizePx: 7, tone: "gold", durationSec: 3.0, delaySec: 1.8 },
+  { leftPct: 63, topPx: 7, sizePx: 6, tone: "ivory", durationSec: 3.9, delaySec: 0.3, hideOnMobile: true },
+  { leftPct: 69.5, topPx: 14, sizePx: 8, tone: "gold", durationSec: 2.8, delaySec: 1.4 },
+  { leftPct: 76, topPx: 13, sizePx: 7, tone: "burgundy", durationSec: 4.2, delaySec: 2.2, hideOnMobile: true },
+  { leftPct: 83, topPx: 8, sizePx: 7, tone: "ivory", durationSec: 3.5, delaySec: 0.6 },
+  { leftPct: 89.5, topPx: 14, sizePx: 8, tone: "gold", durationSec: 3.2, delaySec: 1.9, hideOnMobile: true },
+  { leftPct: 96, topPx: 9, sizePx: 7, tone: "ivory", durationSec: 3.7, delaySec: 1.2 },
 ];
 
 /**
- * Premium staggered Christmas fairy-light garland along the top edge of the
- * site header. Each bulb dims and brightens on its own staggered cadence with
- * a warm glow halo in Palette A (Champagne Gold, Snow White, Velvet Burgundy).
+ * Luxury festive fairy-light garland suspended immediately BELOW the site header,
+ * bridging the header and hero/page canvas without cluttering the top edge or
+ * reducing hero height. Respects prefers-reduced-motion and pointer-events-none.
  */
 export function FestiveFairyLights() {
   return (
     <div
       aria-hidden="true"
       data-testid="festive-fairy-lights"
-      className="pointer-events-none absolute inset-x-0 top-0 h-5 overflow-hidden"
+      className="pointer-events-none absolute inset-x-0 top-full h-7 overflow-hidden"
     >
-      {/* Delicate scalloped golden filament wire */}
+      {/* Delicate scalloped golden catenary wire attached to the header's bottom edge */}
       <svg
-        viewBox="0 0 1200 20"
+        viewBox="0 0 1440 28"
         preserveAspectRatio="none"
-        className="absolute inset-x-0 top-0 h-4 w-full"
+        className="absolute inset-x-0 top-0 h-6 w-full"
       >
         <path
-          d="M0 3 Q150 15 300 4 T600 4 T900 4 T1200 4"
+          d="M0 1 Q180 20 360 2 T720 2 T1080 2 T1440 2"
           fill="none"
           stroke="#D8B878"
-          strokeOpacity="0.28"
-          strokeWidth="1"
+          strokeOpacity="0.34"
+          strokeWidth="1.1"
         />
       </svg>
 
@@ -64,17 +69,20 @@ export function FestiveFairyLights() {
           style={{
             left: `${bulb.leftPct}%`,
             top: `${bulb.topPx}px`,
+            width: `${bulb.sizePx}px`,
+            height: `${bulb.sizePx}px`,
             animationDuration: `${bulb.durationSec}s`,
             animationDelay: `${bulb.delaySec}s`,
           }}
           className={cn(
-            "ff-bulb-glow absolute h-2 w-2 -translate-x-1/2 rounded-full",
+            "ff-bulb-glow absolute -translate-x-1/2 rounded-full",
+            bulb.hideOnMobile && "hidden sm:block",
             bulb.tone === "gold" &&
-              "bg-champagne-gold shadow-[0_0_10px_2px_rgba(216,184,120,0.9)]",
+              "bg-champagne-gold shadow-[0_0_12px_3px_rgba(216,184,120,0.85)]",
             bulb.tone === "ivory" &&
-              "bg-snow-white shadow-[0_0_10px_2px_rgba(255,253,248,0.85)]",
+              "bg-snow-white shadow-[0_0_12px_3px_rgba(255,253,248,0.82)]",
             bulb.tone === "burgundy" &&
-              "bg-velvet-burgundy ring-1 ring-champagne-gold/80 shadow-[0_0_10px_2px_rgba(216,184,120,0.6)]",
+              "bg-velvet-burgundy ring-1 ring-champagne-gold/85 shadow-[0_0_12px_3px_rgba(216,184,120,0.58)]",
           )}
         />
       ))}
