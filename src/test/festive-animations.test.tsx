@@ -1,3 +1,4 @@
+import { StrictMode } from "react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
@@ -218,12 +219,140 @@ describe("Phase 5.1 Festive Animation, Lighting & Synchronized Audio", () => {
     );
 
     render(<GlobalSnowfall />);
-    expect(fakeCtx.clearRect).toHaveBeenCalledTimes(1);
+    expect(fakeCtx.clearRect).toHaveBeenCalled();
     expect(rafSpy).not.toHaveBeenCalled();
 
     vi.stubGlobal("matchMedia", origMatchMedia);
     getContextSpy.mockRestore();
     rafSpy.mockRestore();
+  });
+
+  it("recovers cleanly across visibilitychange, pageshow, resize, live reduced-motion toggle, and StrictMode", () => {
+    const createFakeCtx = () =>
+      ({
+        setTransform: vi.fn(),
+        clearRect: vi.fn(),
+        beginPath: vi.fn(),
+        arc: vi.fn(),
+        fill: vi.fn(),
+        stroke: vi.fn(),
+        moveTo: vi.fn(),
+        lineTo: vi.fn(),
+        save: vi.fn(),
+        restore: vi.fn(),
+        translate: vi.fn(),
+        rotate: vi.fn(),
+        createRadialGradient: vi.fn(() => ({ addColorStop: vi.fn() })),
+      }) as unknown as CanvasRenderingContext2D;
+
+    const fakeCtx = createFakeCtx();
+    const getContextSpy = vi
+      .spyOn(HTMLCanvasElement.prototype, "getContext")
+      .mockReturnValue(fakeCtx);
+
+    let nextId = 1;
+    const activeFrames = new Map<number, FrameRequestCallback>();
+    const rafSpy = vi
+      .spyOn(window, "requestAnimationFrame")
+      .mockImplementation((cb) => {
+        const id = nextId++;
+        activeFrames.set(id, cb);
+        return id;
+      });
+    const cancelSpy = vi
+      .spyOn(window, "cancelAnimationFrame")
+      .mockImplementation((id) => {
+        activeFrames.delete(id);
+      });
+
+    let reducedMatches = false;
+    const motionListeners: Array<() => void> = [];
+    const origMatchMedia = window.matchMedia;
+    vi.stubGlobal(
+      "matchMedia",
+      vi.fn().mockImplementation((query: string) => ({
+        get matches() {
+          return query.includes("prefers-reduced-motion: reduce")
+            ? reducedMatches
+            : false;
+        },
+        media: query,
+        addEventListener: (_: string, fn: () => void) => {
+          if (query.includes("prefers-reduced-motion: reduce")) {
+            motionListeners.push(fn);
+          }
+        },
+        removeEventListener: (_: string, fn: () => void) => {
+          const idx = motionListeners.indexOf(fn);
+          if (idx >= 0) motionListeners.splice(idx, 1);
+        },
+      })),
+    );
+
+    // 1. StrictMode double-mount must leave exactly ONE active rAF loop
+    const { unmount } = render(
+      <StrictMode>
+        <GlobalSnowfall />
+      </StrictMode>,
+    );
+    const canvas = screen.getByTestId("global-snowfall-canvas");
+    expect(activeFrames.size).toBe(1);
+    expect(canvas.dataset.snowfallState).toBe("running");
+
+    // 2. Tab hidden pauses and cancels active frame
+    Object.defineProperty(document, "hidden", {
+      configurable: true,
+      get: () => true,
+    });
+    Object.defineProperty(document, "visibilityState", {
+      configurable: true,
+      get: () => "hidden",
+    });
+    document.dispatchEvent(new Event("visibilitychange"));
+    expect(activeFrames.size).toBe(0);
+    expect(canvas.dataset.snowfallState).toBe("paused");
+
+    // 3. Tab visible via pageshow restarts single loop cleanly
+    Object.defineProperty(document, "hidden", {
+      configurable: true,
+      get: () => false,
+    });
+    Object.defineProperty(document, "visibilityState", {
+      configurable: true,
+      get: () => "visible",
+    });
+    window.dispatchEvent(new Event("pageshow"));
+    expect(activeFrames.size).toBe(1);
+    expect(canvas.dataset.snowfallState).toBe("running");
+
+    // 4. Resize redraws immediately and preserves single active loop
+    const clearsBeforeResize = (fakeCtx.clearRect as ReturnType<typeof vi.fn>)
+      .mock.calls.length;
+    window.dispatchEvent(new Event("resize"));
+    expect(
+      (fakeCtx.clearRect as ReturnType<typeof vi.fn>).mock.calls.length,
+    ).toBeGreaterThan(clearsBeforeResize);
+    expect(activeFrames.size).toBe(1);
+
+    // 5. Live reduced-motion ON -> stops loop; OFF -> restarts loop cleanly
+    reducedMatches = true;
+    motionListeners.forEach((fn) => fn());
+    expect(activeFrames.size).toBe(0);
+    expect(canvas.dataset.snowfallState).toBe("reduced-motion");
+
+    reducedMatches = false;
+    motionListeners.forEach((fn) => fn());
+    expect(activeFrames.size).toBe(1);
+    expect(canvas.dataset.snowfallState).toBe("running");
+
+    // 6. Unmount cancels pending frame cleanly
+    unmount();
+    expect(activeFrames.size).toBe(0);
+
+    vi.stubGlobal("matchMedia", origMatchMedia);
+    getContextSpy.mockRestore();
+    rafSpy.mockRestore();
+    cancelSpy.mockRestore();
   });
 
   it("applies accessible hover and keyboard focus-visible classes on interactive CTAs and nav links", () => {

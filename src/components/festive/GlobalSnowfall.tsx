@@ -73,11 +73,12 @@ function createFlake(
 /**
  * Shared full-website multi-depth Canvas snowfall.
  * - Mounted once in RootLayout so snow continues seamlessly across routes
- * - Frame-rate independent delta-time gravity from above viewport to below
- * - 3 cinematic depth layers + occasional glowing champagne-gold flakes
- * - Reduced flake count on mobile viewports
- * - Automatically pauses rAF when tab is hidden
- * - Renders a serene static starlight/snow frame under prefers-reduced-motion
+ * - Single-owner requestAnimationFrame lifecycle with explicit start/stop state
+ * - Recovers automatically from page refresh, bfcache pageshow, tab visibility
+ *   changes, window focus, viewport resizes, and live prefers-reduced-motion toggles
+ * - Frame-rate independent clamped delta-time gravity (no post-pause teleporting)
+ * - 3 cinematic depth layers at restrained text-safe opacity (0.12–0.44)
+ * - Cleanly cancels pending frames and removes all listeners on unmount
  */
 export function GlobalSnowfall() {
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
@@ -92,29 +93,74 @@ export function GlobalSnowfall() {
       "(prefers-reduced-motion: reduce)",
     );
 
-    let width = window.innerWidth;
-    let height = window.innerHeight;
-    let dpr = Math.min(window.devicePixelRatio || 1, 2);
-    let flakes: Flake[] = [];
-    let rafId = 0;
+    let disposed = false;
+    let running = false;
+    let rafId: number | null = null;
     let lastTime = 0;
-    let paused = document.hidden;
+    let width = 0;
+    let height = 0;
+    let dpr = 1;
+    let flakes: Flake[] = [];
 
-    const setupSize = () => {
-      width = window.innerWidth;
-      height = window.innerHeight;
+    const isPageVisible = () =>
+      document.visibilityState !== "hidden" && !document.hidden;
+
+    const shouldAnimate = () =>
+      !disposed && isPageVisible() && !reducedMotionQuery.matches;
+
+    const getViewportSize = () => {
+      const nextWidth = Math.max(
+        window.innerWidth || 0,
+        document.documentElement?.clientWidth || 0,
+      );
+      const nextHeight = Math.max(
+        window.innerHeight || 0,
+        document.documentElement?.clientHeight || 0,
+      );
+      return { nextWidth, nextHeight };
+    };
+
+    const setupSize = (preservePositions: boolean) => {
+      const { nextWidth, nextHeight } = getViewportSize();
+      if (nextWidth <= 0 || nextHeight <= 0) return false;
+
+      const prevWidth = width;
+      const prevHeight = height;
+      width = nextWidth;
+      height = nextHeight;
       dpr = Math.min(window.devicePixelRatio || 1, 2);
+
       canvas.width = Math.floor(width * dpr);
       canvas.height = Math.floor(height * dpr);
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
 
       const targetCount = width < 768 ? 32 : width < 1280 ? 56 : 76;
-      flakes = Array.from({ length: targetCount }, (_, i) =>
-        createFlake(width, height, i, false),
-      );
+
+      if (preservePositions && flakes.length > 0 && prevWidth > 0 && prevHeight > 0) {
+        const scaleX = width / prevWidth;
+        const scaleY = height / prevHeight;
+        for (let i = 0; i < flakes.length; i++) {
+          flakes[i]!.x = Math.min(width, Math.max(0, flakes[i]!.x * scaleX));
+          flakes[i]!.y = Math.min(height, Math.max(0, flakes[i]!.y * scaleY));
+        }
+        if (flakes.length < targetCount) {
+          for (let i = flakes.length; i < targetCount; i++) {
+            flakes.push(createFlake(width, height, i, false));
+          }
+        } else if (flakes.length > targetCount) {
+          flakes.length = targetCount;
+        }
+      } else {
+        flakes = Array.from({ length: targetCount }, (_, i) =>
+          createFlake(width, height, i, false),
+        );
+      }
+
+      return true;
     };
 
     const drawFrame = (nowMs: number, dtSec: number, animate: boolean) => {
+      if (width <= 0 || height <= 0) return;
       ctx.clearRect(0, 0, width, height);
       const tSec = nowMs * 0.001;
 
@@ -215,57 +261,106 @@ export function GlobalSnowfall() {
       }
     };
 
-    setupSize();
-
-    const tick = (now: number) => {
-      if (paused || reducedMotionQuery.matches) return;
-      const dtSec = lastTime > 0 ? Math.min((now - lastTime) / 1000, 0.05) : 0.016;
-      lastTime = now;
-      drawFrame(now, dtSec, true);
-      rafId = window.requestAnimationFrame(tick);
+    const stopLoop = (reason: "paused" | "reduced-motion") => {
+      if (rafId !== null) {
+        window.cancelAnimationFrame(rafId);
+        rafId = null;
+      }
+      running = false;
+      lastTime = 0;
+      canvas.dataset.snowfallState = reason;
     };
 
-    if (reducedMotionQuery.matches) {
-      drawFrame(0, 0, false);
-    } else {
-      lastTime = 0;
-      rafId = window.requestAnimationFrame(tick);
-    }
-
-    const handleResize = () => {
-      setupSize();
-      if (reducedMotionQuery.matches) {
-        drawFrame(0, 0, false);
+    const tick = (now: number) => {
+      rafId = null;
+      if (!shouldAnimate()) {
+        stopLoop(reducedMotionQuery.matches ? "reduced-motion" : "paused");
+        return;
+      }
+      if (width <= 0 || height <= 0) {
+        setupSize(false);
+      }
+      const dtSec =
+        lastTime > 0 ? Math.min(Math.max((now - lastTime) / 1000, 0), 0.05) : 0.016;
+      lastTime = now;
+      drawFrame(now, dtSec, true);
+      if (shouldAnimate() && running) {
+        rafId = window.requestAnimationFrame(tick);
       }
     };
 
-    const handleVisibility = () => {
-      paused = document.hidden;
-      if (!paused && !reducedMotionQuery.matches) {
+    const startLoop = () => {
+      if (disposed) return;
+      if (width <= 0 || height <= 0) {
+        setupSize(false);
+      }
+      if (reducedMotionQuery.matches) {
+        stopLoop("reduced-motion");
+        drawFrame(0, 0, false);
+        return;
+      }
+      if (!isPageVisible()) {
+        stopLoop("paused");
+        return;
+      }
+      if (running && rafId !== null) return;
+      // Ensure any stale frame is cancelled before starting the single owned loop
+      if (rafId !== null) {
         window.cancelAnimationFrame(rafId);
-        lastTime = 0;
-        rafId = window.requestAnimationFrame(tick);
+        rafId = null;
+      }
+      running = true;
+      lastTime = 0;
+      canvas.dataset.snowfallState = "running";
+      rafId = window.requestAnimationFrame(tick);
+    };
+
+    // Initial setup + immediate paint so canvas is never blank on first frame
+    if (setupSize(false)) {
+      drawFrame(0, 0, false);
+    }
+    startLoop();
+
+    const handleResize = () => {
+      if (disposed) return;
+      if (setupSize(true)) {
+        drawFrame(performance.now(), 0, false);
+      }
+      startLoop();
+    };
+
+    const handleVisibilityOrWake = () => {
+      if (disposed) return;
+      if (shouldAnimate()) {
+        startLoop();
+      } else {
+        stopLoop(reducedMotionQuery.matches ? "reduced-motion" : "paused");
       }
     };
 
     const handleMotionChange = () => {
-      window.cancelAnimationFrame(rafId);
+      if (disposed) return;
       if (reducedMotionQuery.matches) {
+        stopLoop("reduced-motion");
         drawFrame(0, 0, false);
-      } else if (!document.hidden) {
-        lastTime = 0;
-        rafId = window.requestAnimationFrame(tick);
+      } else {
+        startLoop();
       }
     };
 
     window.addEventListener("resize", handleResize, { passive: true });
-    document.addEventListener("visibilitychange", handleVisibility);
+    window.addEventListener("pageshow", handleVisibilityOrWake);
+    window.addEventListener("focus", handleVisibilityOrWake);
+    document.addEventListener("visibilitychange", handleVisibilityOrWake);
     reducedMotionQuery.addEventListener("change", handleMotionChange);
 
     return () => {
-      window.cancelAnimationFrame(rafId);
+      disposed = true;
+      stopLoop("paused");
       window.removeEventListener("resize", handleResize);
-      document.removeEventListener("visibilitychange", handleVisibility);
+      window.removeEventListener("pageshow", handleVisibilityOrWake);
+      window.removeEventListener("focus", handleVisibilityOrWake);
+      document.removeEventListener("visibilitychange", handleVisibilityOrWake);
       reducedMotionQuery.removeEventListener("change", handleMotionChange);
     };
   }, []);
