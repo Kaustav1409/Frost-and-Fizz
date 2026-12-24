@@ -16,10 +16,10 @@ export interface StyledLinkProps
 const linkVariants: Record<StyledLinkVariant, string> = {
   inline:
     "rounded-md text-champagne-gold underline decoration-champagne-gold/40 underline-offset-4 transition-colors hover:text-snow-white hover:decoration-snow-white",
-  nav: "rounded-md text-sm font-medium text-warm-ivory/85 transition-colors hover:text-champagne-gold",
-  pill: "inline-flex items-center justify-center gap-2 rounded-full border border-champagne-gold/45 bg-deep-evergreen/80 font-semibold tracking-wide text-warm-ivory transition-all duration-200 hover:border-champagne-gold hover:bg-deep-evergreen",
+  nav: "ff-hover-nav rounded-md text-sm font-medium text-warm-ivory/85 transition-colors hover:text-champagne-gold",
+  pill: "ff-hover-cta inline-flex items-center justify-center gap-2 rounded-full border border-champagne-gold/45 bg-deep-evergreen/80 font-semibold tracking-wide text-warm-ivory hover:border-champagne-gold hover:bg-deep-evergreen",
   "pill-primary":
-    "inline-flex items-center justify-center gap-2 rounded-full bg-champagne-gold font-semibold tracking-wide text-midnight-forest transition-all duration-200 hover:bg-warm-ivory ff-gold-halo",
+    "ff-hover-cta inline-flex items-center justify-center gap-2 rounded-full bg-champagne-gold font-semibold tracking-wide text-midnight-forest hover:bg-warm-ivory ff-gold-halo",
 };
 
 const pillSizes: Record<StyledLinkSize, string> = {

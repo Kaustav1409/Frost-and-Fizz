@@ -35,6 +35,13 @@ const GARLAND_BULB_OVERLAYS: readonly GarlandBulbOverlay[] = [
   { id: "b13", leftPct: 94.73, topPct: 44.17, tone: "ivory", durationSec: 3.6, delaySec: 1.1, sparkle: true },
 ];
 
+const GARLAND_JEWEL_ACCENTS = [
+  // Two velvet-burgundy pinch jewels & center hanging gold star shimmer
+  { id: "j1", leftPct: 25.05, topPct: 24.5, kind: "burgundy" as const, durationSec: 4.6, delaySec: 0.6 },
+  { id: "j2", leftPct: 75.05, topPct: 24.5, kind: "burgundy" as const, durationSec: 4.9, delaySec: 2.1 },
+  { id: "star", leftPct: 50.05, topPct: 58.5, kind: "star" as const, durationSec: 3.8, delaySec: 1.2 },
+] as const;
+
 const GARLAND_SRC = "/images/festive/transparent-christmas-garland.png";
 
 function GarlandSegment({
@@ -88,12 +95,33 @@ function GarlandSegment({
                   animationDuration: `${+(bulb.durationSec * 1.15).toFixed(2)}s`,
                   animationDelay: `${+(delay + 0.35).toFixed(2)}s`,
                   background:
-                    "radial-gradient(circle, rgba(255,253,248,0.95) 0%, rgba(255,253,248,0) 70%)",
+                    "radial-gradient(circle, rgba(255,253,248,0.96) 0%, rgba(255,253,248,0) 70%)",
                 }}
-                className="ff-garland-sparkle absolute aspect-square w-[0.7%] rounded-full"
+                className="ff-garland-sparkle absolute aspect-square w-[0.75%] rounded-full"
               />
             )}
           </span>
+        );
+      })}
+
+      {/* Restrained velvet-burgundy pinch shimmer & center hanging star glint */}
+      {GARLAND_JEWEL_ACCENTS.map((accent) => {
+        const delay = +(accent.delaySec + phaseOffsetSec).toFixed(2);
+        return (
+          <span
+            key={accent.id}
+            style={{
+              left: `${accent.leftPct}%`,
+              top: `${accent.topPct}%`,
+              animationDuration: `${accent.durationSec}s`,
+              animationDelay: `${delay}s`,
+              background:
+                accent.kind === "burgundy"
+                  ? "radial-gradient(circle, rgba(216,184,120,0.45) 0%, rgba(92,23,40,0.5) 45%, rgba(92,23,40,0) 76%)"
+                  : "radial-gradient(circle, rgba(255,253,248,0.82) 0%, rgba(216,184,120,0.42) 44%, rgba(216,184,120,0) 74%)",
+            }}
+            className="ff-garland-jewel pointer-events-none absolute aspect-square w-[1.8%] rounded-full"
+          />
         );
       })}
     </div>

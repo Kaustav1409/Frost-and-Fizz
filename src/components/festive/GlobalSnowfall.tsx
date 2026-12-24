@@ -11,9 +11,11 @@ interface Flake {
   swayAmp: number; // sinusoidal sway px/s
   swayFreq: number;
   phase: number;
+  rotation: number;
+  rotSpeed: number; // radians per second for subtle crystalline glint
   opacity: number;
   gold: boolean;
-  glow: boolean;
+  crystal: boolean;
   layer: 0 | 1 | 2; // 0=far background, 1=midground, 2=near foreground
 }
 
@@ -24,43 +26,46 @@ function createFlake(
   spawnAbove: boolean,
 ): Flake {
   const layer = (index % 3) as 0 | 1 | 2;
-  const gold = index % 8 === 0;
-  const glow = gold || index % 5 === 0;
+  const gold = index % 9 === 0;
+  const crystal = layer === 2 && index % 4 === 0;
 
   const radius =
     layer === 0
-      ? 1.0 + Math.random() * 0.8
+      ? 0.9 + Math.random() * 0.7
       : layer === 1
-        ? 1.7 + Math.random() * 1.0
-        : 2.5 + Math.random() * 1.6;
+        ? 1.6 + Math.random() * 0.95
+        : 2.3 + Math.random() * 1.45;
 
-  // Noticeable, graceful continuous downward gravity (pixels per second)
+  // Frame-rate independent continuous downward gravity (pixels per second)
   const speedY =
     layer === 0
-      ? 22 + Math.random() * 16
+      ? 18 + Math.random() * 14
       : layer === 1
-        ? 40 + Math.random() * 22
-        : 64 + Math.random() * 32;
+        ? 34 + Math.random() * 20
+        : 54 + Math.random() * 28;
 
+  // Restrained, text-safe cinematic opacity ranges by depth layer
   const opacity =
     layer === 0
-      ? 0.28 + Math.random() * 0.18
+      ? 0.12 + Math.random() * 0.14 // 0.12–0.26
       : layer === 1
-        ? 0.48 + Math.random() * 0.24
-        : 0.68 + Math.random() * 0.24;
+        ? 0.2 + Math.random() * 0.16 // 0.20–0.36
+        : 0.28 + Math.random() * 0.16; // 0.28–0.44
 
   return {
     x: Math.random() * width,
-    y: spawnAbove ? -(radius * 2 + Math.random() * 48) : Math.random() * height,
+    y: spawnAbove ? -(radius * 3 + Math.random() * 44) : Math.random() * height,
     radius,
     speedY,
-    driftX: (Math.random() - 0.42) * (8 + layer * 6),
-    swayAmp: 6 + layer * 8 + Math.random() * 6,
-    swayFreq: 0.55 + Math.random() * 0.75,
+    driftX: (Math.random() - 0.44) * (7 + layer * 5),
+    swayAmp: 6 + layer * 7 + Math.random() * 6,
+    swayFreq: 0.5 + Math.random() * 0.7,
     phase: Math.random() * Math.PI * 2,
+    rotation: Math.random() * Math.PI,
+    rotSpeed: (Math.random() - 0.5) * 0.85,
     opacity,
     gold,
-    glow,
+    crystal,
     layer,
   };
 }
@@ -103,7 +108,7 @@ export function GlobalSnowfall() {
       canvas.height = Math.floor(height * dpr);
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
 
-      const targetCount = width < 768 ? 38 : width < 1280 ? 64 : 88;
+      const targetCount = width < 768 ? 32 : width < 1280 ? 56 : 76;
       flakes = Array.from({ length: targetCount }, (_, i) =>
         createFlake(width, height, i, false),
       );
@@ -120,8 +125,9 @@ export function GlobalSnowfall() {
           f.x +=
             (f.driftX + Math.sin(tSec * f.swayFreq + f.phase) * f.swayAmp) *
             dtSec;
+          f.rotation += f.rotSpeed * dtSec;
 
-          if (f.y > height + f.radius * 3) {
+          if (f.y > height + f.radius * 4) {
             flakes[i] = createFlake(width, height, i, true);
             continue;
           }
@@ -129,13 +135,50 @@ export function GlobalSnowfall() {
           if (f.x < -f.radius * 3) f.x = width + f.radius * 2;
         }
 
-        const shimmer = animate
-          ? 0.82 + 0.18 * Math.sin(tSec * 2.1 + f.phase)
-          : 1;
-        const alpha = Math.min(1, f.opacity * shimmer);
+        // Smooth edge fade so respawning flakes enter & exit gracefully
+        const edgeFadeTop = Math.min(1, Math.max(0, (f.y + 18) / 42));
+        const edgeFadeBottom = Math.min(
+          1,
+          Math.max(0, (height - f.y + 12) / 48),
+        );
+        // Subtle readability attenuation over primary central reading/form zone
+        const xNorm = width > 0 ? f.x / width : 0.5;
+        const readabilityAttenuation =
+          xNorm > 0.18 && xNorm < 0.82 ? 0.86 : 1.0;
 
-        if (f.glow) {
-          const haloRadius = f.radius * (f.gold ? 3.4 : 2.6);
+        const shimmer = animate
+          ? 0.84 + 0.16 * Math.sin(tSec * 1.9 + f.phase)
+          : 0.9;
+        const alpha = Math.min(
+          0.45,
+          f.opacity *
+            shimmer *
+            edgeFadeTop *
+            edgeFadeBottom *
+            readabilityAttenuation,
+        );
+        if (alpha <= 0.01) continue;
+
+        if (f.crystal) {
+          // Soft rotating 6-point winter crystal glint for occasional foreground flakes
+          ctx.save();
+          ctx.translate(f.x, f.y);
+          ctx.rotate(f.rotation);
+          ctx.strokeStyle = f.gold
+            ? `rgba(216, 184, 120, ${(alpha * 0.95).toFixed(3)})`
+            : `rgba(255, 253, 248, ${(alpha * 0.9).toFixed(3)})`;
+          ctx.lineWidth = 0.8;
+          const arm = f.radius * 1.35;
+          for (let a = 0; a < 3; a++) {
+            const ang = (a * Math.PI) / 3;
+            ctx.beginPath();
+            ctx.moveTo(-Math.cos(ang) * arm, -Math.sin(ang) * arm);
+            ctx.lineTo(Math.cos(ang) * arm, Math.sin(ang) * arm);
+            ctx.stroke();
+          }
+          ctx.restore();
+        } else if (f.gold || f.layer === 2) {
+          const haloRadius = f.radius * (f.gold ? 3.1 : 2.3);
           const grad = ctx.createRadialGradient(
             f.x,
             f.y,
@@ -147,15 +190,15 @@ export function GlobalSnowfall() {
           if (f.gold) {
             grad.addColorStop(0, `rgba(255, 253, 248, ${alpha.toFixed(3)})`);
             grad.addColorStop(
-              0.4,
-              `rgba(216, 184, 120, ${(alpha * 0.72).toFixed(3)})`,
+              0.42,
+              `rgba(216, 184, 120, ${(alpha * 0.65).toFixed(3)})`,
             );
             grad.addColorStop(1, "rgba(216, 184, 120, 0)");
           } else {
             grad.addColorStop(0, `rgba(255, 253, 248, ${alpha.toFixed(3)})`);
             grad.addColorStop(
-              0.45,
-              `rgba(248, 242, 232, ${(alpha * 0.45).toFixed(3)})`,
+              0.5,
+              `rgba(248, 242, 232, ${(alpha * 0.4).toFixed(3)})`,
             );
             grad.addColorStop(1, "rgba(248, 242, 232, 0)");
           }

@@ -47,7 +47,7 @@ export function SiteFooter() {
                 type="button"
                 onClick={toggleCursor}
                 aria-pressed={santaCursorOn}
-                className="inline-flex h-8 cursor-pointer items-center gap-1.5 rounded-full border border-champagne-gold/25 bg-midnight-forest/70 px-3 text-[11px] font-medium text-warm-ivory/80 transition-colors hover:border-champagne-gold/60 hover:text-snow-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-champagne-gold"
+                className="ff-hover-cta inline-flex h-8 cursor-pointer items-center gap-1.5 rounded-full border border-champagne-gold/25 bg-midnight-forest/70 px-3 text-[11px] font-medium text-warm-ivory/80 hover:border-champagne-gold/60 hover:text-snow-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-champagne-gold"
               >
                 <Hand className="h-3.5 w-3.5 text-champagne-gold" aria-hidden="true" />
                 <span>{santaCursorOn ? "Santa Cursor: On" : "Native Cursor"}</span>

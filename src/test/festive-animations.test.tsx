@@ -10,6 +10,8 @@ import {
   useSantaCursor,
 } from "@/components/festive";
 import { HeroTreeLights } from "@/components/home/HeroTreeLights";
+import { Button } from "@/components/ui/Button";
+import { StyledLink } from "@/components/ui/Link";
 import { christmasMusicEngine } from "@/lib/audio/christmasMusic";
 
 function CursorToggleHarness() {
@@ -103,15 +105,144 @@ describe("Phase 5.1 Festive Animation, Lighting & Synchronized Audio", () => {
       'img[src="/images/festive/transparent-christmas-garland.png"]',
     );
     expect(garlandImgs.length).toBeGreaterThanOrEqual(1);
+    const halos = Array.from(
+      fairyLights.querySelectorAll<HTMLElement>(".ff-garland-halo"),
+    );
+    expect(halos.length).toBeGreaterThanOrEqual(13);
+    const uniqueDelays = new Set(halos.map((el) => el.style.animationDelay));
+    expect(uniqueDelays.size).toBeGreaterThanOrEqual(8);
     expect(
-      fairyLights.querySelectorAll(".ff-garland-halo").length,
-    ).toBeGreaterThanOrEqual(13);
+      fairyLights.querySelectorAll(".ff-garland-jewel").length,
+    ).toBeGreaterThanOrEqual(3);
 
     const treeLights = screen.getByTestId("hero-tree-lights");
     expect(treeLights).toHaveAttribute("aria-hidden", "true");
     expect(
       treeLights.querySelectorAll(".ff-tree-twinkle").length,
+    ).toBeGreaterThan(0);
+    expect(
+      treeLights.querySelectorAll(".ff-tree-glow").length,
+    ).toBeGreaterThan(0);
+    expect(
+      treeLights.querySelectorAll(".ff-tree-twinkle, .ff-tree-glow").length,
     ).toBeGreaterThanOrEqual(20);
+  });
+
+  it("runs a continuous requestAnimationFrame loop in GlobalSnowfall and cleans up on unmount", () => {
+    const drawCalls = { clear: 0, arc: 0 };
+    const fakeCtx = {
+      setTransform: vi.fn(),
+      clearRect: vi.fn(() => {
+        drawCalls.clear++;
+      }),
+      beginPath: vi.fn(),
+      arc: vi.fn(() => {
+        drawCalls.arc++;
+      }),
+      fill: vi.fn(),
+      stroke: vi.fn(),
+      moveTo: vi.fn(),
+      lineTo: vi.fn(),
+      save: vi.fn(),
+      restore: vi.fn(),
+      translate: vi.fn(),
+      rotate: vi.fn(),
+      createRadialGradient: vi.fn(() => ({ addColorStop: vi.fn() })),
+    } as unknown as CanvasRenderingContext2D;
+
+    const getContextSpy = vi
+      .spyOn(HTMLCanvasElement.prototype, "getContext")
+      .mockReturnValue(fakeCtx);
+    let queuedCb: FrameRequestCallback | null = null;
+    const rafSpy = vi
+      .spyOn(window, "requestAnimationFrame")
+      .mockImplementation((cb) => {
+        queuedCb = cb;
+        return 42;
+      });
+    const cancelSpy = vi
+      .spyOn(window, "cancelAnimationFrame")
+      .mockImplementation(() => {});
+
+    const { unmount } = render(<GlobalSnowfall />);
+    expect(screen.getAllByTestId("global-snowfall-canvas")).toHaveLength(1);
+    expect(rafSpy).toHaveBeenCalledTimes(1);
+
+    // Advance two continuous frames
+    expect(queuedCb).not.toBeNull();
+    queuedCb!(16);
+    queuedCb!(32);
+    expect(drawCalls.clear).toBeGreaterThanOrEqual(2);
+    expect(rafSpy.mock.calls.length).toBeGreaterThanOrEqual(3);
+
+    unmount();
+    expect(cancelSpy).toHaveBeenCalledWith(42);
+
+    getContextSpy.mockRestore();
+    rafSpy.mockRestore();
+    cancelSpy.mockRestore();
+  });
+
+  it("renders a static snowfall frame without scheduling rAF under prefers-reduced-motion", () => {
+    const fakeCtx = {
+      setTransform: vi.fn(),
+      clearRect: vi.fn(),
+      beginPath: vi.fn(),
+      arc: vi.fn(),
+      fill: vi.fn(),
+      stroke: vi.fn(),
+      moveTo: vi.fn(),
+      lineTo: vi.fn(),
+      save: vi.fn(),
+      restore: vi.fn(),
+      translate: vi.fn(),
+      rotate: vi.fn(),
+      createRadialGradient: vi.fn(() => ({ addColorStop: vi.fn() })),
+    } as unknown as CanvasRenderingContext2D;
+
+    const getContextSpy = vi
+      .spyOn(HTMLCanvasElement.prototype, "getContext")
+      .mockReturnValue(fakeCtx);
+    const rafSpy = vi
+      .spyOn(window, "requestAnimationFrame")
+      .mockReturnValue(99);
+    const origMatchMedia = window.matchMedia;
+    vi.stubGlobal(
+      "matchMedia",
+      vi.fn().mockImplementation((query: string) => ({
+        matches: query.includes("prefers-reduced-motion: reduce"),
+        media: query,
+        addEventListener: vi.fn(),
+        removeEventListener: vi.fn(),
+      })),
+    );
+
+    render(<GlobalSnowfall />);
+    expect(fakeCtx.clearRect).toHaveBeenCalledTimes(1);
+    expect(rafSpy).not.toHaveBeenCalled();
+
+    vi.stubGlobal("matchMedia", origMatchMedia);
+    getContextSpy.mockRestore();
+    rafSpy.mockRestore();
+  });
+
+  it("applies accessible hover and keyboard focus-visible classes on interactive CTAs and nav links", () => {
+    render(
+      <div>
+        <Button variant="primary">Create Gift</Button>
+        <StyledLink href="/create" variant="nav">
+          Christmas
+        </StyledLink>
+      </div>,
+    );
+
+    const btn = screen.getByRole("button", { name: "Create Gift" });
+    expect(btn.className).toContain("ff-hover-cta");
+    expect(btn.className).toContain("focus-visible:outline-2");
+
+    const navLink = screen.getByRole("link", { name: "Christmas" });
+    expect(navLink.className).toContain("ff-hover-nav");
+    expect(navLink.className).toContain("focus-visible:outline-2");
   });
 
   it("activates SantaGloveCursor on fine-pointer desktops and restores native cursor when toggled off", async () => {

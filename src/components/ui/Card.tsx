@@ -9,7 +9,7 @@ const cardVariants = {
   elevated:
     "border border-champagne-gold/20 bg-deep-evergreen/65 text-warm-ivory ff-card-glow",
   interactive:
-    "border border-champagne-gold/25 bg-deep-evergreen/70 text-warm-ivory ff-card-glow transition-all duration-200 hover:-translate-y-0.5 hover:border-champagne-gold/55",
+    "border border-champagne-gold/25 bg-deep-evergreen/70 text-warm-ivory ff-card-glow ff-hover-card",
   burgundy:
     "border border-champagne-gold/30 bg-velvet-burgundy/55 text-snow-white ff-card-glow",
   ivory:

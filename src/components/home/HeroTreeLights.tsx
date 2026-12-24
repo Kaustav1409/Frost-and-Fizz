@@ -81,7 +81,7 @@ export function HeroTreeLights() {
               light.sparkle
                 ? "ff-tree-twinkle absolute -translate-x-1/2 -translate-y-1/2 rounded-full bg-snow-white shadow-[0_0_16px_5px_rgba(216,184,120,0.95),0_0_28px_8px_rgba(255,253,248,0.45)]"
                 : light.warm
-                  ? "ff-tree-twinkle absolute -translate-x-1/2 -translate-y-1/2 rounded-full bg-champagne-gold shadow-[0_0_14px_4px_rgba(216,184,120,0.88)]"
+                  ? "ff-tree-glow absolute -translate-x-1/2 -translate-y-1/2 rounded-full bg-champagne-gold shadow-[0_0_14px_4px_rgba(216,184,120,0.88)]"
                   : "ff-tree-twinkle absolute -translate-x-1/2 -translate-y-1/2 rounded-full bg-warm-ivory shadow-[0_0_12px_3px_rgba(248,242,232,0.8)]"
             }
           />

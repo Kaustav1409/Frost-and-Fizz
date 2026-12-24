@@ -69,7 +69,7 @@ export function HeroSection() {
             transition={{ duration: 0.45, delay: 0.05, ease: FESTIVE_EASE }}
             className="inline-flex items-center gap-2 rounded-full border border-champagne-gold/35 bg-deep-evergreen/80 px-4 py-1.5 font-sans text-[11px] font-semibold tracking-[0.22em] text-champagne-gold uppercase backdrop-blur-sm"
           >
-            <Sparkles className="h-3.5 w-3.5" aria-hidden="true" />
+            <Sparkles className="ff-float-gentle h-3.5 w-3.5" aria-hidden="true" />
             Digital Winter Atelier
           </motion.p>
 

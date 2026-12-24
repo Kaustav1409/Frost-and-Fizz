@@ -98,14 +98,14 @@ export function SignatureKeepsakes() {
         <StaggerGrid className="grid grid-cols-1 gap-7 md:grid-cols-2">
           {SIGNATURE_KEEPSAKES.map((item) => (
             <StaggerItem key={item.id}>
-              <article className="group flex h-full flex-col overflow-hidden rounded-2xl border border-champagne-gold/20 bg-deep-evergreen/65 ff-card-glow transition-all duration-300 hover:-translate-y-1.5 hover:border-champagne-gold/60">
+              <article className="group ff-hover-card flex h-full flex-col overflow-hidden rounded-2xl border border-champagne-gold/20 bg-deep-evergreen/65 ff-card-glow">
                 <div className="relative aspect-[16/10] w-full overflow-hidden bg-midnight-navy">
                   <Image
                     src={item.image}
                     alt={item.imageAlt}
                     fill
                     sizes="(max-width: 768px) 100vw, 50vw"
-                    className="object-cover transition-transform duration-500 ease-out group-hover:scale-[1.04]"
+                    className="object-cover transition-transform duration-500 ease-out group-hover:scale-[1.035]"
                   />
                   <div
                     aria-hidden="true"

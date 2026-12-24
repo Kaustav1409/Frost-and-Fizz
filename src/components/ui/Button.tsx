@@ -23,15 +23,15 @@ export interface ButtonProps extends ButtonHTMLAttributes<HTMLButtonElement> {
 
 const variantClasses: Record<ButtonVariant, string> = {
   primary:
-    "bg-champagne-gold text-midnight-forest font-semibold hover:bg-warm-ivory active:scale-[0.98] ff-gold-halo",
+    "bg-champagne-gold text-midnight-forest font-semibold hover:bg-warm-ivory ff-gold-halo ff-hover-cta",
   secondary:
-    "border border-champagne-gold/45 bg-deep-evergreen/80 text-warm-ivory hover:border-champagne-gold hover:bg-deep-evergreen active:scale-[0.98]",
+    "border border-champagne-gold/45 bg-deep-evergreen/80 text-warm-ivory hover:border-champagne-gold hover:bg-deep-evergreen ff-hover-cta",
   burgundy:
-    "border border-champagne-gold/30 bg-velvet-burgundy text-snow-white hover:bg-velvet-burgundy/90 hover:border-champagne-gold/60 active:scale-[0.98]",
+    "border border-champagne-gold/30 bg-velvet-burgundy text-snow-white hover:bg-velvet-burgundy/90 hover:border-champagne-gold/60 ff-hover-cta",
   ghost:
-    "bg-transparent text-warm-ivory hover:bg-deep-evergreen/60 hover:text-snow-white",
+    "bg-transparent text-warm-ivory hover:bg-deep-evergreen/60 hover:text-snow-white active:scale-[0.98]",
   danger:
-    "border border-velvet-burgundy bg-velvet-burgundy/90 text-snow-white hover:bg-velvet-burgundy",
+    "border border-velvet-burgundy bg-velvet-burgundy/90 text-snow-white hover:bg-velvet-burgundy active:scale-[0.98]",
 };
 
 const sizeClasses: Record<ButtonSize, string> = {
