@@ -1,5 +1,5 @@
 export { Button, type ButtonProps, type ButtonSize, type ButtonVariant } from "./Button";
-export { StyledLink, type StyledLinkProps, type StyledLinkVariant } from "./Link";
+export { StyledLink, type StyledLinkProps, type StyledLinkSize, type StyledLinkVariant } from "./Link";
 export { Input, type InputProps } from "./Input";
 export { Textarea, type TextareaProps } from "./Textarea";
 export { Card, type CardProps } from "./Card";

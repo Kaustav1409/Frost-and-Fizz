@@ -7,8 +7,8 @@ export interface ContainerProps extends HTMLAttributes<HTMLDivElement> {
 
 const maxWidthClasses = {
   narrow: "max-w-3xl",
-  default: "max-w-7xl",
-  wide: "max-w-[1440px]",
+  default: "max-w-[1360px]",
+  wide: "max-w-[1480px]",
 } as const;
 
 export function Container({

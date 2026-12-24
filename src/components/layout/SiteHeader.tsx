@@ -52,8 +52,9 @@ export function SiteHeader() {
           <StyledLink
             href="/create"
             variant="pill-primary"
+            size="sm"
             aria-current={pathname === "/create" ? "page" : undefined}
-            className="h-10 whitespace-nowrap px-5 text-xs sm:text-sm"
+            className="whitespace-nowrap"
           >
             Create Your Gift
           </StyledLink>

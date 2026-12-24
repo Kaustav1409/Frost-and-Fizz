@@ -42,6 +42,9 @@
 }
 
 html {
+  width: 100%;
+  max-width: 100%;
+  overflow-x: clip;
   background-color: var(--ff-midnight-forest);
   color: var(--ff-warm-ivory);
   scroll-behavior: smooth;
@@ -62,7 +65,10 @@ html {
 }
 
 body {
+  width: 100%;
+  max-width: 100%;
   min-height: 100vh;
+  overflow-x: clip;
   background-color: var(--ff-midnight-forest);
   background-image:
     radial-gradient(ellipse 80% 50% at 50% -10%, rgba(24, 55, 44, 0.85), transparent 70%),

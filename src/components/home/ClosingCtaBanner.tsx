@@ -32,7 +32,8 @@ export function ClosingCtaBanner() {
             <StyledLink
               href="/create"
               variant="pill-primary"
-              className="h-12 shrink-0 px-8 text-sm sm:text-base"
+              size="lg"
+              className="shrink-0"
             >
               <span>Create Your Gift</span>
               <ArrowRight className="h-4 w-4" aria-hidden="true" />
