@@ -13,6 +13,8 @@ import { getStorageClient } from "@/lib/storage";
 import { toErrorResponse } from "@/lib/utils/errors";
 
 export const dynamic = "force-dynamic";
+export const runtime = "nodejs";
+export const maxDuration = 30;
 
 const UUID_REGEX =
   /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;

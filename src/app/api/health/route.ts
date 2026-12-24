@@ -1,13 +1,21 @@
 import { NextResponse } from "next/server";
 import { sql } from "drizzle-orm";
 import { getDb } from "@/db";
-import { isDatabaseConfigured, isObjectStorageConfigured } from "@/lib/env";
+import {
+  getServerEnv,
+  isDatabaseConfigured,
+  isObjectStorageConfigured,
+} from "@/lib/env";
 
 export const dynamic = "force-dynamic";
+export const runtime = "nodejs";
+export const maxDuration = 15;
 
 export async function GET() {
+  const env = getServerEnv();
   const databaseConfigured = isDatabaseConfigured();
   const storageConfigured = isObjectStorageConfigured();
+  const signingSecretConfigured = Boolean(env.GIFT_ACCESS_TOKEN_SECRET);
 
   let databaseConnected = false;
   let databaseLatencyMs: number | null = null;
@@ -24,7 +32,15 @@ export async function GET() {
     }
   }
 
-  const healthy = databaseConfigured ? databaseConnected : true;
+  const isProd = env.NODE_ENV === "production";
+  const healthy = isProd
+    ? databaseConfigured &&
+      databaseConnected &&
+      storageConfigured &&
+      signingSecretConfigured
+    : databaseConfigured
+      ? databaseConnected
+      : true;
 
   return NextResponse.json(
     {
@@ -39,8 +55,17 @@ export async function GET() {
         objectStorage: {
           configured: storageConfigured,
         },
+        security: {
+          signingSecretConfigured,
+        },
       },
     },
-    { status: healthy ? 200 : 503 },
+    {
+      status: healthy ? 200 : 503,
+      headers: {
+        "Cache-Control": "no-store",
+        "X-Robots-Tag": "noindex, nofollow",
+      },
+    },
   );
 }

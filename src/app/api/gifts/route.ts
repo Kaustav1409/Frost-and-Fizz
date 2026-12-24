@@ -4,6 +4,8 @@ import { checkRateLimit } from "@/lib/security/rateLimit";
 import { toErrorResponse } from "@/lib/utils/errors";
 
 export const dynamic = "force-dynamic";
+export const runtime = "nodejs";
+export const maxDuration = 30;
 
 export async function POST(request: Request) {
   try {
@@ -33,7 +35,12 @@ export async function POST(request: Request) {
     const body: unknown = await request.json();
     const published = await publishGift(body);
 
-    const origin = new URL(request.url).origin;
+    const forwardedHost = request.headers.get("x-forwarded-host")?.split(",")[0]?.trim();
+    const forwardedProto =
+      request.headers.get("x-forwarded-proto")?.split(",")[0]?.trim() ?? "https";
+    const origin = forwardedHost
+      ? `${forwardedProto}://${forwardedHost}`
+      : new URL(request.url).origin;
     const shareUrl = `${origin}/g/${published.slug}`;
 
     return NextResponse.json(
