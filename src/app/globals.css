@@ -67,7 +67,7 @@ html {
   .ff-garland-sparkle,
   .ff-garland-jewel {
     animation: none !important;
-    opacity: 0.3;
+    opacity: 0.24;
   }
 
   .ff-bulb-glow,
@@ -130,16 +130,16 @@ body {
 
 @keyframes ff-garland-halo {
   0%, 100% {
-    opacity: 0.12;
-    transform: translate(-50%, -50%) scale(0.88);
+    opacity: 0.1;
+    transform: translate(-50%, -50%) scale(0.9);
   }
-  48% {
-    opacity: 0.56;
-    transform: translate(-50%, -50%) scale(1.06);
+  46% {
+    opacity: 0.48;
+    transform: translate(-50%, -50%) scale(1.04);
   }
-  74% {
-    opacity: 0.3;
-    transform: translate(-50%, -50%) scale(0.95);
+  76% {
+    opacity: 0.24;
+    transform: translate(-50%, -50%) scale(0.96);
   }
 }
 
@@ -152,12 +152,12 @@ body {
 
 @keyframes ff-garland-sparkle {
   0%, 100% {
-    opacity: 0.1;
-    transform: translate(-50%, -50%) scale(0.82);
+    opacity: 0.08;
+    transform: translate(-50%, -50%) scale(0.86);
   }
   50% {
-    opacity: 0.68;
-    transform: translate(-50%, -50%) scale(1.06);
+    opacity: 0.56;
+    transform: translate(-50%, -50%) scale(1.04);
   }
 }
 
@@ -170,12 +170,12 @@ body {
 
 @keyframes ff-garland-jewel {
   0%, 100% {
-    opacity: 0.12;
-    transform: translate(-50%, -50%) scale(0.9);
+    opacity: 0.1;
+    transform: translate(-50%, -50%) scale(0.92);
   }
   50% {
-    opacity: 0.44;
-    transform: translate(-50%, -50%) scale(1.05);
+    opacity: 0.36;
+    transform: translate(-50%, -50%) scale(1.03);
   }
 }
 
