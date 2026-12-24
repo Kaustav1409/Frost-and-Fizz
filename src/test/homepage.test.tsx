@@ -61,9 +61,12 @@ describe("Frost & Fizz Approved Homepage", () => {
       name: /Explore Experience/i,
     });
     expect(exploreLinks).toHaveLength(4);
-    for (const link of exploreLinks) {
-      expect(link.getAttribute("href")).toMatch(/^\/create\?/);
-    }
+    expect(exploreLinks.map((l) => l.getAttribute("href"))).toEqual([
+      "/experiences/tree-of-appreciation",
+      "/create?template=magical-gift-boxes&occasion=christmas",
+      "/photo-studio",
+      "/experiences/new-year-wish-jar",
+    ]);
   });
 
   it("renders The Gifting Ritual 4-step section and Closing CTA Banner", () => {

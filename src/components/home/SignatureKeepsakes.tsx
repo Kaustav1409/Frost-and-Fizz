@@ -30,7 +30,7 @@ const SIGNATURE_KEEPSAKES: readonly KeepsakeItem[] = [
     image: "/images/keepsake-tree.jpg",
     imageAlt:
       "Warmly illuminated evergreen Christmas tree adorned with champagne-gold ornaments and appreciation notes",
-    href: "/create?template=velvet-gift-box&keepsake=tree-of-appreciation&occasion=christmas",
+    href: "/experiences/tree-of-appreciation",
   },
   {
     id: "magical-gift-boxes",
@@ -41,7 +41,7 @@ const SIGNATURE_KEEPSAKES: readonly KeepsakeItem[] = [
     image: "/images/keepsake-gift-box.jpg",
     imageAlt:
       "Velvet burgundy luxury gift box tied with a champagne-gold satin ribbon in candlelight",
-    href: "/create?template=velvet-gift-box&keepsake=hidden-surprise-box&occasion=christmas",
+    href: "/create?template=magical-gift-boxes&occasion=christmas",
   },
   {
     id: "christmas-photo-studio",
@@ -52,7 +52,7 @@ const SIGNATURE_KEEPSAKES: readonly KeepsakeItem[] = [
     image: "/images/keepsake-photo-studio.jpg",
     imageAlt:
       "Antique champagne-gold photo frames surrounded by fresh evergreen boughs and warm candlelight",
-    href: "/create?template=christmas-photo-studio&occasion=christmas",
+    href: "/photo-studio",
   },
   {
     id: "new-year-wish-jar",
@@ -63,7 +63,7 @@ const SIGNATURE_KEEPSAKES: readonly KeepsakeItem[] = [
     image: "/images/keepsake-wish-jar.jpg",
     imageAlt:
       "Luminous crystal glass jar filled with warm-ivory parchment wishes and golden fairy lights",
-    href: "/create?template=winter-letter&keepsake=new-year-wish-jar&occasion=new-year",
+    href: "/experiences/new-year-wish-jar",
   },
 ];
 

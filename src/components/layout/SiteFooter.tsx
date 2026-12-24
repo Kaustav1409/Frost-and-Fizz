@@ -8,10 +8,10 @@ import { StyledLink } from "@/components/ui/Link";
 
 const FOOTER_LINKS = [
   { href: "/#experiences", label: "Experiences" },
-  { href: "/create?occasion=christmas", label: "Christmas" },
-  { href: "/create?occasion=new-year", label: "New Year" },
-  { href: "/create?template=christmas-photo-studio", label: "Photo Studio" },
-  { href: "/create?template=video-gif-greeting", label: "GIF & Video Maker" },
+  { href: "/experiences/tree-of-appreciation", label: "Christmas" },
+  { href: "/experiences/new-year-wish-jar", label: "New Year" },
+  { href: "/photo-studio", label: "Photo Studio" },
+  { href: "/gif-video-maker", label: "GIF & Video Maker" },
 ] as const;
 
 export function SiteFooter() {

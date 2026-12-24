@@ -20,6 +20,8 @@ import {
   FestiveSoundToggle,
   HangingOrnaments,
 } from "@/components/festive";
+import { NewYearWishJarInteractive } from "@/components/experiences/NewYearWishJarInteractive";
+import { TreeOfAppreciationInteractive } from "@/components/experiences/TreeOfAppreciationInteractive";
 import { Button } from "@/components/ui/Button";
 import { Card } from "@/components/ui/Card";
 import { Input } from "@/components/ui/Input";
@@ -349,58 +351,73 @@ export function PublicGiftReveal({
                 transition={{ duration: 0.55, ease: FESTIVE_EASE }}
                 className="space-y-14 text-left"
               >
-                {/* Stage 2: Interactive Keepsake Ornaments / Wishes */}
-                {gift.ornaments.length > 0 && (
-                  <Card
-                    variant="elevated"
-                    className="space-y-5 p-7 text-center sm:p-9"
-                  >
-                    <p className="font-mono text-xs tracking-[0.2em] text-champagne-gold uppercase">
-                      Your Keepsake · {template.title}
-                    </p>
-                    <h2 className="font-serif text-3xl font-semibold text-snow-white">
-                      A Few Things That Make You Wonderful
-                    </h2>
-                    <div className="flex flex-wrap justify-center gap-2.5">
-                      {gift.ornaments.map((orn, idx) => (
-                        <motion.button
-                          key={orn.id}
-                          type="button"
-                          whileHover={{ y: -2 }}
-                          whileTap={{ scale: 0.96 }}
-                          onClick={() => setSelectedOrnamentIndex(idx)}
-                          className={cn(
-                            "cursor-pointer rounded-full border px-4 py-2 text-xs font-semibold transition-colors",
-                            idx === selectedOrnamentIndex
-                              ? "border-champagne-gold bg-champagne-gold text-midnight-forest ff-gold-halo"
-                              : "border-champagne-gold/35 bg-midnight-forest/80 text-champagne-gold hover:border-champagne-gold",
-                          )}
-                        >
-                          ✦ {orn.label}
-                        </motion.button>
-                      ))}
-                    </div>
-                    <AnimatePresence mode="wait">
-                      {activeOrnament && (
-                        <motion.div
-                          key={activeOrnament.id}
-                          initial={{ opacity: 0, y: 8 }}
-                          animate={{ opacity: 1, y: 0 }}
-                          exit={{ opacity: 0, y: -8 }}
-                          transition={{ duration: 0.25, ease: FESTIVE_EASE }}
-                          className="mx-auto max-w-lg rounded-2xl border border-champagne-gold/30 bg-midnight-forest/80 p-6"
-                        >
-                          <h3 className="font-serif text-2xl font-semibold text-champagne-gold">
-                            {activeOrnament.label}
-                          </h3>
-                          <p className="mt-2 text-sm leading-relaxed text-warm-ivory/90">
-                            {activeOrnament.note}
-                          </p>
-                        </motion.div>
-                      )}
-                    </AnimatePresence>
-                  </Card>
-                )}
+                {/* Stage 2: Template-Specific Interactive Keepsake Experience */}
+                {gift.ornaments.length > 0 &&
+                  (gift.templateId === "tree-of-appreciation" ? (
+                    <TreeOfAppreciationInteractive
+                      recipientName={gift.recipientName}
+                      senderName={gift.senderName}
+                      ornaments={gift.ornaments}
+                      finalNote={gift.finalDedication}
+                    />
+                  ) : gift.templateId === "new-year-wish-jar" ? (
+                    <NewYearWishJarInteractive
+                      recipientName={gift.recipientName}
+                      senderName={gift.senderName}
+                      wishes={gift.ornaments}
+                      finalBlessing={gift.finalDedication}
+                    />
+                  ) : (
+                    <Card
+                      variant="elevated"
+                      className="space-y-5 p-7 text-center sm:p-9"
+                    >
+                      <p className="font-mono text-xs tracking-[0.2em] text-champagne-gold uppercase">
+                        Your Keepsake · {template.title}
+                      </p>
+                      <h2 className="font-serif text-3xl font-semibold text-snow-white">
+                        A Few Things That Make You Wonderful
+                      </h2>
+                      <div className="flex flex-wrap justify-center gap-2.5">
+                        {gift.ornaments.map((orn, idx) => (
+                          <motion.button
+                            key={orn.id}
+                            type="button"
+                            whileHover={{ y: -2 }}
+                            whileTap={{ scale: 0.96 }}
+                            onClick={() => setSelectedOrnamentIndex(idx)}
+                            className={cn(
+                              "cursor-pointer rounded-full border px-4 py-2 text-xs font-semibold transition-colors",
+                              idx === selectedOrnamentIndex
+                                ? "border-champagne-gold bg-champagne-gold text-midnight-forest ff-gold-halo"
+                                : "border-champagne-gold/35 bg-midnight-forest/80 text-champagne-gold hover:border-champagne-gold",
+                            )}
+                          >
+                            ✦ {orn.label}
+                          </motion.button>
+                        ))}
+                      </div>
+                      <AnimatePresence mode="wait">
+                        {activeOrnament && (
+                          <motion.div
+                            key={activeOrnament.id}
+                            initial={{ opacity: 0, y: 8 }}
+                            animate={{ opacity: 1, y: 0 }}
+                            exit={{ opacity: 0, y: -8 }}
+                            transition={{ duration: 0.25, ease: FESTIVE_EASE }}
+                            className="mx-auto max-w-lg rounded-2xl border border-champagne-gold/30 bg-midnight-forest/80 p-6"
+                          >
+                            <h3 className="font-serif text-2xl font-semibold text-champagne-gold">
+                              {activeOrnament.label}
+                            </h3>
+                            <p className="mt-2 text-sm leading-relaxed text-warm-ivory/90">
+                              {activeOrnament.note}
+                            </p>
+                          </motion.div>
+                        )}
+                      </AnimatePresence>
+                    </Card>
+                  ))}
 
                 {/* Stage 3: Warm Ivory Personal Letter */}
                 <motion.div

@@ -1,6 +1,6 @@
 /**
  * Inspects actual file magic bytes to verify that uploaded binary content
- * genuinely matches its declared image MIME type (prevents spoofed uploads).
+ * genuinely matches its declared image/GIF/video MIME type (prevents spoofed uploads).
  */
 export function detectImageMimeFromBytes(bytes: Uint8Array): string | null {
   if (bytes.length < 12) return null;
@@ -48,6 +48,37 @@ export function detectImageMimeFromBytes(bytes: Uint8Array): string | null {
     bytes[5] === 0x61
   ) {
     return "image/gif";
+  }
+
+  return null;
+}
+
+/**
+ * Detects genuine image, animated GIF, WebM, or MP4 binary signatures.
+ */
+export function detectMediaMimeFromBytes(bytes: Uint8Array): string | null {
+  const imageMime = detectImageMimeFromBytes(bytes);
+  if (imageMime) return imageMime;
+  if (bytes.length < 12) return null;
+
+  // WebM / Matroska EBML header: 1A 45 DF A3
+  if (
+    bytes[0] === 0x1a &&
+    bytes[1] === 0x45 &&
+    bytes[2] === 0xdf &&
+    bytes[3] === 0xa3
+  ) {
+    return "video/webm";
+  }
+
+  // MP4 / ISO BMFF: "ftyp" at offset 4..7
+  if (
+    bytes[4] === 0x66 &&
+    bytes[5] === 0x74 &&
+    bytes[6] === 0x79 &&
+    bytes[7] === 0x70
+  ) {
+    return "video/mp4";
   }
 
   return null;

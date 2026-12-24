@@ -30,10 +30,10 @@ export function HeroSection() {
       {/* Precision-aligned twinkling golden lights over the Christmas tree */}
       <HeroTreeLights />
 
-      {/* Subtle mobile-only readability veil so text stays razor-sharp on narrow viewports */}
+      {/* Mobile & tablet readability veil so hero headline and subtitle stay crisp over the tree */}
       <div
         aria-hidden="true"
-        className="absolute inset-0 -z-10 bg-midnight-forest/45 sm:hidden"
+        className="absolute inset-0 -z-10 bg-midnight-forest/58 md:bg-midnight-forest/42 lg:hidden"
       />
 
       {/* Directional left scrim: preserves crisp ivory text contrast while letting the golden tree shine unobstructed on the right */}

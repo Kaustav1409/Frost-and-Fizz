@@ -6,10 +6,12 @@ import { checkRateLimit } from "@/lib/security/rateLimit";
 import {
   ALLOWED_MIME_TYPES,
   MAX_FILE_BYTES,
+  MEDIA_KINDS,
   buildSafeObjectKey,
   getStorageClient,
+  type MediaKind,
 } from "@/lib/storage";
-import { detectImageMimeFromBytes } from "@/lib/storage/magicBytes";
+import { detectMediaMimeFromBytes } from "@/lib/storage/magicBytes";
 import { AppError, toErrorResponse } from "@/lib/utils/errors";
 
 export const dynamic = "force-dynamic";
@@ -40,22 +42,30 @@ export async function POST(request: Request) {
 
     const formData = await request.formData();
     const file = formData.get("file");
+    const rawMediaKind = formData.get("mediaKind");
+    const mediaKind: MediaKind =
+      typeof rawMediaKind === "string" &&
+      (MEDIA_KINDS as readonly string[]).includes(rawMediaKind)
+        ? (rawMediaKind as MediaKind)
+        : "photo";
 
     if (!(file instanceof File)) {
       throw new AppError({
         code: "MISSING_FILE",
         statusCode: 400,
         message: "No file uploaded.",
-        publicMessage: "Please select an image file to upload.",
+        publicMessage: "Please select a file to upload.",
       });
     }
 
-    if (file.size <= 0 || file.size > MAX_FILE_BYTES.photo) {
+    const maxBytes = MAX_FILE_BYTES[mediaKind];
+    if (file.size <= 0 || file.size > maxBytes) {
+      const maxMb = Math.round(maxBytes / (1024 * 1024));
       throw new AppError({
         code: "FILE_TOO_LARGE",
         statusCode: 400,
-        message: `File exceeds ${MAX_FILE_BYTES.photo} bytes.`,
-        publicMessage: "Photo must be between 1 byte and 10 MB.",
+        message: `File exceeds ${maxBytes} bytes.`,
+        publicMessage: `File must be between 1 byte and ${maxMb} MB.`,
       });
     }
 
@@ -63,20 +73,24 @@ export async function POST(request: Request) {
     const bytes = new Uint8Array(arrayBuffer);
 
     // Validate actual binary magic bytes, not just the client-declared MIME type.
-    const detectedMime = detectImageMimeFromBytes(bytes);
-    if (!detectedMime || !ALLOWED_MIME_TYPES.photo.includes(detectedMime)) {
+    const detectedMime = detectMediaMimeFromBytes(bytes);
+    if (!detectedMime || !ALLOWED_MIME_TYPES[mediaKind].includes(detectedMime)) {
       throw new AppError({
         code: "UNSUPPORTED_FILE_CONTENT",
         statusCode: 400,
-        message: `Rejected file with detected MIME ${detectedMime ?? "unknown"}.`,
+        message: `Rejected file with detected MIME ${detectedMime ?? "unknown"} for ${mediaKind}.`,
         publicMessage:
-          "Only genuine JPG, PNG, and WebP photographs are supported.",
+          mediaKind === "gif"
+            ? "Only genuine animated GIF or WebP files are supported."
+            : mediaKind === "video"
+              ? "Only genuine WebM or MP4 video greetings are supported."
+              : "Only genuine JPG, PNG, and WebP photographs are supported.",
       });
     }
 
     const { client, bucket } = getStorageClient();
     const objectKey = buildSafeObjectKey({
-      mediaKind: "photo",
+      mediaKind,
       mimeType: detectedMime,
     });
 
@@ -97,7 +111,7 @@ export async function POST(request: Request) {
       .values({
         bucket,
         objectKey,
-        mediaKind: "photo",
+        mediaKind,
         mimeType: detectedMime,
         byteSize: bytes.byteLength,
         originalFilename: file.name.slice(0, 200),
