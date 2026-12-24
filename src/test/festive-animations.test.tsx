@@ -1,4 +1,4 @@
-import { beforeEach, describe, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import {
@@ -9,6 +9,8 @@ import {
   SantaGloveCursorProvider,
   useSantaCursor,
 } from "@/components/festive";
+import { HeroTreeLights } from "@/components/home/HeroTreeLights";
+import { christmasMusicEngine } from "@/lib/audio/christmasMusic";
 
 function CursorToggleHarness() {
   const { enabled, supported, toggleCursor } = useSantaCursor();
@@ -23,9 +25,43 @@ function CursorToggleHarness() {
   );
 }
 
-describe("Phase 5 Festive Animation Components", () => {
+class MockAudioContext {
+  state = "running";
+  currentTime = 0;
+  destination = {};
+  resume = vi.fn().mockResolvedValue(undefined);
+  close = vi.fn().mockResolvedValue(undefined);
+  createGain = vi.fn(() => ({
+    gain: {
+      setValueAtTime: vi.fn(),
+      linearRampToValueAtTime: vi.fn(),
+      exponentialRampToValueAtTime: vi.fn(),
+      setTargetAtTime: vi.fn(),
+    },
+    connect: vi.fn(),
+  }));
+  createBiquadFilter = vi.fn(() => ({
+    type: "lowpass",
+    frequency: { setValueAtTime: vi.fn() },
+    connect: vi.fn(),
+  }));
+  createOscillator = vi.fn(() => ({
+    type: "sine",
+    frequency: { setValueAtTime: vi.fn() },
+    connect: vi.fn(),
+    start: vi.fn(),
+    stop: vi.fn(),
+  }));
+}
+
+describe("Phase 5.1 Festive Animation, Lighting & Synchronized Audio", () => {
   beforeEach(() => {
+    christmasMusicEngine.stop();
     window.localStorage.clear();
+    Object.defineProperty(window, "AudioContext", {
+      writable: true,
+      value: MockAudioContext,
+    });
     Object.defineProperty(window, "matchMedia", {
       writable: true,
       value: vi.fn().mockImplementation((query: string) => ({
@@ -39,6 +75,10 @@ describe("Phase 5 Festive Animation Components", () => {
     });
   });
 
+  afterEach(() => {
+    christmasMusicEngine.stop();
+  });
+
   it("renders GlobalSnowfall canvas with pointer-events-none and aria-hidden", () => {
     render(<GlobalSnowfall />);
     const canvas = screen.getByTestId("global-snowfall-canvas");
@@ -46,18 +86,29 @@ describe("Phase 5 Festive Animation Components", () => {
     expect(canvas.className).toContain("pointer-events-none");
   });
 
-  it("renders non-interactive FestiveFairyLights and HangingOrnaments with aria-hidden", () => {
-    const { container } = render(
+  it("renders staggered FestiveFairyLights, HangingOrnaments, and HeroTreeLights with aria-hidden", () => {
+    render(
       <>
         <FestiveFairyLights />
         <HangingOrnaments />
+        <HeroTreeLights />
       </>,
     );
-    const hiddenLayers = container.querySelectorAll("[aria-hidden='true']");
-    expect(hiddenLayers.length).toBeGreaterThanOrEqual(2);
+
+    const fairyLights = screen.getByTestId("festive-fairy-lights");
+    expect(fairyLights).toHaveAttribute("aria-hidden", "true");
+    expect(fairyLights.querySelectorAll(".ff-bulb-glow").length).toBeGreaterThanOrEqual(
+      15,
+    );
+
+    const treeLights = screen.getByTestId("hero-tree-lights");
+    expect(treeLights).toHaveAttribute("aria-hidden", "true");
+    expect(
+      treeLights.querySelectorAll(".ff-tree-twinkle").length,
+    ).toBeGreaterThanOrEqual(20);
   });
 
-  it("activates SantaGloveCursor on fine-pointer desktops and supports toggling back to native cursor", async () => {
+  it("activates SantaGloveCursor on fine-pointer desktops and restores native cursor when toggled off", async () => {
     const user = userEvent.setup();
     render(
       <SantaGloveCursorProvider>
@@ -81,12 +132,39 @@ describe("Phase 5 Festive Animation Components", () => {
     ).toBe(false);
   });
 
-  it("starts FestiveSoundToggle strictly OFF by default (no autoplay)", () => {
-    render(<FestiveSoundToggle />);
-    const btn = screen.getByRole("button", {
-      name: /Turn festive ambient sound on/i,
+  it("keeps multiple FestiveSoundToggle instances 100% synchronized and starts OFF by default", async () => {
+    const user = userEvent.setup();
+    render(
+      <div>
+        <FestiveSoundToggle />
+        <FestiveSoundToggle showVolume />
+      </div>,
+    );
+
+    const buttons = screen.getAllByRole("button", {
+      name: /Turn Christmas music on/i,
     });
-    expect(btn).toHaveAttribute("aria-pressed", "false");
-    expect(btn).toHaveTextContent("Sound Off");
+    expect(buttons).toHaveLength(2);
+    expect(buttons[0]).toHaveAttribute("aria-pressed", "false");
+    expect(buttons[1]).toHaveAttribute("aria-pressed", "false");
+
+    // Clicking the first toggle turns BOTH buttons ON simultaneously
+    await user.click(buttons[0]!);
+    const onButtons = screen.getAllByRole("button", {
+      name: /Turn Christmas music off/i,
+    });
+    expect(onButtons).toHaveLength(2);
+    expect(onButtons[0]).toHaveTextContent("Sound On");
+    expect(onButtons[1]).toHaveTextContent("Sound On");
+    expect(screen.getByLabelText("Christmas music volume")).toBeInTheDocument();
+
+    // Clicking the second toggle turns BOTH buttons OFF simultaneously
+    await user.click(onButtons[1]!);
+    const offButtons = screen.getAllByRole("button", {
+      name: /Turn Christmas music on/i,
+    });
+    expect(offButtons).toHaveLength(2);
+    expect(offButtons[0]).toHaveTextContent("Sound Off");
+    expect(offButtons[1]).toHaveTextContent("Sound Off");
   });
 });

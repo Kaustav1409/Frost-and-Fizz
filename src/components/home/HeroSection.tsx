@@ -6,6 +6,7 @@ import { ArrowRight, Sparkles } from "lucide-react";
 import { Container } from "@/components/design-system/Container";
 import { FESTIVE_EASE, HangingOrnaments } from "@/components/festive";
 import { StyledLink } from "@/components/ui/Link";
+import { HeroTreeLights } from "./HeroTreeLights";
 
 export function HeroSection() {
   return (
@@ -25,6 +26,9 @@ export function HeroSection() {
           className="object-cover object-[72%_center] brightness-[1.12] contrast-[1.06] saturate-[1.08] sm:object-right"
         />
       </div>
+
+      {/* Precision-aligned twinkling golden lights over the Christmas tree */}
+      <HeroTreeLights />
 
       {/* Subtle mobile-only readability veil so text stays razor-sharp on narrow viewports */}
       <div

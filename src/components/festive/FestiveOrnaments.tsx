@@ -3,31 +3,78 @@
 import { motion } from "framer-motion";
 import { cn } from "@/lib/utils/cn";
 
+interface FairyBulb {
+  leftPct: number;
+  topPx: number;
+  tone: "gold" | "ivory" | "burgundy";
+  durationSec: number;
+  delaySec: number;
+}
+
+const FAIRY_BULBS: readonly FairyBulb[] = [
+  { leftPct: 3, topPx: 5, tone: "gold", durationSec: 2.6, delaySec: 0.0 },
+  { leftPct: 9, topPx: 9, tone: "ivory", durationSec: 3.4, delaySec: 0.7 },
+  { leftPct: 15, topPx: 10, tone: "burgundy", durationSec: 4.1, delaySec: 1.3 },
+  { leftPct: 21, topPx: 7, tone: "gold", durationSec: 2.9, delaySec: 0.4 },
+  { leftPct: 27, topPx: 4, tone: "ivory", durationSec: 3.7, delaySec: 1.9 },
+  { leftPct: 33, topPx: 8, tone: "gold", durationSec: 2.4, delaySec: 0.9 },
+  { leftPct: 39, topPx: 11, tone: "ivory", durationSec: 3.2, delaySec: 2.1 },
+  { leftPct: 45, topPx: 8, tone: "burgundy", durationSec: 4.3, delaySec: 0.5 },
+  { leftPct: 51, topPx: 5, tone: "gold", durationSec: 2.7, delaySec: 1.5 },
+  { leftPct: 57, topPx: 9, tone: "ivory", durationSec: 3.5, delaySec: 0.2 },
+  { leftPct: 63, topPx: 11, tone: "gold", durationSec: 2.3, delaySec: 1.8 },
+  { leftPct: 69, topPx: 7, tone: "burgundy", durationSec: 3.9, delaySec: 1.1 },
+  { leftPct: 75, topPx: 4, tone: "gold", durationSec: 3.1, delaySec: 2.4 },
+  { leftPct: 81, topPx: 8, tone: "ivory", durationSec: 2.8, delaySec: 0.6 },
+  { leftPct: 87, topPx: 10, tone: "gold", durationSec: 3.6, delaySec: 1.7 },
+  { leftPct: 93, topPx: 7, tone: "burgundy", durationSec: 4.0, delaySec: 0.8 },
+  { leftPct: 97, topPx: 4, tone: "ivory", durationSec: 2.5, delaySec: 2.0 },
+];
+
 /**
- * Subtle twinkling champagne-gold fairy light garland along the top edge of the
- * site header. Purely atmospheric, non-blocking, and Palette A faithful.
+ * Premium staggered Christmas fairy-light garland along the top edge of the
+ * site header. Each bulb dims and brightens on its own staggered cadence with
+ * a warm glow halo in Palette A (Champagne Gold, Snow White, Velvet Burgundy).
  */
 export function FestiveFairyLights() {
-  const bulbs = [8, 18, 29, 41, 53, 65, 77, 88, 95];
-
   return (
     <div
       aria-hidden="true"
-      className="pointer-events-none absolute inset-x-0 top-0 h-3 overflow-hidden"
+      data-testid="festive-fairy-lights"
+      className="pointer-events-none absolute inset-x-0 top-0 h-5 overflow-hidden"
     >
-      <div className="h-px w-full bg-gradient-to-r from-transparent via-champagne-gold/40 to-transparent" />
-      {bulbs.map((leftPct, index) => (
+      {/* Delicate scalloped golden filament wire */}
+      <svg
+        viewBox="0 0 1200 20"
+        preserveAspectRatio="none"
+        className="absolute inset-x-0 top-0 h-4 w-full"
+      >
+        <path
+          d="M0 3 Q150 15 300 4 T600 4 T900 4 T1200 4"
+          fill="none"
+          stroke="#D8B878"
+          strokeOpacity="0.28"
+          strokeWidth="1"
+        />
+      </svg>
+
+      {FAIRY_BULBS.map((bulb) => (
         <span
-          key={leftPct}
+          key={bulb.leftPct}
           style={{
-            left: `${leftPct}%`,
-            animationDelay: `${(index * 0.45).toFixed(2)}s`,
+            left: `${bulb.leftPct}%`,
+            top: `${bulb.topPx}px`,
+            animationDuration: `${bulb.durationSec}s`,
+            animationDelay: `${bulb.delaySec}s`,
           }}
           className={cn(
-            "ff-twinkle absolute top-1 h-1.5 w-1.5 -translate-x-1/2 rounded-full",
-            index % 3 === 1
-              ? "bg-velvet-burgundy ring-1 ring-champagne-gold/70"
-              : "bg-champagne-gold shadow-[0_0_8px_rgba(216,184,120,0.9)]",
+            "ff-bulb-glow absolute h-2 w-2 -translate-x-1/2 rounded-full",
+            bulb.tone === "gold" &&
+              "bg-champagne-gold shadow-[0_0_10px_2px_rgba(216,184,120,0.9)]",
+            bulb.tone === "ivory" &&
+              "bg-snow-white shadow-[0_0_10px_2px_rgba(255,253,248,0.85)]",
+            bulb.tone === "burgundy" &&
+              "bg-velvet-burgundy ring-1 ring-champagne-gold/80 shadow-[0_0_10px_2px_rgba(216,184,120,0.6)]",
           )}
         />
       ))}
@@ -37,7 +84,7 @@ export function FestiveFairyLights() {
 
 /**
  * Architectural hanging Christmas baubles (Champagne Gold & Velvet Burgundy)
- * suspended from top corners of hero/feature sections. Gently sway via GPU
+ * suspended from top corners of hero/reveal sections. Gently sway via GPU
  * transforms and never overlap readable text or controls.
  */
 export function HangingOrnaments({ className }: { className?: string }) {
@@ -191,7 +238,14 @@ export function HangingOrnaments({ className }: { className?: string }) {
             strokeOpacity="0.45"
             strokeWidth="1"
           />
-          <rect x="13.5" y="60" width="7" height="4.5" rx="1.2" fill="#D8B878" />
+          <rect
+            x="13.5"
+            y="60"
+            width="7"
+            height="4.5"
+            rx="1.2"
+            fill="#D8B878"
+          />
           <circle
             cx="17"
             cy="79"

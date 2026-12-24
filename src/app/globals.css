@@ -96,19 +96,42 @@ body {
   box-shadow: 0 0 32px -6px rgba(216, 184, 120, 0.32);
 }
 
-@keyframes ff-twinkle {
+@keyframes ff-bulb-glow {
   0%, 100% {
     opacity: 0.35;
-    transform: translateX(-50%) scale(0.9);
+    transform: translateX(-50%) scale(0.85);
   }
   50% {
     opacity: 1;
-    transform: translateX(-50%) scale(1.18);
+    transform: translateX(-50%) scale(1.22);
   }
 }
 
-.ff-twinkle {
-  animation: ff-twinkle 3.4s ease-in-out infinite;
+.ff-bulb-glow {
+  animation-name: ff-bulb-glow;
+  animation-timing-function: ease-in-out;
+  animation-iteration-count: infinite;
+}
+
+@keyframes ff-tree-twinkle {
+  0%, 100% {
+    opacity: 0.22;
+    transform: translate(-50%, -50%) scale(0.75);
+  }
+  45% {
+    opacity: 1;
+    transform: translate(-50%, -50%) scale(1.25);
+  }
+  70% {
+    opacity: 0.65;
+    transform: translate(-50%, -50%) scale(0.95);
+  }
+}
+
+.ff-tree-twinkle {
+  animation-name: ff-tree-twinkle;
+  animation-timing-function: ease-in-out;
+  animation-iteration-count: infinite;
 }
 
 .ff-santa-cursor-active,

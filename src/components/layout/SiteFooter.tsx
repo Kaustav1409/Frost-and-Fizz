@@ -41,7 +41,7 @@ export function SiteFooter() {
 
         <div className="flex flex-col items-start gap-3 lg:items-end">
           <div className="flex flex-wrap items-center gap-2">
-            <FestiveSoundToggle />
+            <FestiveSoundToggle showVolume />
             {cursorSupported && (
               <button
                 type="button"
