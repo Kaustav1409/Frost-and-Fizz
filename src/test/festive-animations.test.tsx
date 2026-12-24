@@ -97,9 +97,15 @@ describe("Phase 5.1 Festive Animation, Lighting & Synchronized Audio", () => {
 
     const fairyLights = screen.getByTestId("festive-fairy-lights");
     expect(fairyLights).toHaveAttribute("aria-hidden", "true");
-    expect(fairyLights.querySelectorAll(".ff-bulb-glow").length).toBeGreaterThanOrEqual(
-      15,
+    expect(fairyLights.className).toContain("bg-transparent");
+    expect(fairyLights.className).toContain("pointer-events-none");
+    const garlandImgs = fairyLights.querySelectorAll(
+      'img[src="/images/festive/transparent-christmas-garland.png"]',
     );
+    expect(garlandImgs.length).toBeGreaterThanOrEqual(1);
+    expect(
+      fairyLights.querySelectorAll(".ff-garland-halo").length,
+    ).toBeGreaterThanOrEqual(13);
 
     const treeLights = screen.getByTestId("hero-tree-lights");
     expect(treeLights).toHaveAttribute("aria-hidden", "true");

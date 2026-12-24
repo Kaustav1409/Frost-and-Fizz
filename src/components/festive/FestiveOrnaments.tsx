@@ -3,248 +3,119 @@
 import { motion } from "framer-motion";
 import { cn } from "@/lib/utils/cn";
 
-interface GarlandBulb {
+interface GarlandBulbOverlay {
   id: string;
   leftPct: number;
-  topPx: number;
-  sizePx: number;
-  tone: "gold" | "ivory" | "burgundy";
+  topPct: number;
+  tone: "gold" | "ivory";
   durationSec: number;
   delaySec: number;
-}
-
-interface HangingCharm {
-  id: string;
-  leftPct: number;
-  wireTopPx: number;
-  dropPx: number;
-  kind: "gold-bauble" | "burgundy-bauble" | "star";
-  swayDurationSec: number;
-  swayDelaySec: number;
+  sparkle?: boolean;
 }
 
 /**
- * Desktop 4-swag catenary geometry (viewBox 1440 x 64):
- * Path: M0 6 Q180 42 360 6 Q540 42 720 6 Q900 42 1080 6 Q1260 42 1440 6
- * For each 25% swag span (u in [0,1]): y(u) = 6 + 2 * u * (1 - u) * 36
- *   u = 0.22 -> y ≈ 18.4px
- *   u = 0.50 -> y = 24.0px
- *   u = 0.78 -> y ≈ 18.4px
- *   pinch (u = 0/1) -> y = 6.0px
+ * Exact detected bulb centers inside the losslessly trimmed transparent PNG
+ * (`public/images/festive/transparent-christmas-garland.png`, 2172 x 128).
+ * Because both the artwork and these overlays live inside the same
+ * `aspect-[2172/128]` frame, alignment remains locked across every viewport.
  */
-const DESKTOP_BULBS: readonly GarlandBulb[] = [
-  // Swag 1 (0% – 25%)
-  { id: "d1", leftPct: 5.5, topPx: 18, sizePx: 6, tone: "gold", durationSec: 3.2, delaySec: 0.0 },
-  { id: "d2", leftPct: 12.5, topPx: 24, sizePx: 8, tone: "ivory", durationSec: 3.9, delaySec: 0.8 },
-  { id: "d3", leftPct: 19.5, topPx: 18, sizePx: 6, tone: "gold", durationSec: 3.4, delaySec: 1.7 },
-  // Pinch 1
-  { id: "d4", leftPct: 25, topPx: 6, sizePx: 5, tone: "burgundy", durationSec: 4.3, delaySec: 0.4 },
-  // Swag 2 (25% – 50%)
-  { id: "d5", leftPct: 30.5, topPx: 18, sizePx: 6, tone: "ivory", durationSec: 3.7, delaySec: 2.1 },
-  { id: "d6", leftPct: 37.5, topPx: 24, sizePx: 8, tone: "gold", durationSec: 3.0, delaySec: 1.1 },
-  { id: "d7", leftPct: 44.5, topPx: 18, sizePx: 6, tone: "ivory", durationSec: 3.6, delaySec: 2.5 },
-  // Pinch 2 (Center)
-  { id: "d8", leftPct: 50, topPx: 6, sizePx: 6, tone: "gold", durationSec: 4.1, delaySec: 0.7 },
-  // Swag 3 (50% – 75%)
-  { id: "d9", leftPct: 55.5, topPx: 18, sizePx: 6, tone: "gold", durationSec: 3.3, delaySec: 1.9 },
-  { id: "d10", leftPct: 62.5, topPx: 24, sizePx: 8, tone: "ivory", durationSec: 3.8, delaySec: 0.3 },
-  { id: "d11", leftPct: 69.5, topPx: 18, sizePx: 6, tone: "gold", durationSec: 2.9, delaySec: 1.4 },
-  // Pinch 3
-  { id: "d12", leftPct: 75, topPx: 6, sizePx: 5, tone: "burgundy", durationSec: 4.5, delaySec: 2.2 },
-  // Swag 4 (75% – 100%)
-  { id: "d13", leftPct: 80.5, topPx: 18, sizePx: 6, tone: "ivory", durationSec: 3.5, delaySec: 0.6 },
-  { id: "d14", leftPct: 87.5, topPx: 24, sizePx: 8, tone: "gold", durationSec: 3.1, delaySec: 1.8 },
-  { id: "d15", leftPct: 94.5, topPx: 18, sizePx: 6, tone: "ivory", durationSec: 3.7, delaySec: 1.2 },
+const GARLAND_BULB_OVERLAYS: readonly GarlandBulbOverlay[] = [
+  { id: "b1", leftPct: 5.64, topPct: 44.62, tone: "gold", durationSec: 3.4, delaySec: 0.1 },
+  { id: "b2", leftPct: 12.55, topPct: 56.49, tone: "ivory", durationSec: 4.1, delaySec: 0.9, sparkle: true },
+  { id: "b3", leftPct: 19.57, topPct: 44.09, tone: "gold", durationSec: 3.2, delaySec: 1.8 },
+  { id: "b4", leftPct: 30.62, topPct: 43.26, tone: "ivory", durationSec: 3.9, delaySec: 0.5, sparkle: true },
+  { id: "b5", leftPct: 37.72, topPct: 52.57, tone: "gold", durationSec: 3.1, delaySec: 2.2 },
+  { id: "b6", leftPct: 44.55, topPct: 43.39, tone: "ivory", durationSec: 3.7, delaySec: 1.3, sparkle: true },
+  { id: "b7", leftPct: 50.27, topPct: 25.04, tone: "gold", durationSec: 4.4, delaySec: 0.4, sparkle: true },
+  { id: "b8", leftPct: 55.8, topPct: 44.06, tone: "gold", durationSec: 3.3, delaySec: 2.0 },
+  { id: "b9", leftPct: 62.72, topPct: 55.56, tone: "ivory", durationSec: 4.0, delaySec: 0.7, sparkle: true },
+  { id: "b10", leftPct: 69.62, topPct: 44.19, tone: "gold", durationSec: 2.9, delaySec: 1.5 },
+  { id: "b11", leftPct: 80.68, topPct: 43.43, tone: "ivory", durationSec: 3.8, delaySec: 0.3, sparkle: true },
+  { id: "b12", leftPct: 87.77, topPct: 52.77, tone: "gold", durationSec: 3.5, delaySec: 1.9 },
+  { id: "b13", leftPct: 94.73, topPct: 44.17, tone: "ivory", durationSec: 3.6, delaySec: 1.1, sparkle: true },
 ];
 
-const DESKTOP_CHARMS: readonly HangingCharm[] = [
-  { id: "c1", leftPct: 12.5, wireTopPx: 24, dropPx: 14, kind: "gold-bauble", swayDurationSec: 5.8, swayDelaySec: 0.0 },
-  { id: "c2", leftPct: 37.5, wireTopPx: 24, dropPx: 13, kind: "burgundy-bauble", swayDurationSec: 6.4, swayDelaySec: 0.7 },
-  { id: "c3", leftPct: 50.0, wireTopPx: 6, dropPx: 18, kind: "star", swayDurationSec: 5.2, swayDelaySec: 0.3 },
-  { id: "c4", leftPct: 62.5, wireTopPx: 24, dropPx: 14, kind: "gold-bauble", swayDurationSec: 6.1, swayDelaySec: 1.1 },
-  { id: "c5", leftPct: 87.5, wireTopPx: 24, dropPx: 13, kind: "burgundy-bauble", swayDurationSec: 5.5, swayDelaySec: 0.5 },
-];
+const GARLAND_SRC = "/images/festive/transparent-christmas-garland.png";
+
+function GarlandSegment({
+  phaseOffsetSec = 0,
+  className,
+}: {
+  phaseOffsetSec?: number;
+  className?: string;
+}) {
+  return (
+    <div
+      className={cn(
+        "relative aspect-[2172/128] h-[46px] shrink-0 sm:h-[62px] lg:h-[68px]",
+        className,
+      )}
+    >
+      {/* eslint-disable-next-line @next/next/no-img-element */}
+      <img
+        src={GARLAND_SRC}
+        alt=""
+        width={2172}
+        height={128}
+        decoding="async"
+        draggable={false}
+        className="block h-full w-full select-none object-contain"
+      />
+
+      {/* Localized warm twinkling glow overlays locked to exact bulb centers */}
+      {GARLAND_BULB_OVERLAYS.map((bulb) => {
+        const delay = +(bulb.delaySec + phaseOffsetSec).toFixed(2);
+        return (
+          <span key={bulb.id} className="pointer-events-none">
+            <span
+              style={{
+                left: `${bulb.leftPct}%`,
+                top: `${bulb.topPct}%`,
+                animationDuration: `${bulb.durationSec}s`,
+                animationDelay: `${delay}s`,
+                background:
+                  bulb.tone === "ivory"
+                    ? "radial-gradient(circle, rgba(255,253,248,0.78) 0%, rgba(216,184,120,0.36) 44%, rgba(216,184,120,0) 74%)"
+                    : "radial-gradient(circle, rgba(255,244,210,0.75) 0%, rgba(216,184,120,0.40) 46%, rgba(216,184,120,0) 74%)",
+              }}
+              className="ff-garland-halo absolute aspect-square w-[2.1%] rounded-full"
+            />
+            {bulb.sparkle && (
+              <span
+                style={{
+                  left: `${bulb.leftPct}%`,
+                  top: `${bulb.topPct}%`,
+                  animationDuration: `${+(bulb.durationSec * 1.15).toFixed(2)}s`,
+                  animationDelay: `${+(delay + 0.35).toFixed(2)}s`,
+                  background:
+                    "radial-gradient(circle, rgba(255,253,248,0.95) 0%, rgba(255,253,248,0) 70%)",
+                }}
+                className="ff-garland-sparkle absolute aspect-square w-[0.7%] rounded-full"
+              />
+            )}
+          </span>
+        );
+      })}
+    </div>
+  );
+}
 
 /**
- * Simplified 2-swag mobile garland (viewBox 400 x 44):
- * Path: M0 5 Q100 31 200 5 Q300 31 400 5
- * u = 0.25 -> y ≈ 14.8px, u = 0.50 -> y = 18px
- */
-const MOBILE_BULBS: readonly GarlandBulb[] = [
-  { id: "m1", leftPct: 12.5, topPx: 15, sizePx: 6, tone: "gold", durationSec: 3.2, delaySec: 0.0 },
-  { id: "m2", leftPct: 25, topPx: 18, sizePx: 7, tone: "ivory", durationSec: 3.9, delaySec: 0.9 },
-  { id: "m3", leftPct: 37.5, topPx: 15, sizePx: 6, tone: "burgundy", durationSec: 4.3, delaySec: 1.6 },
-  { id: "m4", leftPct: 50, topPx: 5, sizePx: 6, tone: "gold", durationSec: 3.5, delaySec: 0.4 },
-  { id: "m5", leftPct: 62.5, topPx: 15, sizePx: 6, tone: "ivory", durationSec: 3.8, delaySec: 2.0 },
-  { id: "m6", leftPct: 75, topPx: 18, sizePx: 7, tone: "gold", durationSec: 3.1, delaySec: 1.1 },
-  { id: "m7", leftPct: 87.5, topPx: 15, sizePx: 6, tone: "ivory", durationSec: 3.6, delaySec: 1.8 },
-];
-
-/**
- * Dedicated full-width festive garland strip in normal document flow directly
- * beneath SiteHeader. Shares the exact canonical `#10231D` (Midnight Forest)
- * background as the header so header + garland appear as one seamless,
- * borderless luxury festive architectural unit with zero hero-image bleed.
+ * Transparent floating Christmas garland overlay mounted immediately beneath
+ * SiteHeader with zero background color so the hero sky or page surface remains
+ * completely visible through all transparent regions. Preserves natural 2172:128
+ * aspect ratio at every viewport width via centered + seamless flanking segments.
  */
 export function FestiveGarlandStrip() {
   return (
     <div
       aria-hidden="true"
       data-testid="festive-fairy-lights"
-      className="pointer-events-none relative z-30 h-[44px] w-full select-none bg-midnight-forest sm:h-[64px]"
+      className="pointer-events-none absolute inset-x-0 top-0 z-30 flex w-full justify-center overflow-x-clip bg-transparent select-none"
     >
-      {/* Desktop & Tablet 4-Swag Garland */}
-      <div className="relative hidden h-full w-full sm:block">
-        <svg
-          viewBox="0 0 1440 64"
-          preserveAspectRatio="none"
-          className="absolute inset-0 h-full w-full"
-        >
-          <path
-            d="M0 6 Q180 42 360 6 Q540 42 720 6 Q900 42 1080 6 Q1260 42 1440 6"
-            fill="none"
-            stroke="#D8B878"
-            strokeOpacity="0.42"
-            strokeWidth="1.25"
-          />
-        </svg>
-
-        {DESKTOP_BULBS.map((bulb) => (
-          <span
-            key={bulb.id}
-            style={{
-              left: `${bulb.leftPct}%`,
-              top: `${bulb.topPx}px`,
-              width: `${bulb.sizePx}px`,
-              height: `${bulb.sizePx}px`,
-              animationDuration: `${bulb.durationSec}s`,
-              animationDelay: `${bulb.delaySec}s`,
-            }}
-            className={cn(
-              "ff-bulb-glow absolute rounded-full",
-              bulb.tone === "gold" &&
-                "bg-champagne-gold shadow-[0_0_12px_3px_rgba(216,184,120,0.82)]",
-              bulb.tone === "ivory" &&
-                "bg-snow-white shadow-[0_0_11px_2px_rgba(255,253,248,0.78)]",
-              bulb.tone === "burgundy" &&
-                "bg-velvet-burgundy ring-1 ring-champagne-gold/85 shadow-[0_0_10px_2px_rgba(216,184,120,0.55)]",
-            )}
-          />
-        ))}
-
-        {DESKTOP_CHARMS.map((charm) => (
-          <motion.div
-            key={charm.id}
-            style={{
-              left: `${charm.leftPct}%`,
-              top: `${charm.wireTopPx}px`,
-            }}
-            animate={{ rotate: [-2.4, 2.4, -2.4] }}
-            transition={{
-              duration: charm.swayDurationSec,
-              delay: charm.swayDelaySec,
-              repeat: Infinity,
-              ease: "easeInOut",
-            }}
-            className="absolute -translate-x-1/2 origin-top"
-          >
-            <div
-              className="mx-auto w-px bg-champagne-gold/45"
-              style={{ height: `${charm.dropPx}px` }}
-            />
-            {charm.kind === "star" ? (
-              <svg
-                width="16"
-                height="16"
-                viewBox="0 0 16 16"
-                fill="none"
-                className="-mt-0.5 drop-shadow-[0_0_6px_rgba(216,184,120,0.7)]"
-              >
-                <path
-                  d="M8 0.5L9.7 5.8L15 7.5L9.7 9.2L8 14.5L6.3 9.2L1 7.5L6.3 5.8L8 0.5Z"
-                  fill="#D8B878"
-                />
-              </svg>
-            ) : (
-              <svg
-                width="18"
-                height="20"
-                viewBox="0 0 18 20"
-                fill="none"
-                className="-mt-0.5"
-              >
-                <rect x="6.5" y="0" width="5" height="3" rx="1" fill="#D8B878" />
-                <circle
-                  cx="9"
-                  cy="11"
-                  r="7.2"
-                  fill={
-                    charm.kind === "gold-bauble"
-                      ? "url(#garlandGold)"
-                      : "url(#garlandBurgundy)"
-                  }
-                  stroke="#D8B878"
-                  strokeOpacity="0.65"
-                  strokeWidth="0.9"
-                />
-                <circle cx="6.8" cy="8.5" r="1.5" fill="#FFFDF8" fillOpacity="0.45" />
-                <defs>
-                  <radialGradient id="garlandGold" cx="0.35" cy="0.3" r="0.75">
-                    <stop offset="0%" stopColor="#F8F2E8" stopOpacity="0.9" />
-                    <stop offset="50%" stopColor="#D8B878" />
-                    <stop offset="100%" stopColor="#18372C" />
-                  </radialGradient>
-                  <radialGradient id="garlandBurgundy" cx="0.35" cy="0.3" r="0.75">
-                    <stop offset="0%" stopColor="#D8B878" stopOpacity="0.55" />
-                    <stop offset="48%" stopColor="#5C1728" />
-                    <stop offset="100%" stopColor="#111827" />
-                  </radialGradient>
-                </defs>
-              </svg>
-            )}
-          </motion.div>
-        ))}
-      </div>
-
-      {/* Simplified Airy 2-Swag Mobile Garland */}
-      <div className="relative h-full w-full sm:hidden">
-        <svg
-          viewBox="0 0 400 44"
-          preserveAspectRatio="none"
-          className="absolute inset-0 h-full w-full"
-        >
-          <path
-            d="M0 5 Q100 31 200 5 Q300 31 400 5"
-            fill="none"
-            stroke="#D8B878"
-            strokeOpacity="0.4"
-            strokeWidth="1.15"
-          />
-        </svg>
-
-        {MOBILE_BULBS.map((bulb) => (
-          <span
-            key={bulb.id}
-            style={{
-              left: `${bulb.leftPct}%`,
-              top: `${bulb.topPx}px`,
-              width: `${bulb.sizePx}px`,
-              height: `${bulb.sizePx}px`,
-              animationDuration: `${bulb.durationSec}s`,
-              animationDelay: `${bulb.delaySec}s`,
-            }}
-            className={cn(
-              "ff-bulb-glow absolute rounded-full",
-              bulb.tone === "gold" &&
-                "bg-champagne-gold shadow-[0_0_10px_2px_rgba(216,184,120,0.8)]",
-              bulb.tone === "ivory" &&
-                "bg-snow-white shadow-[0_0_10px_2px_rgba(255,253,248,0.75)]",
-              bulb.tone === "burgundy" &&
-                "bg-velvet-burgundy ring-1 ring-champagne-gold/80 shadow-[0_0_9px_2px_rgba(216,184,120,0.5)]",
-            )}
-          />
-        ))}
-      </div>
+      <GarlandSegment phaseOffsetSec={0.85} className="hidden -mr-px md:block" />
+      <GarlandSegment phaseOffsetSec={0} />
+      <GarlandSegment phaseOffsetSec={1.45} className="hidden -ml-px md:block" />
     </div>
   );
 }

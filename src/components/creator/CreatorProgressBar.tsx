@@ -35,7 +35,7 @@ export function CreatorProgressBar() {
   };
 
   return (
-    <div className="border-b border-champagne-gold/15 bg-midnight-navy/60 py-4 backdrop-blur-md">
+    <div className="border-b border-champagne-gold/15 bg-midnight-navy/60 pt-14 pb-4 backdrop-blur-md sm:pt-[76px]">
       <Container className="space-y-4">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div className="flex items-center gap-3">

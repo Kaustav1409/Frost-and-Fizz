@@ -62,6 +62,14 @@ html {
     animation-iteration-count: 1 !important;
     transition-duration: 0.01ms !important;
   }
+
+  .ff-garland-halo,
+  .ff-garland-sparkle,
+  .ff-bulb-glow,
+  .ff-tree-twinkle {
+    animation: none !important;
+    opacity: 0.55;
+  }
 }
 
 body {
@@ -111,6 +119,46 @@ body {
   animation-name: ff-bulb-glow;
   animation-timing-function: cubic-bezier(0.4, 0, 0.2, 1);
   animation-iteration-count: infinite;
+}
+
+@keyframes ff-garland-halo {
+  0%, 100% {
+    opacity: 0.22;
+    transform: translate(-50%, -50%) scale(0.84);
+  }
+  48% {
+    opacity: 0.92;
+    transform: translate(-50%, -50%) scale(1.16);
+  }
+  72% {
+    opacity: 0.56;
+    transform: translate(-50%, -50%) scale(0.98);
+  }
+}
+
+.ff-garland-halo {
+  animation-name: ff-garland-halo;
+  animation-timing-function: cubic-bezier(0.42, 0, 0.22, 1);
+  animation-iteration-count: infinite;
+  will-change: opacity, transform;
+}
+
+@keyframes ff-garland-sparkle {
+  0%, 100% {
+    opacity: 0.15;
+    transform: translate(-50%, -50%) scale(0.7);
+  }
+  50% {
+    opacity: 0.95;
+    transform: translate(-50%, -50%) scale(1.15);
+  }
+}
+
+.ff-garland-sparkle {
+  animation-name: ff-garland-sparkle;
+  animation-timing-function: ease-in-out;
+  animation-iteration-count: infinite;
+  will-change: opacity, transform;
 }
 
 @keyframes ff-tree-twinkle {
