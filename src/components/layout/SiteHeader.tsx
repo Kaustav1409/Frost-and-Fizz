@@ -2,9 +2,15 @@
 
 import { useState } from "react";
 import { usePathname } from "next/navigation";
+import { AnimatePresence, motion } from "framer-motion";
 import { Menu, X } from "lucide-react";
 import { BrandWordmark } from "@/components/design-system/BrandWordmark";
 import { Container } from "@/components/design-system/Container";
+import {
+  FESTIVE_EASE,
+  FestiveFairyLights,
+  FestiveSoundToggle,
+} from "@/components/festive";
 import { StyledLink } from "@/components/ui/Link";
 import { cn } from "@/lib/utils/cn";
 
@@ -21,7 +27,8 @@ export function SiteHeader() {
   const [mobileOpen, setMobileOpen] = useState(false);
 
   return (
-    <header className="sticky top-0 z-40 border-b border-champagne-gold/15 bg-midnight-forest/88 backdrop-blur-md">
+    <header className="sticky top-0 z-40 border-b border-champagne-gold/20 bg-midnight-forest/90 backdrop-blur-md">
+      <FestiveFairyLights />
       <Container className="flex items-center justify-between gap-4 py-4">
         <BrandWordmark size="sm" href="/" className="shrink-0" />
 
@@ -34,14 +41,15 @@ export function SiteHeader() {
               key={item.label}
               href={item.href}
               variant="nav"
-              className="whitespace-nowrap text-[13px] font-medium tracking-wide text-warm-ivory/85 hover:text-champagne-gold"
+              className="relative whitespace-nowrap text-[13px] font-medium tracking-wide text-warm-ivory/85 transition-colors hover:text-champagne-gold"
             >
               {item.label}
             </StyledLink>
           ))}
         </nav>
 
-        <div className="hidden items-center gap-5 md:flex">
+        <div className="hidden items-center gap-4 md:flex">
+          <FestiveSoundToggle className="hidden 2xl:inline-flex" />
           <StyledLink
             href="/#gifting-ritual"
             variant="nav"
@@ -53,8 +61,8 @@ export function SiteHeader() {
             href="/create"
             variant="pill-primary"
             size="sm"
-            aria-current={pathname === "/create" ? "page" : undefined}
-            className="whitespace-nowrap"
+            aria-current={pathname?.startsWith("/create") ? "page" : undefined}
+            className="whitespace-nowrap transition-transform duration-200 hover:-translate-y-0.5"
           >
             Create Your Gift
           </StyledLink>
@@ -90,66 +98,75 @@ export function SiteHeader() {
         </button>
       </Container>
 
-      {mobileOpen && (
-        <nav
-          id="mobile-primary-nav"
-          aria-label="Mobile navigation"
-          className="border-t border-champagne-gold/15 bg-midnight-forest/98 px-5 py-5 lg:hidden"
-        >
-          <div className="mx-auto flex max-w-7xl flex-col gap-1.5">
-            {PRIMARY_NAV_ITEMS.map((item) => (
+      <AnimatePresence>
+        {mobileOpen && (
+          <motion.nav
+            id="mobile-primary-nav"
+            aria-label="Mobile navigation"
+            initial={{ opacity: 0, height: 0 }}
+            animate={{ opacity: 1, height: "auto" }}
+            exit={{ opacity: 0, height: 0 }}
+            transition={{ duration: 0.25, ease: FESTIVE_EASE }}
+            className="overflow-hidden border-t border-champagne-gold/15 bg-midnight-forest/98 px-5 lg:hidden"
+          >
+            <div className="mx-auto flex max-w-7xl flex-col gap-1.5 py-5">
+              {PRIMARY_NAV_ITEMS.map((item) => (
+                <StyledLink
+                  key={item.label}
+                  href={item.href}
+                  variant="nav"
+                  onClick={() => setMobileOpen(false)}
+                  className="rounded-lg px-3 py-2.5 text-base text-warm-ivory hover:bg-deep-evergreen/70 hover:text-champagne-gold"
+                >
+                  {item.label}
+                </StyledLink>
+              ))}
               <StyledLink
-                key={item.label}
-                href={item.href}
+                href="/#gifting-ritual"
                 variant="nav"
                 onClick={() => setMobileOpen(false)}
                 className="rounded-lg px-3 py-2.5 text-base text-warm-ivory hover:bg-deep-evergreen/70 hover:text-champagne-gold"
               >
-                {item.label}
+                How It Works
               </StyledLink>
-            ))}
-            <StyledLink
-              href="/#gifting-ritual"
-              variant="nav"
-              onClick={() => setMobileOpen(false)}
-              className="rounded-lg px-3 py-2.5 text-base text-warm-ivory hover:bg-deep-evergreen/70 hover:text-champagne-gold"
-            >
-              How It Works
-            </StyledLink>
 
-            <div className="my-2 border-t border-champagne-gold/15 pt-3">
-              <StyledLink
-                href="/create"
-                variant="pill-primary"
-                onClick={() => setMobileOpen(false)}
-                className={cn("w-full justify-center")}
-              >
-                Create Your Gift
-              </StyledLink>
-            </div>
+              <div className="my-2 border-t border-champagne-gold/15 pt-3">
+                <StyledLink
+                  href="/create"
+                  variant="pill-primary"
+                  onClick={() => setMobileOpen(false)}
+                  className={cn("w-full justify-center")}
+                >
+                  Create Your Gift
+                </StyledLink>
+              </div>
 
-            <div className="flex items-center gap-4 px-3 pt-2 text-xs text-warm-ivory/60">
-              <StyledLink
-                href="/design-system"
-                variant="nav"
-                onClick={() => setMobileOpen(false)}
-                className="text-xs text-warm-ivory/65 hover:text-champagne-gold"
-              >
-                Design System
-              </StyledLink>
-              <span aria-hidden="true">·</span>
-              <StyledLink
-                href="/status"
-                variant="nav"
-                onClick={() => setMobileOpen(false)}
-                className="text-xs text-warm-ivory/65 hover:text-champagne-gold"
-              >
-                System Status
-              </StyledLink>
+              <div className="flex flex-wrap items-center justify-between gap-3 px-2 pt-2">
+                <div className="flex items-center gap-3 text-xs text-warm-ivory/60">
+                  <StyledLink
+                    href="/design-system"
+                    variant="nav"
+                    onClick={() => setMobileOpen(false)}
+                    className="text-xs text-warm-ivory/65 hover:text-champagne-gold"
+                  >
+                    Design System
+                  </StyledLink>
+                  <span aria-hidden="true">·</span>
+                  <StyledLink
+                    href="/status"
+                    variant="nav"
+                    onClick={() => setMobileOpen(false)}
+                    className="text-xs text-warm-ivory/65 hover:text-champagne-gold"
+                  >
+                    System Status
+                  </StyledLink>
+                </div>
+                <FestiveSoundToggle />
+              </div>
             </div>
-          </div>
-        </nav>
-      )}
+          </motion.nav>
+        )}
+      </AnimatePresence>
     </header>
   );
 }

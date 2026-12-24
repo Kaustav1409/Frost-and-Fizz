@@ -3,8 +3,10 @@
 import { useEffect, useState } from "react";
 import Image from "next/image";
 import { useRouter, useSearchParams } from "next/navigation";
+import { motion } from "framer-motion";
 import { ArrowRight, Check, Sparkles } from "lucide-react";
 import { Container } from "@/components/design-system/Container";
+import { FESTIVE_EASE } from "@/components/festive";
 import { Button } from "@/components/ui/Button";
 import { Card } from "@/components/ui/Card";
 import { Input } from "@/components/ui/Input";
@@ -262,7 +264,11 @@ export function Step1View() {
               </span>
             </div>
 
-            <div
+            <motion.div
+              key={`${state.templateId}-${state.themeId}`}
+              initial={{ opacity: 0.72, scale: 0.99 }}
+              animate={{ opacity: 1, scale: 1 }}
+              transition={{ duration: 0.3, ease: FESTIVE_EASE }}
               className={cn(
                 "relative overflow-hidden rounded-2xl border border-champagne-gold/30 bg-gradient-to-br p-5",
                 activeTheme.surfaceClass,
@@ -299,7 +305,7 @@ export function Step1View() {
                   frostandfizz.com/g/preview-draft
                 </p>
               </div>
-            </div>
+            </motion.div>
 
             <Button
               variant="primary"

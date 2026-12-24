@@ -95,3 +95,23 @@ body {
 .ff-gold-halo {
   box-shadow: 0 0 32px -6px rgba(216, 184, 120, 0.32);
 }
+
+@keyframes ff-twinkle {
+  0%, 100% {
+    opacity: 0.35;
+    transform: translateX(-50%) scale(0.9);
+  }
+  50% {
+    opacity: 1;
+    transform: translateX(-50%) scale(1.18);
+  }
+}
+
+.ff-twinkle {
+  animation: ff-twinkle 3.4s ease-in-out infinite;
+}
+
+.ff-santa-cursor-active,
+.ff-santa-cursor-active * {
+  cursor: none !important;
+}

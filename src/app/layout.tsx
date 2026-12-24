@@ -2,6 +2,10 @@ import type { Metadata } from "next";
 import { Cormorant, Lato, Source_Code_Pro } from "next/font/google";
 import type { ReactNode } from "react";
 import { BRAND } from "@/components/design-system/tokens";
+import {
+  GlobalSnowfall,
+  SantaGloveCursorProvider,
+} from "@/components/festive";
 import { MotionProvider } from "@/components/layout/MotionProvider";
 import { SiteFooter } from "@/components/layout/SiteFooter";
 import { SiteHeader } from "@/components/layout/SiteHeader";
@@ -47,19 +51,22 @@ export default function RootLayout({ children }: { children: ReactNode }) {
     >
       <body className="flex min-h-screen flex-col bg-midnight-forest text-warm-ivory antialiased">
         <MotionProvider>
-          <ToastProvider>
-            <a
-              href="#main-content"
-              className="sr-only focus:not-sr-only focus:fixed focus:top-4 focus:left-4 focus:z-50 focus:rounded-full focus:bg-champagne-gold focus:px-4 focus:py-2 focus:text-sm focus:font-semibold focus:text-midnight-forest"
-            >
-              Skip to main content
-            </a>
-            <SiteHeader />
-            <main id="main-content" className="flex-1">
-              {children}
-            </main>
-            <SiteFooter />
-          </ToastProvider>
+          <SantaGloveCursorProvider>
+            <ToastProvider>
+              <GlobalSnowfall />
+              <a
+                href="#main-content"
+                className="sr-only focus:not-sr-only focus:fixed focus:top-4 focus:left-4 focus:z-50 focus:rounded-full focus:bg-champagne-gold focus:px-4 focus:py-2 focus:text-sm focus:font-semibold focus:text-midnight-forest"
+              >
+                Skip to main content
+              </a>
+              <SiteHeader />
+              <main id="main-content" className="relative z-10 flex-1">
+                {children}
+              </main>
+              <SiteFooter />
+            </ToastProvider>
+          </SantaGloveCursorProvider>
         </MotionProvider>
       </body>
     </html>

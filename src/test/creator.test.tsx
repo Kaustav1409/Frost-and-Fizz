@@ -158,7 +158,7 @@ describe("Gift Creator Studio — Validation & State", () => {
     await user.click(
       screen.getByRole("button", { name: "3. Personal Message" }),
     );
-    expect(screen.getByText("Personal Letter")).toBeInTheDocument();
+    expect(await screen.findByText("Personal Letter")).toBeInTheDocument();
 
     await user.click(screen.getByRole("button", { name: /Mobile/i }));
     expect(screen.getByTestId("step3-preview-stage").className).toContain(

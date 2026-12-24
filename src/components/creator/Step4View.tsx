@@ -3,6 +3,7 @@
 import { useEffect, useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
+import { motion } from "framer-motion";
 import QRCode from "qrcode";
 import {
   ArrowLeft,
@@ -24,6 +25,7 @@ import {
   Sparkles,
 } from "lucide-react";
 import { Container } from "@/components/design-system/Container";
+import { FESTIVE_EASE } from "@/components/festive";
 import { Button } from "@/components/ui/Button";
 import { Card } from "@/components/ui/Card";
 import { Input } from "@/components/ui/Input";
@@ -597,12 +599,17 @@ export function Step4View() {
             {state.sharing.activeShareTab === "qr-code" && (
               <div className="space-y-4 rounded-xl border border-champagne-gold/20 bg-midnight-forest/65 p-5 text-center text-xs text-warm-ivory/80">
                 {qrDataUrl && publishedUrl ? (
-                  <>
+                  <motion.div
+                    initial={{ opacity: 0, scale: 0.94 }}
+                    animate={{ opacity: 1, scale: 1 }}
+                    transition={{ duration: 0.35, ease: FESTIVE_EASE }}
+                    className="space-y-4"
+                  >
                     {/* eslint-disable-next-line @next/next/no-img-element */}
                     <img
                       src={qrDataUrl}
                       alt={`QR code for ${publishedUrl}`}
-                      className="mx-auto h-48 w-48 rounded-xl border border-champagne-gold/40 bg-warm-ivory p-2"
+                      className="mx-auto h-48 w-48 rounded-xl border border-champagne-gold/40 bg-warm-ivory p-2 shadow-lg"
                     />
                     <a
                       href={qrDataUrl}
@@ -612,7 +619,7 @@ export function Step4View() {
                       <Download className="h-3.5 w-3.5" aria-hidden="true" />
                       <span>Download QR Code (PNG)</span>
                     </a>
-                  </>
+                  </motion.div>
                 ) : (
                   <>
                     <QrCode

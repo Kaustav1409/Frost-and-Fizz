@@ -1,6 +1,13 @@
+"use client";
+
 import Image from "next/image";
 import { ArrowRight } from "lucide-react";
 import { Container } from "@/components/design-system/Container";
+import {
+  FadeInSection,
+  StaggerGrid,
+  StaggerItem,
+} from "@/components/festive";
 import { StyledLink } from "@/components/ui/Link";
 
 interface KeepsakeItem {
@@ -68,7 +75,7 @@ export function SignatureKeepsakes() {
       className="scroll-mt-24 py-20 sm:py-24"
     >
       <Container>
-        <div className="mb-12 flex flex-col justify-between gap-6 lg:flex-row lg:items-end">
+        <FadeInSection className="mb-12 flex flex-col justify-between gap-6 lg:flex-row lg:items-end">
           <div className="space-y-3">
             <p className="font-sans text-xs font-semibold tracking-[0.2em] text-champagne-gold uppercase">
               Signature Keepsakes
@@ -86,58 +93,57 @@ export function SignatureKeepsakes() {
             Each experience is crafted as an intimate digital sanctuary—filled
             with your words, photographs, and warm festive light.
           </p>
-        </div>
+        </FadeInSection>
 
-        <div className="grid grid-cols-1 gap-7 md:grid-cols-2">
+        <StaggerGrid className="grid grid-cols-1 gap-7 md:grid-cols-2">
           {SIGNATURE_KEEPSAKES.map((item) => (
-            <article
-              key={item.id}
-              className="group flex flex-col overflow-hidden rounded-2xl border border-champagne-gold/20 bg-deep-evergreen/65 ff-card-glow transition-all duration-300 hover:-translate-y-1 hover:border-champagne-gold/55"
-            >
-              <div className="relative aspect-[16/10] w-full overflow-hidden bg-midnight-navy">
-                <Image
-                  src={item.image}
-                  alt={item.imageAlt}
-                  fill
-                  sizes="(max-width: 768px) 100vw, 50vw"
-                  className="object-cover transition-transform duration-500 ease-out group-hover:scale-[1.03]"
-                />
-                <div
-                  aria-hidden="true"
-                  className="absolute inset-0 bg-gradient-to-t from-deep-evergreen/90 via-transparent to-midnight-forest/35"
-                />
-                <span className="absolute top-4 left-4 rounded-full border border-champagne-gold/35 bg-midnight-forest/80 px-3.5 py-1 text-[11px] font-semibold tracking-wider text-champagne-gold backdrop-blur-md">
-                  {item.badge}
-                </span>
-              </div>
-
-              <div className="flex flex-1 flex-col justify-between gap-5 p-6 sm:p-7">
-                <div className="space-y-2.5">
-                  <h3 className="font-serif text-2xl font-semibold text-snow-white sm:text-[1.75rem]">
-                    {item.title}
-                  </h3>
-                  <p className="text-sm leading-relaxed text-warm-ivory/80 sm:text-[15px]">
-                    {item.description}
-                  </p>
+            <StaggerItem key={item.id}>
+              <article className="group flex h-full flex-col overflow-hidden rounded-2xl border border-champagne-gold/20 bg-deep-evergreen/65 ff-card-glow transition-all duration-300 hover:-translate-y-1.5 hover:border-champagne-gold/60">
+                <div className="relative aspect-[16/10] w-full overflow-hidden bg-midnight-navy">
+                  <Image
+                    src={item.image}
+                    alt={item.imageAlt}
+                    fill
+                    sizes="(max-width: 768px) 100vw, 50vw"
+                    className="object-cover transition-transform duration-500 ease-out group-hover:scale-[1.04]"
+                  />
+                  <div
+                    aria-hidden="true"
+                    className="absolute inset-0 bg-gradient-to-t from-deep-evergreen/90 via-transparent to-midnight-forest/35"
+                  />
+                  <span className="absolute top-4 left-4 rounded-full border border-champagne-gold/35 bg-midnight-forest/80 px-3.5 py-1 text-[11px] font-semibold tracking-wider text-champagne-gold backdrop-blur-md">
+                    {item.badge}
+                  </span>
                 </div>
 
-                <div className="border-t border-champagne-gold/15 pt-4">
-                  <StyledLink
-                    href={item.href}
-                    variant="inline"
-                    className="inline-flex items-center gap-2 text-sm font-semibold text-champagne-gold no-underline transition-colors hover:text-snow-white"
-                  >
-                    <span>Explore Experience</span>
-                    <ArrowRight
-                      className="h-4 w-4 transition-transform duration-200 group-hover:translate-x-1"
-                      aria-hidden="true"
-                    />
-                  </StyledLink>
+                <div className="flex flex-1 flex-col justify-between gap-5 p-6 sm:p-7">
+                  <div className="space-y-2.5">
+                    <h3 className="font-serif text-2xl font-semibold text-snow-white sm:text-[1.75rem]">
+                      {item.title}
+                    </h3>
+                    <p className="text-sm leading-relaxed text-warm-ivory/80 sm:text-[15px]">
+                      {item.description}
+                    </p>
+                  </div>
+
+                  <div className="border-t border-champagne-gold/15 pt-4">
+                    <StyledLink
+                      href={item.href}
+                      variant="inline"
+                      className="inline-flex items-center gap-2 text-sm font-semibold text-champagne-gold no-underline transition-colors hover:text-snow-white"
+                    >
+                      <span>Explore Experience</span>
+                      <ArrowRight
+                        className="h-4 w-4 transition-transform duration-200 group-hover:translate-x-1"
+                        aria-hidden="true"
+                      />
+                    </StyledLink>
+                  </div>
                 </div>
-              </div>
-            </article>
+              </article>
+            </StaggerItem>
           ))}
-        </div>
+        </StaggerGrid>
       </Container>
     </section>
   );

@@ -1,8 +1,11 @@
+"use client";
+
 import Image from "next/image";
+import { motion } from "framer-motion";
 import { ArrowRight, Sparkles } from "lucide-react";
 import { Container } from "@/components/design-system/Container";
+import { FESTIVE_EASE, HangingOrnaments } from "@/components/festive";
 import { StyledLink } from "@/components/ui/Link";
-import { WinterSnowfall } from "./WinterSnowfall";
 
 export function HeroSection() {
   return (
@@ -49,43 +52,82 @@ export function HeroSection() {
         }}
       />
 
-      <WinterSnowfall />
+      {/* Swaying architectural champagne-gold & velvet-burgundy Christmas ornaments */}
+      <HangingOrnaments />
 
       <Container className="relative py-20 sm:py-28 lg:py-36">
-        <div className="max-w-xl space-y-6 lg:max-w-2xl">
-          <p className="inline-flex items-center gap-2 rounded-full border border-champagne-gold/35 bg-deep-evergreen/80 px-4 py-1.5 font-sans text-[11px] font-semibold tracking-[0.22em] text-champagne-gold uppercase backdrop-blur-sm">
+        <motion.div
+          initial={{ opacity: 0, y: 16 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.55, ease: FESTIVE_EASE }}
+          className="max-w-xl space-y-6 lg:max-w-2xl"
+        >
+          <motion.p
+            initial={{ opacity: 0, y: 10 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.45, delay: 0.05, ease: FESTIVE_EASE }}
+            className="inline-flex items-center gap-2 rounded-full border border-champagne-gold/35 bg-deep-evergreen/80 px-4 py-1.5 font-sans text-[11px] font-semibold tracking-[0.22em] text-champagne-gold uppercase backdrop-blur-sm"
+          >
             <Sparkles className="h-3.5 w-3.5" aria-hidden="true" />
             Digital Winter Atelier
-          </p>
+          </motion.p>
 
-          <h1
+          <motion.h1
             id="hero-heading"
+            initial={{ opacity: 0, y: 14 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.55, delay: 0.1, ease: FESTIVE_EASE }}
             className="font-serif text-4xl font-medium tracking-tight text-snow-white sm:text-6xl lg:text-[4.25rem] lg:leading-[1.06]"
           >
             Make This Christmas{" "}
             <span className="italic text-champagne-gold">Unforgettable.</span>
-          </h1>
+          </motion.h1>
 
-          <p className="max-w-xl text-base leading-relaxed text-warm-ivory/90 sm:text-lg sm:leading-8">
+          <motion.p
+            initial={{ opacity: 0, y: 12 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.5, delay: 0.16, ease: FESTIVE_EASE }}
+            className="max-w-xl text-base leading-relaxed text-warm-ivory/90 sm:text-lg sm:leading-8"
+          >
             Turn your love, memories, and wishes into magical digital gifts that
             make hearts glow.
-          </p>
+          </motion.p>
 
-          <div className="flex flex-col gap-3.5 pt-2 sm:flex-row sm:flex-wrap sm:items-center">
-            <StyledLink href="/create" variant="pill-primary" size="lg">
+          <motion.div
+            initial={{ opacity: 0, y: 12 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.5, delay: 0.22, ease: FESTIVE_EASE }}
+            className="flex flex-col gap-3.5 pt-2 sm:flex-row sm:flex-wrap sm:items-center"
+          >
+            <StyledLink
+              href="/create"
+              variant="pill-primary"
+              size="lg"
+              className="transition-transform duration-200 hover:-translate-y-0.5"
+            >
               <span>Create Your Gift</span>
               <ArrowRight className="h-4 w-4" aria-hidden="true" />
             </StyledLink>
-            <StyledLink href="/#experiences" variant="pill" size="lg">
+            <StyledLink
+              href="/#experiences"
+              variant="pill"
+              size="lg"
+              className="transition-transform duration-200 hover:-translate-y-0.5"
+            >
               Explore Magical Experiences
             </StyledLink>
-          </div>
+          </motion.div>
 
-          <p className="pt-1 text-xs leading-relaxed text-warm-ivory/75 sm:text-sm">
+          <motion.p
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            transition={{ duration: 0.5, delay: 0.3, ease: FESTIVE_EASE }}
+            className="pt-1 text-xs leading-relaxed text-warm-ivory/75 sm:text-sm"
+          >
             Opens instantly via a private link — no app or account needed for
             your loved one.
-          </p>
-        </div>
+          </motion.p>
+        </motion.div>
       </Container>
     </section>
   );

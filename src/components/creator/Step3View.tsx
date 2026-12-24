@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
+import { AnimatePresence, motion } from "framer-motion";
 import {
   ArrowLeft,
   ArrowRight,
@@ -17,6 +18,7 @@ import {
   Sparkles,
 } from "lucide-react";
 import { Container } from "@/components/design-system/Container";
+import { FESTIVE_EASE } from "@/components/festive";
 import { Button } from "@/components/ui/Button";
 import { Card } from "@/components/ui/Card";
 import { Input } from "@/components/ui/Input";
@@ -259,7 +261,15 @@ export function Step3View() {
             </div>
 
             {/* Stage Content */}
-            <div className="relative my-6 min-h-[300px] flex flex-col items-center justify-center text-center">
+            <AnimatePresence mode="wait">
+              <motion.div
+                key={activeStage}
+                initial={{ opacity: 0, y: 12 }}
+                animate={{ opacity: 1, y: 0 }}
+                exit={{ opacity: 0, y: -10 }}
+                transition={{ duration: 0.28, ease: FESTIVE_EASE }}
+                className="relative my-6 min-h-[300px] flex flex-col items-center justify-center text-center"
+              >
               {activeStage === 0 && (
                 <div className="w-full max-w-lg space-y-4">
                   <div className="relative mx-auto aspect-[16/9] w-full overflow-hidden rounded-2xl border border-champagne-gold/30">
@@ -425,7 +435,8 @@ export function Step3View() {
                   )}
                 </div>
               )}
-            </div>
+              </motion.div>
+            </AnimatePresence>
 
             {/* Bottom Stage Status Bar */}
             <div className="relative flex flex-wrap items-center justify-between gap-2 border-t border-champagne-gold/20 pt-4 text-xs text-warm-ivory/75">
