@@ -147,8 +147,10 @@ export function getFinalReviewChecklist(
     },
     {
       id: "persistence",
-      label: "Server gift link (Phase 4)",
-      complete: false,
+      label: state.publishedGift
+        ? "Published to Neon PostgreSQL"
+        : "Ready to publish & generate link",
+      complete: Boolean(state.publishedGift),
       stepHref: "/create/step-4",
     },
   ];

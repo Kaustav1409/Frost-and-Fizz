@@ -1,5 +1,7 @@
 import { S3Client } from "@aws-sdk/client-s3";
+import { NodeHttpHandler } from "@smithy/node-http-handler";
 import { getServerEnv, isObjectStorageConfigured } from "@/lib/env";
+import { getNeonHttpsAgent } from "@/lib/net/dnsFallback";
 import { AppError } from "@/lib/utils/errors";
 
 let cachedS3Client: S3Client | null = null;
@@ -29,6 +31,9 @@ export function getStorageClient(): { client: S3Client; bucket: string } {
       region: env.AWS_REGION,
       endpoint: env.AWS_ENDPOINT_URL_S3,
       forcePathStyle: true,
+      requestHandler: new NodeHttpHandler({
+        httpsAgent: getNeonHttpsAgent(),
+      }),
       credentials: {
         accessKeyId: env.AWS_ACCESS_KEY_ID!,
         secretAccessKey: env.AWS_SECRET_ACCESS_KEY!,

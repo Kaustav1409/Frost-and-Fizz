@@ -166,12 +166,13 @@ describe("Gift Creator Studio — Validation & State", () => {
     );
   });
 
-  it("keeps Step 4 passcodes out of localStorage and marks Phase 4 persistence honestly", async () => {
+  it("keeps Step 4 passcodes out of localStorage and does not fabricate a live URL before publish", async () => {
     const user = userEvent.setup();
     renderWithProviders(<Step4View />);
 
+    expect(screen.getByText(/Not Published Yet/i)).toBeInTheDocument();
     expect(
-      screen.getByText(/Awaiting Phase 4 Persistence/i),
+      screen.getByRole("button", { name: /Publish Gift & Generate Link/i }),
     ).toBeInTheDocument();
 
     await user.click(screen.getByLabelText(/Protected with a passcode/i));

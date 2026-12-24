@@ -1,0 +1,90 @@
+import { cookies } from "next/headers";
+import { NextResponse } from "next/server";
+import {
+  getUnlockCookieName,
+  isGiftUnlockedByCookie,
+} from "@/lib/gifts/cookies";
+import {
+  deleteGiftByEditToken,
+  getPublicGiftBySlug,
+  updateGiftByEditToken,
+} from "@/lib/gifts/service";
+import { AppError, toErrorResponse } from "@/lib/utils/errors";
+
+export const dynamic = "force-dynamic";
+
+export async function GET(
+  _request: Request,
+  context: { params: Promise<{ slug: string }> },
+) {
+  try {
+    const { slug } = await context.params;
+    const cookieStore = await cookies();
+    const unlockCookie = cookieStore.get(getUnlockCookieName(slug))?.value;
+    const isUnlocked = isGiftUnlockedByCookie(slug, unlockCookie);
+
+    const result = await getPublicGiftBySlug(slug, {
+      isUnlocked,
+      recordView: false,
+    });
+
+    if (result.state === "not_found") {
+      return NextResponse.json(
+        { error: { code: "NOT_FOUND", message: "Gift not found." } },
+        { status: 404 },
+      );
+    }
+
+    return NextResponse.json(result, {
+      status: 200,
+      headers: { "Cache-Control": "no-store" },
+    });
+  } catch (error) {
+    return toErrorResponse(error);
+  }
+}
+
+export async function PATCH(
+  request: Request,
+  context: { params: Promise<{ slug: string }> },
+) {
+  try {
+    const { slug } = await context.params;
+    const editToken = request.headers.get("x-gift-edit-token") ?? "";
+    if (!editToken) {
+      throw new AppError({
+        code: "UNAUTHORIZED",
+        statusCode: 401,
+        message: "Missing x-gift-edit-token header.",
+      });
+    }
+
+    const body: unknown = await request.json();
+    const updated = await updateGiftByEditToken(slug, editToken, body);
+    return NextResponse.json(updated, { status: 200 });
+  } catch (error) {
+    return toErrorResponse(error);
+  }
+}
+
+export async function DELETE(
+  request: Request,
+  context: { params: Promise<{ slug: string }> },
+) {
+  try {
+    const { slug } = await context.params;
+    const editToken = request.headers.get("x-gift-edit-token") ?? "";
+    if (!editToken) {
+      throw new AppError({
+        code: "UNAUTHORIZED",
+        statusCode: 401,
+        message: "Missing x-gift-edit-token header.",
+      });
+    }
+
+    const result = await deleteGiftByEditToken(slug, editToken);
+    return NextResponse.json(result, { status: 200 });
+  } catch (error) {
+    return toErrorResponse(error);
+  }
+}

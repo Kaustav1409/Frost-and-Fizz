@@ -1,14 +1,17 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
+import QRCode from "qrcode";
 import {
   ArrowLeft,
   CalendarClock,
   CheckCircle2,
   Circle,
   Copy,
+  Download,
+  ExternalLink,
   Info,
   Lock,
   Mail,
@@ -18,6 +21,7 @@ import {
   Send,
   ShieldCheck,
   Smartphone,
+  Sparkles,
 } from "lucide-react";
 import { Container } from "@/components/design-system/Container";
 import { Button } from "@/components/ui/Button";
@@ -52,14 +56,44 @@ export function Step4View() {
   const { notify } = useToast();
   const { state, updateField, updateSharing, saveDraft } = useGiftCreator();
   const [errors, setErrors] = useState<Record<string, string>>({});
+  const [publishing, setPublishing] = useState(false);
+  const [publishError, setPublishError] = useState<string | null>(null);
+  const [qrDataUrl, setQrDataUrl] = useState<string | null>(null);
 
   const activeTemplate = getTemplateById(state.templateId);
   const activeTheme = getThemeById(state.themeId);
   const displayRecipient = state.recipientName.trim() || "Someone Special";
   const displaySender = state.senderName.trim() || "You";
   const checklist = getFinalReviewChecklist(state);
+  const publishedUrl = state.publishedGift?.url ?? null;
 
-  const handleValidateConfiguration = () => {
+  useEffect(() => {
+    if (!publishedUrl) {
+      setQrDataUrl(null);
+      return;
+    }
+    let cancelled = false;
+    QRCode.toDataURL(publishedUrl, {
+      width: 280,
+      margin: 2,
+      color: {
+        dark: "#10231D",
+        light: "#F8F2E8",
+      },
+    })
+      .then((url) => {
+        if (!cancelled) setQrDataUrl(url);
+      })
+      .catch(() => {
+        if (!cancelled) setQrDataUrl(null);
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, [publishedUrl]);
+
+  const handlePublishGift = async () => {
+    setPublishError(null);
     const s1 = validateStep1(state);
     const s2 = validateStep2(state);
     const s4 = validateStep4(state);
@@ -68,22 +102,142 @@ export function Step4View() {
     if (Object.keys(combined).length > 0) {
       setErrors(combined);
       notify({
-        title: "Please review configuration errors",
+        title: "Please fix required fields before publishing",
         description: Object.values(combined)[0],
         tone: "error",
       });
       return;
     }
 
+    const pendingUpload = state.photos.some(
+      (p) => p.uploadStatus === "uploading",
+    );
+    if (pendingUpload) {
+      notify({
+        title: "Photo upload in progress",
+        description: "Please wait a moment for your photo to finish uploading.",
+        tone: "info",
+      });
+      return;
+    }
+
     setErrors({});
-    saveDraft();
-    notify({
-      title: "Gift configuration validated",
-      description:
-        "All required fields, privacy rules, and delivery preferences are valid and ready for Phase 4 server persistence & live link generation.",
-      tone: "success",
-    });
+    setPublishing(true);
+
+    try {
+      const response = await fetch("/api/gifts", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          templateId: state.templateId,
+          themeId: state.themeId,
+          occasion: state.occasion,
+          recipientName: state.recipientName,
+          senderName: state.senderName || "A Friend",
+          recipientGreeting: state.recipientGreeting,
+          messageTitle: state.messageTitle,
+          personalMessage: state.personalMessage,
+          messageStyle: state.messageStyle,
+          photos: state.photos
+            .filter((p) => Boolean(p.assetId))
+            .map((p) => ({
+              assetId: p.assetId!,
+              caption: p.caption,
+            })),
+          addOns: state.addOns,
+          ornaments: state.ornaments.filter((o) => o.label.trim().length > 0),
+          finalDedication: state.finalDedication,
+          customization: state.customization,
+          privacyMode: state.sharing.privacyMode,
+          passcode:
+            state.sharing.privacyMode === "passcode-protected"
+              ? state.sharing.passcode
+              : undefined,
+          enableExpiry: state.sharing.enableExpiry,
+          expiryDate: state.sharing.enableExpiry
+            ? state.sharing.expiryDate
+            : undefined,
+          allowReplay: state.sharing.allowReplay,
+          allowDownload: state.sharing.allowDownload,
+          allowReshare: state.sharing.allowReshare,
+          deliveryMode: state.sharing.deliveryMode,
+          scheduledDateTime:
+            state.sharing.deliveryMode === "schedule-later"
+              ? state.sharing.scheduledDateTime
+              : undefined,
+        }),
+      });
+
+      const payload = (await response.json()) as {
+        slug?: string;
+        url?: string;
+        path?: string;
+        editToken?: string;
+        publishedAt?: string;
+        error?: { message?: string };
+      };
+
+      if (!response.ok || !payload.slug || !payload.url || !payload.editToken) {
+        throw new Error(
+          payload.error?.message ??
+            "Could not publish your gift right now. Please try again.",
+        );
+      }
+
+      updateField("publishedGift", {
+        slug: payload.slug,
+        url: payload.url,
+        path: payload.path ?? `/g/${payload.slug}`,
+        editToken: payload.editToken,
+        publishedAt: payload.publishedAt ?? new Date().toISOString(),
+      });
+      saveDraft();
+
+      notify({
+        title: "Your keepsake is live!",
+        description:
+          "Saved permanently to Neon PostgreSQL with your unique private link.",
+        tone: "success",
+      });
+    } catch (err) {
+      const message =
+        err instanceof Error ? err.message : "Failed to publish gift.";
+      setPublishError(message);
+      notify({
+        title: "Publishing failed",
+        description: message,
+        tone: "error",
+      });
+    } finally {
+      setPublishing(false);
+    }
   };
+
+  const handleCopyLink = async () => {
+    if (!publishedUrl) return;
+    try {
+      await navigator.clipboard.writeText(publishedUrl);
+      notify({
+        title: "Gift link copied",
+        description: "Share it privately with your recipient.",
+        tone: "success",
+      });
+    } catch {
+      notify({
+        title: "Copy failed",
+        description: "Please copy the link manually from the URL box.",
+        tone: "error",
+      });
+    }
+  };
+
+  const whatsappHref = publishedUrl
+    ? `https://wa.me/?text=${encodeURIComponent(`${state.sharing.whatsappMessage}\n\n${publishedUrl}`)}`
+    : undefined;
+
+  const mailtoHref = publishedUrl
+    ? `mailto:?subject=${encodeURIComponent(state.sharing.emailSubject)}&body=${encodeURIComponent(`${state.sharing.emailBody}\n\nOpen your keepsake here:\n${publishedUrl}`)}`
+    : undefined;
 
   return (
     <Container className="py-10 sm:py-14">
@@ -97,8 +251,8 @@ export function Step4View() {
             Ready to Make Someone Smile?
           </h1>
           <p className="max-w-2xl text-sm text-warm-ivory/80 sm:text-base">
-            Review your keepsake cover, prepare your sharing note, and configure
-            privacy and delivery preferences.
+            Review your keepsake cover, configure privacy and delivery, and
+            publish to generate your unique private recipient link.
           </p>
         </div>
 
@@ -120,7 +274,7 @@ export function Step4View() {
 
       {/* 50/50 Balanced Two-Column Layout */}
       <div className="grid grid-cols-1 items-start gap-8 lg:grid-cols-2">
-        {/* Left Column: Gift Cover Preview + Link Status + Final Review */}
+        {/* Left Column: Gift Cover Preview + Live Published Link + Final Review */}
         <div className="space-y-6">
           {/* 1. Gift Cover Preview */}
           <Card variant="elevated" className="space-y-4">
@@ -201,41 +355,69 @@ export function Step4View() {
                 A personalized winter keepsake is waiting for you.
               </p>
 
-              <div className="mt-5">
-                <span className="inline-flex h-10 items-center justify-center rounded-full bg-champagne-gold px-6 text-xs font-semibold text-midnight-forest">
-                  Open Your Surprise (Cover Preview)
-                </span>
-              </div>
-              <p className="mt-4 font-serif text-xs text-warm-ivory/60">
+              <p className="mt-5 font-serif text-xs text-warm-ivory/60">
                 Frost &amp; Fizz Digital Keepsake
               </p>
             </div>
           </Card>
 
-          {/* 2. Honest Gift Link Boundary */}
+          {/* 2. Live Published Gift Link Card */}
           <Card variant="elevated" className="space-y-4">
             <div className="flex flex-wrap items-center justify-between gap-2">
               <h2 className="font-serif text-2xl font-semibold text-snow-white">
                 Your Gift&apos;s Special Link
               </h2>
-              <span className="inline-flex items-center gap-1.5 rounded-full border border-champagne-gold/35 bg-midnight-forest px-3 py-1 font-mono text-[11px] text-champagne-gold">
-                <Info className="h-3.5 w-3.5" aria-hidden="true" />
-                Awaiting Phase 4 Persistence
-              </span>
+              {publishedUrl ? (
+                <span className="inline-flex items-center gap-1.5 rounded-full border border-champagne-gold/40 bg-midnight-forest px-3 py-1 font-mono text-[11px] text-champagne-gold">
+                  <CheckCircle2 className="h-3.5 w-3.5" aria-hidden="true" />
+                  Published · Live
+                </span>
+              ) : (
+                <span className="inline-flex items-center gap-1.5 rounded-full border border-champagne-gold/30 bg-midnight-forest px-3 py-1 font-mono text-[11px] text-warm-ivory/80">
+                  <Info className="h-3.5 w-3.5" aria-hidden="true" />
+                  Not Published Yet
+                </span>
+              )}
             </div>
 
-            <p className="text-xs leading-relaxed text-warm-ivory/80 sm:text-sm">
-              Your complete gift configuration is preserved in this studio. A
-              real, cryptographically unique recipient URL (
-              <code className="font-mono text-champagne-gold">/g/[slug]</code>)
-              will be minted when server-side Neon PostgreSQL publishing and
-              object-storage media uploads are connected in{" "}
-              <strong className="text-snow-white">Phase 4</strong>.
-            </p>
-
-            <div className="rounded-xl border border-dashed border-champagne-gold/30 bg-midnight-forest/75 px-4 py-3 font-mono text-xs text-warm-ivory/65">
-              Link will be generated upon server publish (not yet persisted)
-            </div>
+            {publishedUrl ? (
+              <div className="space-y-3">
+                <div className="rounded-xl border border-champagne-gold/40 bg-midnight-forest/90 px-4 py-3 font-mono text-xs break-all text-champagne-gold">
+                  {publishedUrl}
+                </div>
+                <div className="flex flex-wrap gap-2.5">
+                  <Button
+                    variant="primary"
+                    size="sm"
+                    onClick={handleCopyLink}
+                    leftIcon={<Copy className="h-3.5 w-3.5" aria-hidden="true" />}
+                  >
+                    Copy Link
+                  </Button>
+                  <Link
+                    href={state.publishedGift!.path}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="inline-flex h-9 items-center gap-1.5 rounded-full border border-champagne-gold/40 bg-deep-evergreen px-4 text-xs font-semibold text-warm-ivory hover:border-champagne-gold hover:text-snow-white"
+                  >
+                    <span>Open Published Gift</span>
+                    <ExternalLink className="h-3.5 w-3.5" aria-hidden="true" />
+                  </Link>
+                </div>
+              </div>
+            ) : (
+              <div className="space-y-2">
+                <p className="text-xs leading-relaxed text-warm-ivory/80 sm:text-sm">
+                  Click{" "}
+                  <strong className="text-champagne-gold">Publish Gift</strong>{" "}
+                  below to save your keepsake to Neon PostgreSQL and generate a
+                  cryptographically unique recipient URL.
+                </p>
+                <div className="rounded-xl border border-dashed border-champagne-gold/30 bg-midnight-forest/75 px-4 py-3 font-mono text-xs text-warm-ivory/65">
+                  Unique URL will appear here after publishing
+                </div>
+              </div>
+            )}
           </Card>
 
           {/* 3. Final Review Checklist */}
@@ -288,7 +470,7 @@ export function Step4View() {
 
         {/* Right Column: Share Tabs + Privacy + Delivery */}
         <div className="space-y-6">
-          {/* 1. Share Your Keepsake (4 Tabs) */}
+          {/* 1. Share Your Keepsake (4 Live Tabs) */}
           <Card variant="elevated" className="space-y-5">
             <h2 className="font-serif text-2xl font-semibold text-snow-white">
               Share Your Keepsake
@@ -331,11 +513,23 @@ export function Step4View() {
                   onChange={(e) =>
                     updateSharing({ whatsappMessage: e.target.value })
                   }
-                  hint="Your unique gift link will be appended automatically once published in Phase 4."
+                  hint="Includes your unique keepsake link automatically when shared."
                 />
-                <Button variant="secondary" disabled className="w-full">
-                  Open WhatsApp (Available after Phase 4 Publish)
-                </Button>
+                {whatsappHref ? (
+                  <a
+                    href={whatsappHref}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="inline-flex h-11 w-full items-center justify-center gap-2 rounded-full bg-champagne-gold px-6 text-sm font-semibold text-midnight-forest hover:bg-warm-ivory"
+                  >
+                    <MessageCircle className="h-4 w-4" aria-hidden="true" />
+                    <span>Open WhatsApp with Gift Link</span>
+                  </a>
+                ) : (
+                  <Button variant="secondary" disabled className="w-full">
+                    Publish Gift First to Share via WhatsApp
+                  </Button>
+                )}
               </div>
             )}
 
@@ -352,36 +546,85 @@ export function Step4View() {
                   label="Prepared Email Message"
                   value={state.sharing.emailBody}
                   onChange={(e) => updateSharing({ emailBody: e.target.value })}
+                  hint="Opens your default email app with the published link pre-filled."
                 />
-                <Button variant="secondary" disabled className="w-full">
-                  Open Email App (Available after Phase 4 Publish)
-                </Button>
+                {mailtoHref ? (
+                  <a
+                    href={mailtoHref}
+                    className="inline-flex h-11 w-full items-center justify-center gap-2 rounded-full bg-champagne-gold px-6 text-sm font-semibold text-midnight-forest hover:bg-warm-ivory"
+                  >
+                    <Mail className="h-4 w-4" aria-hidden="true" />
+                    <span>Open Email App with Gift Link</span>
+                  </a>
+                ) : (
+                  <Button variant="secondary" disabled className="w-full">
+                    Publish Gift First to Share via Email App
+                  </Button>
+                )}
               </div>
             )}
 
             {state.sharing.activeShareTab === "copy-link" && (
               <div className="space-y-3 rounded-xl border border-champagne-gold/20 bg-midnight-forest/65 p-4 text-xs text-warm-ivory/80">
-                <p>
-                  One-click link copying activates as soon as the gift is
-                  persisted to Neon PostgreSQL and assigned a real 128-bit
-                  private slug.
-                </p>
-                <Button variant="secondary" disabled className="w-full">
-                  Copy Gift Link (Awaiting Server Publish)
-                </Button>
+                {publishedUrl ? (
+                  <>
+                    <p className="font-mono break-all text-champagne-gold">
+                      {publishedUrl}
+                    </p>
+                    <Button
+                      variant="primary"
+                      className="w-full"
+                      onClick={handleCopyLink}
+                      leftIcon={<Copy className="h-4 w-4" aria-hidden="true" />}
+                    >
+                      Copy Published Gift Link
+                    </Button>
+                  </>
+                ) : (
+                  <>
+                    <p>
+                      Publish your gift below to generate your unique 128-bit
+                      private URL for one-click copying.
+                    </p>
+                    <Button variant="secondary" disabled className="w-full">
+                      Publish Gift First to Copy Link
+                    </Button>
+                  </>
+                )}
               </div>
             )}
 
             {state.sharing.activeShareTab === "qr-code" && (
-              <div className="space-y-3 rounded-xl border border-champagne-gold/20 bg-midnight-forest/65 p-5 text-center text-xs text-warm-ivory/80">
-                <QrCode
-                  className="mx-auto h-10 w-10 text-champagne-gold/70"
-                  aria-hidden="true"
-                />
-                <p>
-                  A scannable high-resolution PNG/SVG QR keepsake card will
-                  render here once your gift receives its permanent Phase 4 URL.
-                </p>
+              <div className="space-y-4 rounded-xl border border-champagne-gold/20 bg-midnight-forest/65 p-5 text-center text-xs text-warm-ivory/80">
+                {qrDataUrl && publishedUrl ? (
+                  <>
+                    {/* eslint-disable-next-line @next/next/no-img-element */}
+                    <img
+                      src={qrDataUrl}
+                      alt={`QR code for ${publishedUrl}`}
+                      className="mx-auto h-48 w-48 rounded-xl border border-champagne-gold/40 bg-warm-ivory p-2"
+                    />
+                    <a
+                      href={qrDataUrl}
+                      download={`frost-and-fizz-${state.publishedGift?.slug ?? "gift"}.png`}
+                      className="inline-flex h-10 items-center justify-center gap-2 rounded-full bg-champagne-gold px-5 text-xs font-semibold text-midnight-forest hover:bg-warm-ivory"
+                    >
+                      <Download className="h-3.5 w-3.5" aria-hidden="true" />
+                      <span>Download QR Code (PNG)</span>
+                    </a>
+                  </>
+                ) : (
+                  <>
+                    <QrCode
+                      className="mx-auto h-10 w-10 text-champagne-gold/70"
+                      aria-hidden="true"
+                    />
+                    <p>
+                      Publish your gift below to generate a scannable QR code
+                      encoding your real recipient URL.
+                    </p>
+                  </>
+                )}
               </div>
             )}
           </Card>
@@ -426,7 +669,10 @@ export function Step4View() {
                   className="accent-champagne-gold"
                 />
                 <span className="inline-flex items-center gap-1.5">
-                  <Lock className="h-3.5 w-3.5 text-champagne-gold" aria-hidden="true" />
+                  <Lock
+                    className="h-3.5 w-3.5 text-champagne-gold"
+                    aria-hidden="true"
+                  />
                   Protected with a passcode
                 </span>
               </label>
@@ -445,7 +691,7 @@ export function Step4View() {
                   }
                 }}
                 error={errors.passcode || undefined}
-                hint="Held in memory only (never saved to localStorage). Hashed with scrypt on the server in Phase 4."
+                hint="Hashed with scrypt on the server upon publish. Never stored in plaintext or localStorage."
               />
             )}
 
@@ -533,14 +779,19 @@ export function Step4View() {
                     : "border-champagne-gold/20 bg-midnight-forest/65 text-warm-ivory/80",
                 )}
               >
-                <Send className="h-4 w-4 text-champagne-gold" aria-hidden="true" />
+                <Send
+                  className="h-4 w-4 text-champagne-gold"
+                  aria-hidden="true"
+                />
                 <span>Send Now</span>
               </button>
 
               <button
                 type="button"
                 aria-pressed={state.sharing.deliveryMode === "schedule-later"}
-                onClick={() => updateSharing({ deliveryMode: "schedule-later" })}
+                onClick={() =>
+                  updateSharing({ deliveryMode: "schedule-later" })
+                }
                 className={cn(
                   "flex cursor-pointer items-center gap-2.5 rounded-xl border p-4 text-left text-sm font-semibold transition-colors",
                   state.sharing.deliveryMode === "schedule-later"
@@ -568,14 +819,14 @@ export function Step4View() {
                   }
                 }}
                 error={errors.scheduledDateTime || undefined}
-                hint="Server-gated reveal enforcement activates when published in Phase 4."
+                hint="Server enforces this reveal time on /g/[slug] before displaying content. Share the link manually or via WhatsApp/Email."
               />
             )}
           </Card>
         </div>
       </div>
 
-      {/* Full-Width Bottom CTA Panel */}
+      {/* Full-Width Bottom Publish CTA Panel */}
       <Card
         variant="burgundy"
         className="mt-10 flex flex-col items-center gap-4 p-8 text-center sm:p-10"
@@ -584,20 +835,34 @@ export function Step4View() {
           Final Step · Step 4 of 4
         </p>
         <h2 className="font-serif text-3xl font-semibold text-snow-white sm:text-4xl">
-          Every Little Detail Is Ready.
+          {publishedUrl
+            ? "Your Keepsake Is Published & Ready to Share."
+            : "Every Little Detail Is Ready."}
         </h2>
         <p className="max-w-xl text-sm text-warm-ivory/85">
-          Validate your complete gift configuration now. Publishing to Neon
-          PostgreSQL and generating your live shareable link connects in Phase 4.
+          {publishedUrl
+            ? "Your gift is saved permanently in Neon PostgreSQL. Share the link or QR code above, or open it to preview as a recipient."
+            : "Publish now to save your keepsake permanently in Neon PostgreSQL and generate your secure private gift link."}
         </p>
+
+        {publishError && (
+          <p
+            role="alert"
+            className="max-w-lg rounded-lg border border-champagne-gold/40 bg-midnight-forest/90 px-4 py-2.5 text-xs font-medium text-champagne-gold"
+          >
+            {publishError}
+          </p>
+        )}
 
         <div className="mt-2 flex flex-wrap items-center justify-center gap-4">
           <Button
             variant="primary"
             size="lg"
-            onClick={handleValidateConfiguration}
+            loading={publishing}
+            leftIcon={<Sparkles className="h-4 w-4" aria-hidden="true" />}
+            onClick={handlePublishGift}
           >
-            Validate Gift Configuration
+            {publishedUrl ? "Publish New Copy" : "Publish Gift & Generate Link"}
           </Button>
           <Link
             href="/create/step-3"

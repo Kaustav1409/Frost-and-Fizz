@@ -45,6 +45,7 @@ export function Step2View() {
     toggleAddOn,
     updateAddOnNote,
     addPhoto,
+    updatePhoto,
     removePhoto,
     updatePhotoCaption,
     addOrnament,
@@ -62,26 +63,78 @@ export function Step2View() {
   const displayRecipient = state.recipientName.trim() || "Someone Special";
   const enabledAddOnsCount = state.addOns.filter((a) => a.enabled).length;
 
-  const handleFiles = (fileList: FileList | null) => {
+  const handleFiles = async (fileList: FileList | null) => {
     if (!fileList || fileList.length === 0) return;
     setPhotoError(null);
 
-    Array.from(fileList).forEach((file) => {
+    const files = Array.from(fileList);
+    for (const file of files) {
       const validationMsg = validatePhotoFile(file);
       if (validationMsg) {
         setPhotoError(validationMsg);
-        return;
+        continue;
       }
-      const previewUrl = URL.createObjectURL(file);
+
+      const localId = `photo-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`;
+      const tempPreviewUrl = URL.createObjectURL(file);
+
       addPhoto({
-        id: `photo-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
+        id: localId,
         name: file.name,
         mimeType: file.type,
         byteSize: file.size,
-        previewUrl,
+        previewUrl: tempPreviewUrl,
         caption: "",
+        uploadStatus: "uploading",
       });
-    });
+
+      try {
+        const formData = new FormData();
+        formData.append("file", file);
+
+        const res = await fetch("/api/media/upload", {
+          method: "POST",
+          body: formData,
+        });
+
+        const payload = (await res.json()) as {
+          assetId?: string;
+          url?: string;
+          error?: { message?: string };
+        };
+
+        if (!res.ok || !payload.assetId || !payload.url) {
+          throw new Error(
+            payload.error?.message ?? "Photo upload failed. Please try again.",
+          );
+        }
+
+        URL.revokeObjectURL(tempPreviewUrl);
+        updatePhoto(localId, {
+          assetId: payload.assetId,
+          previewUrl: payload.url,
+          uploadStatus: "uploaded",
+          uploadError: undefined,
+        });
+      } catch (err) {
+        const message =
+          err instanceof Error ? err.message : "Photo upload failed.";
+        updatePhoto(localId, {
+          uploadStatus: "error",
+          uploadError: message,
+        });
+        setPhotoError(message);
+      }
+    }
+  };
+
+  const handleRemovePhoto = async (id: string, assetId?: string) => {
+    removePhoto(id);
+    if (assetId) {
+      await fetch(`/api/media/${assetId}`, { method: "DELETE" }).catch(
+        () => {},
+      );
+    }
   };
 
   const handleInsertStarter = (starter: string) => {
@@ -265,8 +318,8 @@ export function Step2View() {
                   Little Moments, Forever Memories
                 </h2>
                 <p className="text-xs text-warm-ivory/75">
-                  Optional · JPG, PNG, or WebP up to 10 MB each. Selected locally
-                  for live preview (cloud persistence connects in Phase 4).
+                  Optional · JPG, PNG, or WebP up to 10 MB each. Uploaded
+                  securely to private Neon Object Storage.
                 </p>
               </div>
               <Button
@@ -347,11 +400,15 @@ export function Step2View() {
                         className="h-full w-full object-cover"
                       />
                       <span className="absolute top-2 left-2 rounded-full bg-midnight-forest/85 px-2.5 py-0.5 font-mono text-[10px] text-champagne-gold">
-                        Local preview
+                        {photo.uploadStatus === "uploading"
+                          ? "Uploading..."
+                          : photo.uploadStatus === "error"
+                            ? "Upload failed"
+                            : "Saved to storage"}
                       </span>
                       <button
                         type="button"
-                        onClick={() => removePhoto(photo.id)}
+                        onClick={() => handleRemovePhoto(photo.id, photo.assetId)}
                         aria-label={`Remove ${photo.name}`}
                         className="absolute top-2 right-2 inline-flex h-7 w-7 cursor-pointer items-center justify-center rounded-full bg-velvet-burgundy/90 text-snow-white hover:bg-velvet-burgundy focus-visible:outline-2 focus-visible:outline-champagne-gold"
                       >

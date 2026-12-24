@@ -286,5 +286,6 @@ export function createInitialCreatorState(): GiftCreatorState {
     },
     previewViewport: "desktop",
     lastSavedDraftAt: null,
+    publishedGift: null,
   };
 }

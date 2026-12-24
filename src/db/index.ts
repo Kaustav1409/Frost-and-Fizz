@@ -1,8 +1,11 @@
-import { neon } from "@neondatabase/serverless";
+import { neon, neonConfig } from "@neondatabase/serverless";
 import { drizzle, type NeonHttpDatabase } from "drizzle-orm/neon-http";
 import * as schema from "./schema";
 import { getServerEnv } from "@/lib/env";
+import { neonFallbackFetch } from "@/lib/net/dnsFallback";
 import { AppError } from "@/lib/utils/errors";
+
+neonConfig.fetchFunction = neonFallbackFetch;
 
 export type Database = NeonHttpDatabase<typeof schema>;
 

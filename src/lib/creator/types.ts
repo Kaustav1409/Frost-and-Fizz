@@ -33,11 +33,22 @@ export type CreatorMusicTrack =
 
 export interface CreatorPhoto {
   id: string;
+  assetId?: string;
   name: string;
   mimeType: string;
   byteSize: number;
   previewUrl: string;
   caption: string;
+  uploadStatus?: "uploading" | "uploaded" | "error";
+  uploadError?: string;
+}
+
+export interface PublishedGiftInfo {
+  slug: string;
+  url: string;
+  path: string;
+  editToken: string;
+  publishedAt: string;
 }
 
 export interface CreatorAddOnSelection {
@@ -101,6 +112,7 @@ export interface GiftCreatorState {
   sharing: CreatorSharingConfig;
   previewViewport: "desktop" | "mobile";
   lastSavedDraftAt: string | null;
+  publishedGift: PublishedGiftInfo | null;
 }
 
 export interface StepValidationResult {

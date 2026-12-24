@@ -34,6 +34,7 @@ interface GiftCreatorContextValue {
   toggleAddOn: (id: CreatorAddOnId) => void;
   updateAddOnNote: (id: CreatorAddOnId, note: string) => void;
   addPhoto: (photo: CreatorPhoto) => void;
+  updatePhoto: (id: string, patch: Partial<CreatorPhoto>) => void;
   removePhoto: (id: string) => void;
   updatePhotoCaption: (id: string, caption: string) => void;
   addOrnament: () => void;
@@ -51,10 +52,14 @@ interface GiftCreatorContextValue {
 const GiftCreatorContext = createContext<GiftCreatorContextValue | null>(null);
 
 function serializeForLocalDraft(state: GiftCreatorState): string {
-  // Security boundary: NEVER persist raw passcodes or transient blob objectUrls to localStorage.
+  // Security boundary: NEVER persist raw passcodes or transient blob: objectUrls to localStorage.
+  // Permanently uploaded photos (with server assetId + /api/media/<id> URL) ARE safely preserved.
+  const persistedPhotos = state.photos.filter(
+    (p) => Boolean(p.assetId) && !p.previewUrl.startsWith("blob:"),
+  );
   const safeCopy: GiftCreatorState = {
     ...state,
-    photos: [],
+    photos: persistedPhotos,
     sharing: {
       ...state.sharing,
       passcode: "",
@@ -110,13 +115,18 @@ export function GiftCreatorProvider({ children }: { children: ReactNode }) {
         setState({
           ...base,
           ...parsed,
-          photos: [],
+          photos: Array.isArray(parsed.photos)
+            ? parsed.photos.filter(
+                (p) => Boolean(p?.assetId) && !String(p?.previewUrl).startsWith("blob:"),
+              )
+            : [],
           customization: { ...base.customization, ...(parsed.customization ?? {}) },
           sharing: {
             ...base.sharing,
             ...(parsed.sharing ?? {}),
             passcode: "",
           },
+          publishedGift: parsed.publishedGift ?? null,
         });
       }
     } catch {
@@ -187,6 +197,16 @@ export function GiftCreatorProvider({ children }: { children: ReactNode }) {
       photos: [...prev.photos.slice(0, 7), photo],
     }));
   }, []);
+
+  const updatePhoto = useCallback(
+    (id: string, patch: Partial<CreatorPhoto>) => {
+      setState((prev) => ({
+        ...prev,
+        photos: prev.photos.map((p) => (p.id === id ? { ...p, ...patch } : p)),
+      }));
+    },
+    [],
+  );
 
   const removePhoto = useCallback((id: string) => {
     setState((prev) => {
@@ -299,6 +319,7 @@ export function GiftCreatorProvider({ children }: { children: ReactNode }) {
       toggleAddOn,
       updateAddOnNote,
       addPhoto,
+      updatePhoto,
       removePhoto,
       updatePhotoCaption,
       addOrnament,
@@ -317,6 +338,7 @@ export function GiftCreatorProvider({ children }: { children: ReactNode }) {
       toggleAddOn,
       updateAddOnNote,
       addPhoto,
+      updatePhoto,
       removePhoto,
       updatePhotoCaption,
       addOrnament,
