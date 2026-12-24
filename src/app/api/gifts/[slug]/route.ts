@@ -37,7 +37,10 @@ export async function GET(
 
     return NextResponse.json(result, {
       status: 200,
-      headers: { "Cache-Control": "no-store" },
+      headers: {
+        "Cache-Control": "no-store",
+        "X-Robots-Tag": "noindex, nofollow",
+      },
     });
   } catch (error) {
     return toErrorResponse(error);

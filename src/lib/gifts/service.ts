@@ -1,5 +1,5 @@
 import { DeleteObjectCommand } from "@aws-sdk/client-s3";
-import { asc, eq, inArray, sql } from "drizzle-orm";
+import { and, asc, eq, inArray, isNull, sql } from "drizzle-orm";
 import { getDb } from "@/db";
 import {
   giftAccessLogs,
@@ -50,6 +50,7 @@ export interface PublicGiftPayload extends PublicGiftTeaser {
     assetId: string;
     url: string;
     caption: string;
+    mimeType: string;
   }>;
   ornaments: Array<{
     id: string;
@@ -78,21 +79,33 @@ export async function publishGift(rawInput: unknown) {
   const input: PublishGiftInput = publishGiftSchema.parse(rawInput);
   const db = getDb();
 
-  // Verify every referenced media asset exists in Neon PostgreSQL before publishing.
+  // Verify every referenced media asset exists, is uploaded, and is NOT already bound to another gift (prevents IDOR media hijacking).
   const requestedAssetIds = input.photos.map((p) => p.assetId);
   if (requestedAssetIds.length > 0) {
     const foundAssets = await db
-      .select({ id: mediaAssets.id, status: mediaAssets.status })
+      .select({
+        id: mediaAssets.id,
+        status: mediaAssets.status,
+        giftId: mediaAssets.giftId,
+      })
       .from(mediaAssets)
-      .where(inArray(mediaAssets.id, requestedAssetIds));
+      .where(
+        and(
+          inArray(mediaAssets.id, requestedAssetIds),
+          isNull(mediaAssets.giftId),
+        ),
+      );
 
-    if (foundAssets.length !== requestedAssetIds.length) {
+    if (
+      foundAssets.length !== requestedAssetIds.length ||
+      foundAssets.some((a) => a.status !== "uploaded")
+    ) {
       throw new AppError({
         code: "MISSING_MEDIA_ASSET",
         statusCode: 400,
-        message: "One or more uploaded photos could not be found.",
+        message: "One or more uploaded media assets are missing or already assigned.",
         publicMessage:
-          "One or more uploaded photos are missing. Please re-upload your photo and try again.",
+          "One or more uploaded media items are unavailable. Please re-upload and try again.",
       });
     }
   }
@@ -175,12 +188,17 @@ export async function publishGift(rawInput: unknown) {
   }
 
   try {
-    // Link media assets & insert ordered gift_memories.
+    // Link unassigned media assets & insert ordered gift_memories.
     if (input.photos.length > 0) {
       await db
         .update(mediaAssets)
         .set({ giftId: insertedGift.id })
-        .where(inArray(mediaAssets.id, requestedAssetIds));
+        .where(
+          and(
+            inArray(mediaAssets.id, requestedAssetIds),
+            isNull(mediaAssets.giftId),
+          ),
+        );
 
       await db.insert(giftMemories).values(
         input.photos.map((photo, index) => ({
@@ -285,8 +303,14 @@ export async function getPublicGiftBySlug(
 
   const [memories, keepsakes] = await Promise.all([
     db
-      .select()
+      .select({
+        id: giftMemories.id,
+        mediaAssetId: giftMemories.mediaAssetId,
+        caption: giftMemories.caption,
+        mimeType: mediaAssets.mimeType,
+      })
       .from(giftMemories)
+      .leftJoin(mediaAssets, eq(giftMemories.mediaAssetId, mediaAssets.id))
       .where(eq(giftMemories.giftId, gift.id))
       .orderBy(asc(giftMemories.sortOrder)),
     db
@@ -345,6 +369,7 @@ export async function getPublicGiftBySlug(
       assetId: m.mediaAssetId!,
       url: `/api/media/${m.mediaAssetId}`,
       caption: m.caption,
+      mimeType: m.mimeType ?? "image/jpeg",
     }));
 
   return {

@@ -8,6 +8,7 @@ import {
   getUnlockCookieName,
   isGiftUnlockedByCookie,
 } from "@/lib/gifts/cookies";
+import { checkRateLimit } from "@/lib/security/rateLimit";
 import { getStorageClient } from "@/lib/storage";
 import { toErrorResponse } from "@/lib/utils/errors";
 
@@ -126,6 +127,7 @@ export async function GET(
         "Content-Length": String(bodyBytes.byteLength),
         "Cache-Control": "private, max-age=3600",
         "X-Content-Type-Options": "nosniff",
+        "X-Robots-Tag": "noindex, nofollow",
       },
     });
   } catch (error) {
@@ -134,10 +136,24 @@ export async function GET(
 }
 
 export async function DELETE(
-  _request: Request,
+  request: Request,
   context: { params: Promise<{ id: string }> },
 ) {
   try {
+    const ip =
+      request.headers.get("x-forwarded-for")?.split(",")[0]?.trim() ?? "local";
+    const rate = checkRateLimit({
+      key: `media-delete:${ip}`,
+      limit: 30,
+      windowMs: 15 * 60 * 1000,
+    });
+    if (!rate.allowed) {
+      return NextResponse.json(
+        { error: { code: "RATE_LIMITED", message: "Too many requests." } },
+        { status: 429, headers: { "Retry-After": String(rate.retryAfterSeconds) } },
+      );
+    }
+
     const { id } = await context.params;
     if (!UUID_REGEX.test(id)) {
       return NextResponse.json(

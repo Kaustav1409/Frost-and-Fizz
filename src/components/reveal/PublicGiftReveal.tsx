@@ -480,12 +480,21 @@ export function PublicGiftReveal({
                           }}
                           className="overflow-hidden rounded-2xl border border-champagne-gold/30 bg-deep-evergreen/75 ff-card-glow"
                         >
-                          {/* eslint-disable-next-line @next/next/no-img-element */}
-                          <img
-                            src={photo.url}
-                            alt={photo.caption || "Shared keepsake memory"}
-                            className="aspect-[4/3] w-full object-cover"
-                          />
+                          {photo.mimeType?.startsWith("video/") ? (
+                            <video
+                              src={photo.url}
+                              controls
+                              playsInline
+                              className="aspect-[4/3] w-full bg-midnight-navy object-cover"
+                            />
+                          ) : (
+                            /* eslint-disable-next-line @next/next/no-img-element */
+                            <img
+                              src={photo.url}
+                              alt={photo.caption || "Shared keepsake memory"}
+                              className="aspect-[4/3] w-full object-cover"
+                            />
+                          )}
                           <figcaption className="flex items-center justify-between gap-3 p-4">
                             <span className="text-sm text-warm-ivory/90">
                               {photo.caption || "A cherished memory"}
