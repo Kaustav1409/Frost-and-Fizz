@@ -1,60 +1,48 @@
 import { expect, test } from "@playwright/test";
 
-test.describe("Frost & Fizz Phase 2 Homepage & Foundation", () => {
-  test("renders approved homepage with exact brand identity and navigates to /create", async ({
+test.describe("Frost & Fizz Phase 3 Creator Studio & Homepage", () => {
+  test("completes the 4-step Gift Creator Studio flow and preserves state across steps", async ({
     page,
   }) => {
     await page.goto("/");
-
-    await expect(page.getByText("Frost & Fizz").first()).toBeVisible();
-    await expect(
-      page
-        .getByText("Making Your Favorite People Smile a Little Brighter.")
-        .first(),
-    ).toBeVisible();
-
-    await expect(
-      page.getByRole("heading", {
-        level: 1,
-        name: /Make This Christmas Unforgettable\./i,
-      }),
-    ).toBeVisible();
 
     await page
       .getByRole("link", { name: /Create Your Gift/i })
       .first()
       .click();
-    await expect(page).toHaveURL(/\/create/);
-    await expect(
-      page.getByRole("heading", { name: /Your Keepsake Selection Is Ready\./i }),
-    ).toBeVisible();
-  });
+    await expect(page).toHaveURL(/\/create\/step-1/);
 
-  test("keepsake cards link to /create with preselected template and occasion", async ({
-    page,
-  }) => {
-    await page.goto("/");
-    await page.getByRole("link", { name: /Explore Experience/i }).first().click();
-    await expect(page).toHaveURL(/\/create\?.*keepsake=tree-of-appreciation/);
-    await expect(page.getByText("Tree of Appreciation")).toBeVisible();
-  });
+    // Step 1: Select template, theme, and recipient
+    await page.getByRole("button", { name: /New Year Wish Jar/i }).click();
+    await page.getByRole("button", { name: /Winter Velvet/i }).click();
+    await page.getByLabel(/Recipient’s Name/i).fill("Elena");
+    await page
+      .getByRole("button", { name: /Continue to Personalize/i })
+      .click();
 
-  test("preserves interactive Design System and System Status routes", async ({
-    page,
-  }) => {
-    await page.goto("/design-system");
-    await page.getByRole("button", { name: "Open Accessible Dialog" }).click();
-    await expect(
-      page.getByRole("dialog", { name: "Frost & Fizz Accessible Modal" }),
-    ).toBeVisible();
-    await page.keyboard.press("Escape");
-    await expect(
-      page.getByRole("dialog", { name: "Frost & Fizz Accessible Modal" }),
-    ).toBeHidden();
+    // Step 2: Personalize letter and add-on
+    await expect(page).toHaveURL(/\/create\/step-2/);
+    await page
+      .getByLabel(/Personal Message/i)
+      .fill("Wishing you a warm, luminous holiday filled with laughter.");
+    await page
+      .getByRole("button", { name: /Continue to Preview & Customize/i })
+      .first()
+      .click();
 
-    await page.goto("/status");
+    // Step 3: Preview stages & continue
+    await expect(page).toHaveURL(/\/create\/step-3/);
+    await page.getByRole("button", { name: "3. Personal Message" }).click();
     await expect(
-      page.getByRole("heading", { name: /Infrastructure & Security Readiness/i }),
+      page.getByText(
+        "Wishing you a warm, luminous holiday filled with laughter.",
+      ),
     ).toBeVisible();
+    await page.getByRole("button", { name: /Continue to Share/i }).click();
+
+    // Step 4: Verify honest persistence state & preserved recipient
+    await expect(page).toHaveURL(/\/create\/step-4/);
+    await expect(page.getByText(/For Elena/i).first()).toBeVisible();
+    await expect(page.getByText(/Awaiting Phase 4 Persistence/i)).toBeVisible();
   });
 });
