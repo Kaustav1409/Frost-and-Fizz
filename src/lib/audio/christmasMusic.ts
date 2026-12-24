@@ -1,18 +1,20 @@
 /**
- * Original polyphonic Web Audio API instrumental arrangement of the traditional
- * public-domain Christmas carol "We Wish You a Merry Christmas" (in G Major, 3/4 time).
+ * Shared singleton background music engine for Frost & Fizz.
  *
- * Voices:
- *  - Lead: Warm Celesta / Music-Box bell (fundamental + soft 2nd & 3rd overtones)
- *  - Accompaniment: Soft Harp / Warm Electric-Piano chord voicings
- *  - Bass: Gentle mellow root pulse on downbeats
+ * Audio source:
+ *  - Owner-provided intro audio asset at `/audio/frost-and-fizz-intro.mp3`
+ *    (MPEG-1 Layer 3, 44.1 kHz, 192 kbps CBR, ~80.27s).
  *
- * Architecture:
- *  - Single shared audio engine singleton across the entire application
+ * Behavior:
  *  - Strictly OFF by default (zero autoplay; starts only on explicit user click)
- *  - Never duplicates or restarts on Next.js route transitions
- *  - Synchronized across all mounted Sound Toggle buttons via subscriber pattern
+ *  - Subtle, luxury default volume (0.28) with live volume slider control
+ *  - Smooth fade-in (900ms) on start/resume and fade-out (450ms) on pause/stop
+ *  - Seamless intro-only looping with gentle end-of-track fade-out & restart fade-in
+ *  - Never duplicates or restarts across Next.js App Router route transitions
+ *  - Synchronized across all mounted FestiveSoundToggle instances via subscriber pattern
  */
+
+export const FESTIVE_AUDIO_SRC = "/audio/frost-and-fizz-intro.mp3";
 
 export interface FestiveAudioState {
   playing: boolean;
@@ -22,130 +24,32 @@ export interface FestiveAudioState {
 
 type AudioListener = (state: FestiveAudioState) => void;
 
-const NOTE_FREQ: Record<string, number> = {
-  G2: 98.0,
-  A2: 110.0,
-  B2: 123.47,
-  C3: 130.81,
-  D3: 146.83,
-  E3: 164.81,
-  Fs3: 185.0,
-  G3: 196.0,
-  A3: 220.0,
-  B3: 246.94,
-  C4: 261.63,
-  D4: 293.66,
-  E4: 329.63,
-  Fs4: 369.99,
-  G4: 392.0,
-  A4: 440.0,
-  B4: 493.88,
-  C5: 523.25,
-  D5: 587.33,
-  E5: 659.25,
-};
-
-interface ScoreStep {
-  beats: number;
-  melody?: string;
-  chord?: readonly string[];
-  bass?: string;
-}
-
-/**
- * Full traditional "We Wish You a Merry Christmas" (Verse + Chorus) in G major, 3/4 time.
- * Tempo: ~116 BPM (gentle luxury music-box waltz).
- */
-const SCORE: readonly ScoreStep[] = [
-  // Pickup: "We"
-  { beats: 1, melody: "D4" },
-
-  // "wish you a Mer-ry Christ-mas," (G -> C)
-  { beats: 1, melody: "G4", chord: ["G3", "B3", "D4"], bass: "G2" },
-  { beats: 0.5, melody: "G4" },
-  { beats: 0.5, melody: "A4" },
-  { beats: 0.5, melody: "G4" },
-  { beats: 0.5, melody: "Fs4" },
-  { beats: 1, melody: "E4", chord: ["C4", "E4", "G4"], bass: "C3" },
-  { beats: 1, melody: "E4" },
-
-  // "We wish you a Mer-ry Christ-mas," (A7 -> D7)
-  { beats: 1, melody: "E4" },
-  { beats: 1, melody: "A4", chord: ["A3", "C4", "E4"], bass: "A2" },
-  { beats: 0.5, melody: "A4" },
-  { beats: 0.5, melody: "B4" },
-  { beats: 0.5, melody: "A4" },
-  { beats: 0.5, melody: "G4" },
-  { beats: 1, melody: "Fs4", chord: ["D3", "Fs3", "A3"], bass: "D3" },
-  { beats: 1, melody: "D4" },
-
-  // "We wish you a Mer-ry Christ-mas" (B7 -> Em)
-  { beats: 1, melody: "D4" },
-  { beats: 1, melody: "B4", chord: ["B3", "D4", "Fs4"], bass: "B2" },
-  { beats: 0.5, melody: "B4" },
-  { beats: 0.5, melody: "C5" },
-  { beats: 0.5, melody: "B4" },
-  { beats: 0.5, melody: "A4" },
-  { beats: 1, melody: "G4", chord: ["E3", "G3", "B3"], bass: "E3" },
-  { beats: 1, melody: "E4" },
-
-  // "and a Hap-py New Year!" (C -> D7 -> G)
-  { beats: 0.5, melody: "D4" },
-  { beats: 0.5, melody: "D4" },
-  { beats: 1, melody: "E4", chord: ["C4", "E4", "G4"], bass: "C3" },
-  { beats: 1, melody: "A4", chord: ["D3", "Fs3", "C4"], bass: "D3" },
-  { beats: 1, melody: "Fs4" },
-  { beats: 2, melody: "G4", chord: ["G3", "B3", "D4"], bass: "G2" },
-
-  // Chorus: "Good ti-dings we bring to you and your kin;"
-  { beats: 1, melody: "D4" },
-  { beats: 1, melody: "G4", chord: ["G3", "B3", "D4"], bass: "G2" },
-  { beats: 1, melody: "G4" },
-  { beats: 1, melody: "G4" },
-  { beats: 2, melody: "Fs4", chord: ["D3", "Fs3", "A3"], bass: "D3" },
-  { beats: 1, melody: "Fs4" },
-  { beats: 1, melody: "G4", chord: ["E3", "G3", "B3"], bass: "E3" },
-  { beats: 1, melody: "Fs4" },
-  { beats: 1, melody: "E4" },
-  { beats: 2, melody: "D4", chord: ["D3", "Fs3", "A3"], bass: "D3" },
-
-  // "Good ti-dings for Christ-mas and a Hap-py New Year!"
-  { beats: 1, melody: "A4" },
-  { beats: 1, melody: "B4", chord: ["G3", "B3", "D4"], bass: "G2" },
-  { beats: 1, melody: "A4" },
-  { beats: 1, melody: "G4" },
-  { beats: 1, melody: "D5", chord: ["D3", "Fs3", "A3"], bass: "D3" },
-  { beats: 1, melody: "D4" },
-  { beats: 0.5, melody: "D4" },
-  { beats: 0.5, melody: "D4" },
-  { beats: 1, melody: "E4", chord: ["C4", "E4", "G4"], bass: "C3" },
-  { beats: 1, melody: "A4", chord: ["D3", "Fs3", "C4"], bass: "D3" },
-  { beats: 1, melody: "Fs4" },
-  { beats: 3, melody: "G4", chord: ["G3", "B3", "D4"], bass: "G2" },
-];
-
-const BEAT_SECONDS = 60 / 114; // ~0.526s per quarter note
+const DEFAULT_VOLUME = 0.28;
+const FADE_IN_MS = 900;
+const FADE_OUT_MS = 450;
+const LOOP_FADE_WINDOW_SEC = 1.4;
 
 class ChristmasMusicEngine {
+  private audio: HTMLAudioElement | null = null;
+  private fadeRafId: number | null = null;
+  private listeners = new Set<AudioListener>();
   private state: FestiveAudioState = {
     playing: false,
-    volume: 0.65,
+    volume: DEFAULT_VOLUME,
     error: null,
   };
-  private listeners = new Set<AudioListener>();
-  private ctx: AudioContext | null = null;
-  private masterGain: GainNode | null = null;
-  private schedulerTimer: number | null = null;
-  private stepIndex = 0;
-  private nextNoteTime = 0;
+
+  getSourceUrl(): string {
+    return FESTIVE_AUDIO_SRC;
+  }
 
   getState(): FestiveAudioState {
-    return this.state;
+    return { ...this.state };
   }
 
   subscribe(listener: AudioListener): () => void {
     this.listeners.add(listener);
-    listener(this.state);
+    listener(this.getState());
     return () => {
       this.listeners.delete(listener);
     };
@@ -153,96 +57,165 @@ class ChristmasMusicEngine {
 
   private emit(patch: Partial<FestiveAudioState>) {
     this.state = { ...this.state, ...patch };
-    this.listeners.forEach((fn) => fn(this.state));
+    const snapshot = this.getState();
+    this.listeners.forEach((fn) => fn(snapshot));
+  }
+
+  private cancelFade() {
+    if (this.fadeRafId !== null && typeof window !== "undefined") {
+      window.cancelAnimationFrame(this.fadeRafId);
+      this.fadeRafId = null;
+    }
+  }
+
+  private fadeVolume(
+    targetVolume: number,
+    durationMs: number,
+    onComplete?: () => void,
+  ) {
+    const audio = this.audio;
+    if (!audio || typeof window === "undefined") {
+      onComplete?.();
+      return;
+    }
+
+    this.cancelFade();
+    const clampedTarget = Math.max(0, Math.min(1, targetVolume));
+    const startVolume = audio.volume;
+
+    if (
+      durationMs <= 0 ||
+      Math.abs(clampedTarget - startVolume) < 0.002 ||
+      typeof window.requestAnimationFrame !== "function"
+    ) {
+      audio.volume = clampedTarget;
+      onComplete?.();
+      return;
+    }
+
+    const startTime = performance.now();
+
+    const step = (now: number) => {
+      if (!this.audio) {
+        this.fadeRafId = null;
+        return;
+      }
+      const elapsed = now - startTime;
+      const t = Math.min(1, elapsed / durationMs);
+      // Smooth ease-out curve for natural acoustic fade
+      const eased = 1 - (1 - t) * (1 - t);
+      this.audio.volume = Math.max(
+        0,
+        Math.min(1, startVolume + (clampedTarget - startVolume) * eased),
+      );
+
+      if (t < 1) {
+        this.fadeRafId = window.requestAnimationFrame(step);
+      } else {
+        this.fadeRafId = null;
+        this.audio.volume = clampedTarget;
+        onComplete?.();
+      }
+    };
+
+    this.fadeRafId = window.requestAnimationFrame(step);
+  }
+
+  private ensureAudioElement(): HTMLAudioElement | null {
+    if (typeof window === "undefined" || typeof Audio === "undefined") {
+      return null;
+    }
+    if (this.audio) return this.audio;
+
+    const audio = new Audio(FESTIVE_AUDIO_SRC);
+    audio.preload = "auto";
+    audio.loop = false; // Handled manually for smooth end-of-intro crossfade loop
+    audio.volume = 0;
+
+    // Gently soften volume during the final 1.4s before loop wrap
+    audio.addEventListener("timeupdate", () => {
+      if (!this.state.playing || this.fadeRafId !== null) return;
+      if (!Number.isFinite(audio.duration) || audio.duration <= 2) return;
+      const remaining = audio.duration - audio.currentTime;
+      if (remaining > 0 && remaining <= LOOP_FADE_WINDOW_SEC) {
+        const factor = Math.max(0, remaining / LOOP_FADE_WINDOW_SEC);
+        audio.volume = Math.max(0, Math.min(1, this.state.volume * factor));
+      }
+    });
+
+    // Seamless restart at 0:00 with gentle fade-in when intro completes
+    audio.addEventListener("ended", () => {
+      if (!this.state.playing) return;
+      audio.currentTime = 0;
+      audio.volume = 0;
+      void audio
+        .play()
+        .then(() => {
+          this.fadeVolume(this.state.volume, 1100);
+        })
+        .catch(() => {
+          this.emit({
+            playing: false,
+            error: "Unable to continue audio playback.",
+          });
+        });
+    });
+
+    this.audio = audio;
+    return audio;
   }
 
   setVolume(volume: number) {
     const clamped = Math.max(0, Math.min(1, volume));
-    if (this.masterGain && this.ctx) {
-      this.masterGain.gain.setTargetAtTime(
-        clamped * 0.28,
-        this.ctx.currentTime,
-        0.04,
-      );
-    }
     this.emit({ volume: clamped });
+    if (this.audio && this.state.playing) {
+      this.cancelFade();
+      this.audio.volume = clamped;
+    }
   }
 
   async start(): Promise<boolean> {
-    if (this.state.playing && this.ctx) {
-      return true;
+    if (this.state.playing) return true;
+    const audio = this.ensureAudioElement();
+    if (!audio) {
+      this.emit({
+        playing: false,
+        error: "Audio playback is unavailable in this browser.",
+      });
+      return false;
     }
 
     try {
-      const AudioCtx =
-        window.AudioContext ||
-        (window as unknown as { webkitAudioContext?: typeof AudioContext })
-          .webkitAudioContext;
-
-      if (!AudioCtx) {
-        this.emit({
-          playing: false,
-          error: "Web Audio is not supported in this browser.",
-        });
-        return false;
-      }
-
-      const ctx = new AudioCtx();
-      if (ctx.state === "suspended") {
-        await ctx.resume();
-      }
-
-      const masterGain = ctx.createGain();
-      masterGain.gain.setValueAtTime(this.state.volume * 0.28, ctx.currentTime);
-
-      // Gentle low-pass warmth filter so celesta/harp notes sound silky, never harsh
-      const warmthFilter = ctx.createBiquadFilter();
-      warmthFilter.type = "lowpass";
-      warmthFilter.frequency.setValueAtTime(3400, ctx.currentTime);
-
-      warmthFilter.connect(masterGain);
-      masterGain.connect(ctx.destination);
-
-      this.ctx = ctx;
-      this.masterGain = masterGain;
-      this.stepIndex = 0;
-      this.nextNoteTime = ctx.currentTime + 0.05;
-
-      const scheduleAhead = () => {
-        if (!this.ctx || !this.state.playing) return;
-        while (this.nextNoteTime < this.ctx.currentTime + 0.35) {
-          const step = SCORE[this.stepIndex % SCORE.length]!;
-          this.scheduleStep(this.ctx, warmthFilter, step, this.nextNoteTime);
-          this.nextNoteTime += step.beats * BEAT_SECONDS;
-          this.stepIndex = (this.stepIndex + 1) % SCORE.length;
-        }
-      };
-
+      this.cancelFade();
+      audio.volume = 0;
+      await audio.play();
       this.emit({ playing: true, error: null });
-      scheduleAhead();
-      this.schedulerTimer = window.setInterval(scheduleAhead, 100);
+      this.fadeVolume(this.state.volume, FADE_IN_MS);
       return true;
     } catch {
-      this.stop();
       this.emit({
         playing: false,
-        error: "Unable to start audio playback.",
+        error: "Click Sound On to enable festive background music.",
       });
       return false;
     }
   }
 
   stop() {
-    if (this.schedulerTimer !== null) {
-      window.clearInterval(this.schedulerTimer);
-      this.schedulerTimer = null;
+    this.cancelFade();
+    if (!this.state.playing) {
+      this.audio?.pause();
+      return;
     }
-    if (this.ctx) {
-      this.ctx.close().catch(() => {});
-      this.ctx = null;
-    }
-    this.masterGain = null;
     this.emit({ playing: false });
+    const audio = this.audio;
+    if (!audio) return;
+
+    this.fadeVolume(0, FADE_OUT_MS, () => {
+      if (!this.state.playing) {
+        audio.pause();
+      }
+    });
   }
 
   async toggle(): Promise<void> {
@@ -251,85 +224,6 @@ class ChristmasMusicEngine {
     } else {
       await this.start();
     }
-  }
-
-  private scheduleStep(
-    ctx: AudioContext,
-    destination: AudioNode,
-    step: ScoreStep,
-    startTime: number,
-  ) {
-    const duration = step.beats * BEAT_SECONDS;
-
-    // 1. Lead Celesta / Music-Box Melody
-    if (step.melody && NOTE_FREQ[step.melody]) {
-      const freq = NOTE_FREQ[step.melody]!;
-      this.playVoice(ctx, destination, freq, startTime, duration * 1.35, 0.32, "sine");
-      // Soft 2nd harmonic chime overtone
-      this.playVoice(
-        ctx,
-        destination,
-        freq * 2,
-        startTime,
-        Math.min(duration * 0.9, 0.55),
-        0.09,
-        "triangle",
-      );
-    }
-
-    // 2. Warm Harp / Electric-Piano Arpeggio Chord
-    if (step.chord) {
-      step.chord.forEach((noteName, i) => {
-        const freq = NOTE_FREQ[noteName];
-        if (!freq) return;
-        this.playVoice(
-          ctx,
-          destination,
-          freq,
-          startTime + i * 0.025,
-          Math.max(duration * 1.4, 0.85),
-          0.11,
-          "triangle",
-        );
-      });
-    }
-
-    // 3. Soft Plucked Bass Root
-    if (step.bass && NOTE_FREQ[step.bass]) {
-      this.playVoice(
-        ctx,
-        destination,
-        NOTE_FREQ[step.bass]!,
-        startTime,
-        Math.max(duration * 1.2, 0.7),
-        0.16,
-        "sine",
-      );
-    }
-  }
-
-  private playVoice(
-    ctx: AudioContext,
-    destination: AudioNode,
-    freq: number,
-    startTime: number,
-    duration: number,
-    peakGain: number,
-    type: OscillatorType,
-  ) {
-    const osc = ctx.createOscillator();
-    const gain = ctx.createGain();
-    osc.type = type;
-    osc.frequency.setValueAtTime(freq, startTime);
-
-    gain.gain.setValueAtTime(0.0001, startTime);
-    gain.gain.linearRampToValueAtTime(peakGain, startTime + 0.025);
-    gain.gain.exponentialRampToValueAtTime(0.0001, startTime + duration);
-
-    osc.connect(gain);
-    gain.connect(destination);
-    osc.start(startTime);
-    osc.stop(startTime + duration + 0.03);
   }
 }
 

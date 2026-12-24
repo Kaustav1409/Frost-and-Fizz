@@ -15,9 +15,8 @@ export interface FestiveSoundToggleProps {
 
 /**
  * Synchronized global sound toggle bound to the single `christmasMusicEngine`
- * ("We Wish You a Merry Christmas" instrumental Web Audio arrangement).
- * Every mounted instance (Header, Footer, Mobile Drawer, Recipient Reveal)
- * reflects the exact same state immediately.
+ * (`/audio/frost-and-fizz-intro.mp3`). Every mounted instance (Header, Footer,
+ * Mobile Drawer, Recipient Reveal) reflects the exact same state immediately.
  */
 export function FestiveSoundToggle({
   className,
@@ -42,7 +41,7 @@ export function FestiveSoundToggle({
             ? "Turn Christmas music off"
             : "Turn Christmas music on"
         }
-        title="We Wish You a Merry Christmas (Instrumental)"
+        title="Frost & Fizz Festive Background Music"
         className={cn(
           "inline-flex h-8 shrink-0 cursor-pointer items-center gap-1.5 whitespace-nowrap rounded-full border px-3 text-[11px] font-medium transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-champagne-gold",
           audio.playing

@@ -28,42 +28,47 @@ function CursorToggleHarness() {
   );
 }
 
-class MockAudioContext {
-  state = "running";
+const mockAudioInstances: MockAudio[] = [];
+
+class MockAudio {
+  src: string;
+  preload = "";
+  loop = false;
+  volume = 0;
   currentTime = 0;
-  destination = {};
-  resume = vi.fn().mockResolvedValue(undefined);
-  close = vi.fn().mockResolvedValue(undefined);
-  createGain = vi.fn(() => ({
-    gain: {
-      setValueAtTime: vi.fn(),
-      linearRampToValueAtTime: vi.fn(),
-      exponentialRampToValueAtTime: vi.fn(),
-      setTargetAtTime: vi.fn(),
-    },
-    connect: vi.fn(),
-  }));
-  createBiquadFilter = vi.fn(() => ({
-    type: "lowpass",
-    frequency: { setValueAtTime: vi.fn() },
-    connect: vi.fn(),
-  }));
-  createOscillator = vi.fn(() => ({
-    type: "sine",
-    frequency: { setValueAtTime: vi.fn() },
-    connect: vi.fn(),
-    start: vi.fn(),
-    stop: vi.fn(),
-  }));
+  duration = 80.27;
+  paused = true;
+  private listeners: Record<string, Array<() => void>> = {};
+
+  constructor(src: string) {
+    this.src = src;
+    mockAudioInstances.push(this);
+  }
+
+  play = vi.fn().mockImplementation(async () => {
+    this.paused = false;
+  });
+
+  pause = vi.fn().mockImplementation(() => {
+    this.paused = true;
+  });
+
+  addEventListener = vi.fn((event: string, cb: () => void) => {
+    (this.listeners[event] ??= []).push(cb);
+  });
+
+  emit(event: string) {
+    (this.listeners[event] ?? []).forEach((cb) => cb());
+  }
 }
 
 describe("Phase 5.1 Festive Animation, Lighting & Synchronized Audio", () => {
   beforeEach(() => {
     christmasMusicEngine.stop();
     window.localStorage.clear();
-    Object.defineProperty(window, "AudioContext", {
+    Object.defineProperty(globalThis, "Audio", {
       writable: true,
-      value: MockAudioContext,
+      value: MockAudio,
     });
     Object.defineProperty(window, "matchMedia", {
       writable: true,
@@ -414,8 +419,15 @@ describe("Phase 5.1 Festive Animation, Lighting & Synchronized Audio", () => {
     expect(buttons[0]).toHaveAttribute("aria-pressed", "false");
     expect(buttons[1]).toHaveAttribute("aria-pressed", "false");
 
+    // Verify audio source points to the owner-provided intro MP3
+    expect(christmasMusicEngine.getSourceUrl()).toBe(
+      "/audio/frost-and-fizz-intro.mp3",
+    );
+
     // Clicking the first toggle turns BOTH buttons ON simultaneously
     await user.click(buttons[0]!);
+    expect(mockAudioInstances[0]?.src).toBe("/audio/frost-and-fizz-intro.mp3");
+    expect(mockAudioInstances[0]?.play).toHaveBeenCalled();
     const onButtons = screen.getAllByRole("button", {
       name: /Turn Christmas music off/i,
     });
