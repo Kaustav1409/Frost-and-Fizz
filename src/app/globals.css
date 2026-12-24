@@ -99,11 +99,11 @@ body {
 @keyframes ff-bulb-glow {
   0%, 100% {
     opacity: 0.42;
-    transform: translateX(-50%) scale(0.88);
+    transform: translate(-50%, -50%) scale(0.88);
   }
   50% {
     opacity: 1;
-    transform: translateX(-50%) scale(1.18);
+    transform: translate(-50%, -50%) scale(1.18);
   }
 }
 

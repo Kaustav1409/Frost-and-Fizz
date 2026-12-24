@@ -27,7 +27,12 @@ export function SiteHeader() {
   const [mobileOpen, setMobileOpen] = useState(false);
 
   return (
-    <header className="sticky top-0 z-40 border-b border-champagne-gold/20 bg-midnight-forest/92 backdrop-blur-md">
+    <header
+      className={cn(
+        "sticky top-0 z-40 bg-midnight-forest/92 backdrop-blur-md",
+        mobileOpen && "border-b border-champagne-gold/15",
+      )}
+    >
       <Container className="flex items-center justify-between gap-4 py-4">
         <BrandWordmark size="sm" href="/" className="shrink-0" />
 

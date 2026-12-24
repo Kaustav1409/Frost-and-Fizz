@@ -14,48 +14,55 @@ interface FairyBulb {
 }
 
 /**
- * Curated catenary bulb positions aligned along the delicate scalloped garland
- * wire hanging immediately beneath the site header. Alternate bulbs hide on
- * narrow mobile screens for an airy, uncluttered silhouette.
+ * Curated bulb positions computed directly along the four downward catenary
+ * swags (`M0 0 Q180 18 360 0 Q540 18 720 0 Q900 18 1080 0 Q1260 18 1440 0`).
+ * Every bulb rests directly on the wire with natural size & phase variation.
  */
 const FAIRY_BULBS: readonly FairyBulb[] = [
-  { leftPct: 4, topPx: 8, sizePx: 7, tone: "gold", durationSec: 3.1, delaySec: 0.0 },
-  { leftPct: 10.5, topPx: 14, sizePx: 8, tone: "ivory", durationSec: 3.8, delaySec: 0.9, hideOnMobile: true },
-  { leftPct: 17, topPx: 12, sizePx: 7, tone: "burgundy", durationSec: 4.4, delaySec: 1.6 },
-  { leftPct: 24, topPx: 6, sizePx: 6, tone: "gold", durationSec: 2.9, delaySec: 0.5, hideOnMobile: true },
-  { leftPct: 31, topPx: 13, sizePx: 8, tone: "ivory", durationSec: 4.1, delaySec: 2.1 },
-  { leftPct: 37.5, topPx: 15, sizePx: 7, tone: "gold", durationSec: 3.3, delaySec: 1.1, hideOnMobile: true },
-  { leftPct: 44, topPx: 9, sizePx: 6, tone: "ivory", durationSec: 3.6, delaySec: 2.4 },
-  { leftPct: 50, topPx: 14, sizePx: 8, tone: "burgundy", durationSec: 4.6, delaySec: 0.7, hideOnMobile: true },
-  { leftPct: 56.5, topPx: 12, sizePx: 7, tone: "gold", durationSec: 3.0, delaySec: 1.8 },
-  { leftPct: 63, topPx: 7, sizePx: 6, tone: "ivory", durationSec: 3.9, delaySec: 0.3, hideOnMobile: true },
-  { leftPct: 69.5, topPx: 14, sizePx: 8, tone: "gold", durationSec: 2.8, delaySec: 1.4 },
-  { leftPct: 76, topPx: 13, sizePx: 7, tone: "burgundy", durationSec: 4.2, delaySec: 2.2, hideOnMobile: true },
-  { leftPct: 83, topPx: 8, sizePx: 7, tone: "ivory", durationSec: 3.5, delaySec: 0.6 },
-  { leftPct: 89.5, topPx: 14, sizePx: 8, tone: "gold", durationSec: 3.2, delaySec: 1.9, hideOnMobile: true },
-  { leftPct: 96, topPx: 9, sizePx: 7, tone: "ivory", durationSec: 3.7, delaySec: 1.2 },
+  // Swag 1 (0% – 25%)
+  { leftPct: 5, topPx: 6, sizePx: 6, tone: "gold", durationSec: 3.1, delaySec: 0.0 },
+  { leftPct: 12.5, topPx: 9, sizePx: 8, tone: "ivory", durationSec: 3.8, delaySec: 0.9 },
+  { leftPct: 20, topPx: 6, sizePx: 7, tone: "burgundy", durationSec: 4.4, delaySec: 1.6, hideOnMobile: true },
+  // Pinch 1
+  { leftPct: 25, topPx: 1, sizePx: 5, tone: "gold", durationSec: 2.9, delaySec: 0.5, hideOnMobile: true },
+  // Swag 2 (25% – 50%)
+  { leftPct: 30, topPx: 6, sizePx: 7, tone: "ivory", durationSec: 4.1, delaySec: 2.1, hideOnMobile: true },
+  { leftPct: 37.5, topPx: 9, sizePx: 8, tone: "gold", durationSec: 3.3, delaySec: 1.1 },
+  { leftPct: 45, topPx: 6, sizePx: 6, tone: "ivory", durationSec: 3.6, delaySec: 2.4, hideOnMobile: true },
+  // Pinch 2 (Center)
+  { leftPct: 50, topPx: 1, sizePx: 6, tone: "burgundy", durationSec: 4.6, delaySec: 0.7 },
+  // Swag 3 (50% – 75%)
+  { leftPct: 55, topPx: 6, sizePx: 7, tone: "gold", durationSec: 3.0, delaySec: 1.8, hideOnMobile: true },
+  { leftPct: 62.5, topPx: 9, sizePx: 8, tone: "ivory", durationSec: 3.9, delaySec: 0.3 },
+  { leftPct: 70, topPx: 6, sizePx: 6, tone: "gold", durationSec: 2.8, delaySec: 1.4, hideOnMobile: true },
+  // Pinch 3
+  { leftPct: 75, topPx: 1, sizePx: 5, tone: "burgundy", durationSec: 4.2, delaySec: 2.2, hideOnMobile: true },
+  // Swag 4 (75% – 100%)
+  { leftPct: 80, topPx: 6, sizePx: 7, tone: "ivory", durationSec: 3.5, delaySec: 0.6, hideOnMobile: true },
+  { leftPct: 87.5, topPx: 9, sizePx: 8, tone: "gold", durationSec: 3.2, delaySec: 1.9 },
+  { leftPct: 95, topPx: 6, sizePx: 6, tone: "ivory", durationSec: 3.7, delaySec: 1.2 },
 ];
 
 /**
- * Luxury festive fairy-light garland suspended immediately BELOW the site header,
- * bridging the header and hero/page canvas without cluttering the top edge or
- * reducing hero height. Respects prefers-reduced-motion and pointer-events-none.
+ * Luxury festive fairy-light garland suspended seamlessly from the bottom edge
+ * of the site header (transparent container, overflow-visible so soft radial
+ * bulb halos are never clipped into a horizontal seam).
  */
 export function FestiveFairyLights() {
   return (
     <div
       aria-hidden="true"
       data-testid="festive-fairy-lights"
-      className="pointer-events-none absolute inset-x-0 top-full h-7 overflow-hidden"
+      className="pointer-events-none absolute inset-x-0 top-full h-7 overflow-visible"
     >
-      {/* Delicate scalloped golden catenary wire attached to the header's bottom edge */}
+      {/* Four gentle downward catenary swags emerging seamlessly from header bottom */}
       <svg
         viewBox="0 0 1440 28"
         preserveAspectRatio="none"
-        className="absolute inset-x-0 top-0 h-6 w-full"
+        className="absolute inset-x-0 top-0 h-7 w-full overflow-visible"
       >
         <path
-          d="M0 1 Q180 20 360 2 T720 2 T1080 2 T1440 2"
+          d="M0 0 Q180 18 360 0 Q540 18 720 0 Q900 18 1080 0 Q1260 18 1440 0"
           fill="none"
           stroke="#D8B878"
           strokeOpacity="0.34"
@@ -75,7 +82,7 @@ export function FestiveFairyLights() {
             animationDelay: `${bulb.delaySec}s`,
           }}
           className={cn(
-            "ff-bulb-glow absolute -translate-x-1/2 rounded-full",
+            "ff-bulb-glow absolute -translate-x-1/2 -translate-y-1/2 rounded-full",
             bulb.hideOnMobile && "hidden sm:block",
             bulb.tone === "gold" &&
               "bg-champagne-gold shadow-[0_0_12px_3px_rgba(216,184,120,0.85)]",
