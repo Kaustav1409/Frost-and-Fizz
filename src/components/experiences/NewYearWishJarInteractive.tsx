@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import Image from "next/image";
 import { AnimatePresence, motion } from "framer-motion";
 import { RotateCcw, Sparkles } from "lucide-react";
 import { FESTIVE_EASE } from "@/components/festive";
@@ -21,6 +22,14 @@ interface NewYearWishJarInteractiveProps {
   finalBlessing?: string;
 }
 
+const JAR_SPARKLES: readonly { left: string; top: string; delay: string }[] = [
+  { left: "34%", top: "44%", delay: "0.2s" },
+  { left: "62%", top: "38%", delay: "1.4s" },
+  { left: "48%", top: "56%", delay: "0.8s" },
+  { left: "66%", top: "62%", delay: "2.1s" },
+  { left: "36%", top: "66%", delay: "1.7s" },
+];
+
 export function NewYearWishJarInteractive({
   recipientName,
   senderName,
@@ -32,6 +41,7 @@ export function NewYearWishJarInteractive({
   const [shaking, setShaking] = useState(false);
 
   const total = wishes.length;
+  const remaining = Math.max(0, total - revealedCount);
   const allOpened = total > 0 && revealedCount >= total;
   const activeWish =
     activeIndex !== null ? (wishes[activeIndex] ?? null) : null;
@@ -54,10 +64,10 @@ export function NewYearWishJarInteractive({
   return (
     <Card
       variant="elevated"
-      className="relative overflow-hidden space-y-6 p-6 sm:p-10"
+      className="relative overflow-hidden space-y-8 p-6 sm:p-10"
     >
       <div className="space-y-2 text-center">
-        <p className="font-mono text-xs tracking-[0.2em] text-champagne-gold uppercase">
+        <p className="font-mono text-xs tracking-[0.22em] text-champagne-gold uppercase">
           New Year Wish Jar · For {recipientName}
         </p>
         <h2 className="font-serif text-3xl font-semibold text-snow-white sm:text-4xl">
@@ -81,121 +91,55 @@ export function NewYearWishJarInteractive({
       </div>
 
       <div className="grid grid-cols-1 items-center gap-8 lg:grid-cols-12">
-        {/* Interactive Crystal Wish Jar */}
-        <div className="flex flex-col items-center gap-5 lg:col-span-5">
+        {/* Cinematic Arched Crystal Wish Jar Stage */}
+        <div className="flex min-w-0 flex-col items-center gap-5 lg:col-span-5">
           <motion.div
             animate={
               shaking
-                ? { rotate: [-4, 4, -3, 2, 0], scale: [1, 1.03, 1] }
+                ? { rotate: [-3, 3, -2, 1.5, 0], scale: [1, 1.025, 1] }
                 : { rotate: 0, scale: 1 }
             }
             transition={{ duration: 0.36 }}
-            className="relative mx-auto w-56 sm:w-64"
+            className="relative aspect-[4/5] w-full max-w-[330px] overflow-hidden rounded-t-[170px] rounded-b-3xl border border-champagne-gold/45 bg-midnight-navy shadow-[0_24px_60px_-20px_rgba(0,0,0,0.85)]"
           >
-            <svg
-              viewBox="0 0 240 290"
+            <Image
+              src="/images/keepsake-wish-jar.jpg"
+              alt="Luminous crystal New Year Wish Jar filled with parchment scrolls and warm fairy lights"
+              fill
+              sizes="(max-width: 768px) 100vw, 330px"
+              className="object-cover object-center brightness-[0.94] contrast-[1.04]"
+            />
+            <div
               aria-hidden="true"
-              className="h-auto w-full drop-shadow-[0_18px_36px_rgba(0,0,0,0.5)]"
-            >
-              <defs>
-                <radialGradient id="jarGlow" cx="50%" cy="55%" r="52%">
-                  <stop offset="0%" stopColor="#D8B878" stopOpacity="0.45" />
-                  <stop offset="65%" stopColor="#D8B878" stopOpacity="0.12" />
-                  <stop offset="100%" stopColor="#111827" stopOpacity="0" />
-                </radialGradient>
-                <linearGradient id="glassBody" x1="0" y1="0" x2="1" y2="1">
-                  <stop offset="0%" stopColor="#FFFDF8" stopOpacity="0.22" />
-                  <stop offset="45%" stopColor="#18372C" stopOpacity="0.35" />
-                  <stop offset="100%" stopColor="#D8B878" stopOpacity="0.24" />
-                </linearGradient>
-              </defs>
+              className="pointer-events-none absolute inset-0 bg-gradient-to-t from-midnight-forest/80 via-transparent to-midnight-forest/35"
+            />
+            <div
+              aria-hidden="true"
+              className="pointer-events-none absolute inset-2.5 rounded-t-[160px] rounded-b-2xl border border-champagne-gold/25"
+            />
 
-              {/* Soft inner jar luminance */}
-              <circle cx="120" cy="168" r="105" fill="url(#jarGlow)" />
-
-              {/* Champagne-gold lid */}
-              <rect
-                x="72"
-                y="26"
-                width="96"
-                height="22"
-                rx="8"
-                fill="#D8B878"
-                stroke="#FFFDF8"
-                strokeOpacity="0.55"
+            {/* Subtle twinkling inner jar fairy-light glints */}
+            {JAR_SPARKLES.map((sp, idx) => (
+              <span
+                key={idx}
+                aria-hidden="true"
+                style={{
+                  left: sp.left,
+                  top: sp.top,
+                  animationDuration: `${3.6 + idx * 0.45}s`,
+                  animationDelay: sp.delay,
+                }}
+                className="ff-tree-glow pointer-events-none absolute h-2 w-2 rounded-full bg-snow-white shadow-[0_0_12px_3px_rgba(216,184,120,0.9)]"
               />
-              <rect
-                x="84"
-                y="48"
-                width="72"
-                height="12"
-                rx="4"
-                fill="#B89456"
-              />
+            ))}
 
-              {/* Crystal jar body */}
-              <path
-                d="M78 60 Q42 82 42 126 L42 230 Q42 262 76 262 L164 262 Q198 262 198 230 L198 126 Q198 82 162 60 Z"
-                fill="url(#glassBody)"
-                stroke="#D8B878"
-                strokeOpacity="0.65"
-                strokeWidth="2"
-              />
-
-              {/* Glass highlight */}
-              <path
-                d="M62 118 L62 224"
-                stroke="#FFFDF8"
-                strokeOpacity="0.32"
-                strokeWidth="4"
-                strokeLinecap="round"
-              />
-
-              {/* Unopened parchment wish scrolls nestled inside */}
-              {wishes.map((w, idx) => {
-                const isDrawn = idx < revealedCount;
-                const sx = 76 + (idx % 3) * 42;
-                const sy = 224 - Math.floor(idx / 3) * 28;
-                const rot = (idx % 2 === 0 ? -1 : 1) * (12 + (idx % 3) * 6);
-                return (
-                  <g
-                    key={w.id}
-                    opacity={isDrawn ? 0.22 : 0.95}
-                    transform={`translate(${sx}, ${sy}) rotate(${rot})`}
-                  >
-                    <rect
-                      x="-18"
-                      y="-7"
-                      width="36"
-                      height="14"
-                      rx="6"
-                      fill="#F8F2E8"
-                      stroke="#D8B878"
-                      strokeWidth="1.2"
-                    />
-                    <rect x="-3" y="-7" width="6" height="14" fill="#5C1728" />
-                  </g>
-                );
-              })}
-
-              {/* Fairy lights inside jar */}
-              {[
-                [88, 128],
-                [146, 140],
-                [112, 168],
-                [158, 198],
-                [84, 206],
-              ].map(([cx, cy], i) => (
-                <circle
-                  key={i}
-                  cx={cx}
-                  cy={cy}
-                  r={i % 2 === 0 ? 3.5 : 2.5}
-                  fill="#FFFDF8"
-                  opacity={0.85}
-                />
-              ))}
-            </svg>
+            {/* Bottom glass counter badge */}
+            <div className="pointer-events-none absolute inset-x-4 bottom-4 flex items-center justify-between rounded-full border border-champagne-gold/35 bg-midnight-forest/80 px-4 py-1.5 text-[11px] text-warm-ivory/90 backdrop-blur-md">
+              <span className="font-mono tracking-wider text-champagne-gold uppercase">
+                {allOpened ? "Jar Complete" : `${remaining} Scrolls Left`}
+              </span>
+              <span>2027</span>
+            </div>
           </motion.div>
 
           <div className="flex flex-wrap justify-center gap-3">
@@ -222,8 +166,8 @@ export function NewYearWishJarInteractive({
           </div>
         </div>
 
-        {/* Parchment Wish Reveal Area */}
-        <div className="space-y-4 lg:col-span-7">
+        {/* Hairline-Framed Warm Ivory Parchment Reveal Area */}
+        <div className="min-w-0 space-y-4 lg:col-span-7">
           <AnimatePresence mode="wait">
             {activeWish ? (
               <motion.div
@@ -233,27 +177,41 @@ export function NewYearWishJarInteractive({
                 exit={{ opacity: 0, y: -14, scale: 0.96 }}
                 transition={{ duration: 0.35, ease: FESTIVE_EASE }}
                 data-testid="wish-jar-active-scroll"
-                className="rounded-2xl border border-champagne-gold/60 bg-warm-ivory p-7 text-midnight-forest shadow-2xl sm:p-9"
+                className="relative overflow-hidden rounded-2xl border border-champagne-gold/65 bg-warm-ivory p-8 text-midnight-forest shadow-2xl sm:p-10"
               >
-                <p className="font-mono text-[11px] tracking-[0.2em] text-velvet-burgundy uppercase">
-                  Wish {(activeIndex ?? 0) + 1} of {total}
-                </p>
-                <h3 className="mt-2 font-serif text-3xl font-semibold text-midnight-forest">
-                  {activeWish.label}
-                </h3>
-                <p className="mt-3 text-base leading-relaxed text-midnight-forest/90">
-                  {activeWish.note}
-                </p>
-                <p className="mt-5 font-serif text-xl italic text-velvet-burgundy">
-                  — Written with love by {senderName}
-                </p>
+                <div
+                  aria-hidden="true"
+                  className="pointer-events-none absolute inset-3 rounded-xl border border-champagne-gold/40"
+                />
+                <div className="relative space-y-3">
+                  <div className="flex items-center justify-between gap-2">
+                    <p className="font-mono text-[11px] tracking-[0.22em] text-velvet-burgundy uppercase">
+                      Wish {(activeIndex ?? 0) + 1} of {total}
+                    </p>
+                    <span
+                      aria-hidden="true"
+                      className="inline-flex h-7 w-7 items-center justify-center rounded-full border border-velvet-burgundy/25 bg-velvet-burgundy/10 text-xs text-velvet-burgundy"
+                    >
+                      ✦
+                    </span>
+                  </div>
+                  <h3 className="font-serif text-3xl font-semibold text-midnight-forest sm:text-4xl">
+                    {activeWish.label}
+                  </h3>
+                  <p className="text-base leading-relaxed text-midnight-forest/90">
+                    {activeWish.note}
+                  </p>
+                  <p className="pt-2 font-serif text-xl italic text-velvet-burgundy">
+                    — Written with love by {senderName}
+                  </p>
+                </div>
               </motion.div>
             ) : (
               <motion.div
                 key="jar-sealed"
                 initial={{ opacity: 0 }}
                 animate={{ opacity: 1 }}
-                className="rounded-2xl border border-dashed border-champagne-gold/30 bg-midnight-forest/55 p-7 text-center sm:p-9"
+                className="rounded-2xl border border-dashed border-champagne-gold/35 bg-midnight-forest/60 p-8 text-center sm:p-10"
               >
                 <Sparkles
                   className="mx-auto h-6 w-6 text-champagne-gold"
@@ -262,7 +220,7 @@ export function NewYearWishJarInteractive({
                 <p className="mt-3 font-serif text-2xl text-snow-white">
                   {total} Handcrafted Wishes Wait Inside
                 </p>
-                <p className="mt-1 text-sm text-warm-ivory/75">
+                <p className="mt-1.5 text-sm text-warm-ivory/75">
                   Press &ldquo;Open Your First Wish&rdquo; to unroll each
                   parchment scroll one by one.
                 </p>
@@ -279,9 +237,9 @@ export function NewYearWishJarInteractive({
                   type="button"
                   onClick={() => setActiveIndex(idx)}
                   className={cn(
-                    "cursor-pointer rounded-full border px-3 py-1.5 text-xs font-medium transition-colors",
+                    "cursor-pointer rounded-full border px-3.5 py-1.5 text-xs font-medium transition-colors",
                     activeIndex === idx
-                      ? "border-champagne-gold bg-champagne-gold text-midnight-forest"
+                      ? "border-champagne-gold bg-champagne-gold text-midnight-forest ff-gold-halo"
                       : "border-champagne-gold/35 bg-midnight-forest/75 text-warm-ivory hover:border-champagne-gold",
                   )}
                 >
@@ -299,9 +257,9 @@ export function NewYearWishJarInteractive({
                 animate={{ opacity: 1, y: 0 }}
                 transition={{ duration: 0.45, ease: FESTIVE_EASE }}
                 data-testid="wish-jar-completion-banner"
-                className="rounded-2xl border border-champagne-gold/55 bg-velvet-burgundy/65 p-5 text-center shadow-lg"
+                className="rounded-2xl border border-champagne-gold/55 bg-velvet-burgundy/70 p-6 text-center shadow-xl"
               >
-                <p className="font-mono text-[11px] tracking-[0.2em] text-champagne-gold uppercase">
+                <p className="font-mono text-[11px] tracking-[0.22em] text-champagne-gold uppercase">
                   ✦ Happy New Year 2027 ✦
                 </p>
                 <p className="mt-2 font-serif text-xl italic text-snow-white">

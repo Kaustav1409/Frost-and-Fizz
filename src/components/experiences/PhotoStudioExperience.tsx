@@ -530,9 +530,9 @@ export function PhotoStudioExperience() {
         </p>
       </div>
 
-      <div className="grid grid-cols-1 gap-8 lg:grid-cols-12">
-        {/* Left: Live Interactive Canvas Preview */}
-        <div className="space-y-4 lg:col-span-7">
+      <div className="grid grid-cols-1 items-start gap-8 lg:grid-cols-12">
+        {/* Left: Live Interactive Canvas Preview (sticky on desktop so edits stay visible) */}
+        <div className="min-w-0 space-y-4 lg:sticky lg:top-24 lg:col-span-7">
           <Card variant="elevated" className="space-y-4 p-4 sm:p-6">
             <div className="flex flex-wrap items-center justify-between gap-2">
               <span className="font-mono text-[11px] tracking-widest text-champagne-gold uppercase">
@@ -614,7 +614,7 @@ export function PhotoStudioExperience() {
         </div>
 
         {/* Right: Studio Controls */}
-        <div className="space-y-6 lg:col-span-5">
+        <div className="min-w-0 space-y-6 lg:col-span-5">
           {/* Upload Controls */}
           <Card variant="elevated" className="space-y-4">
             <h2 className="font-serif text-2xl font-semibold text-snow-white">

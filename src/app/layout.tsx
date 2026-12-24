@@ -62,7 +62,10 @@ export default function RootLayout({ children }: { children: ReactNode }) {
                 Skip to main content
               </a>
               <SiteHeader />
-              <main id="main-content" className="relative z-10 flex-1">
+              <main
+                id="main-content"
+                className="relative z-10 w-full max-w-full flex-1 overflow-x-clip"
+              >
                 <FestiveGarlandStrip />
                 {children}
               </main>
