@@ -65,7 +65,11 @@ html {
 
   .ff-garland-halo,
   .ff-garland-sparkle,
-  .ff-garland-jewel,
+  .ff-garland-jewel {
+    animation: none !important;
+    opacity: 0.3;
+  }
+
   .ff-bulb-glow,
   .ff-tree-twinkle,
   .ff-tree-glow,
@@ -126,16 +130,16 @@ body {
 
 @keyframes ff-garland-halo {
   0%, 100% {
-    opacity: 0.18;
-    transform: translate(-50%, -50%) scale(0.82);
+    opacity: 0.12;
+    transform: translate(-50%, -50%) scale(0.88);
   }
-  45% {
-    opacity: 0.96;
-    transform: translate(-50%, -50%) scale(1.22);
+  48% {
+    opacity: 0.56;
+    transform: translate(-50%, -50%) scale(1.06);
   }
-  72% {
-    opacity: 0.52;
-    transform: translate(-50%, -50%) scale(0.96);
+  74% {
+    opacity: 0.3;
+    transform: translate(-50%, -50%) scale(0.95);
   }
 }
 
@@ -148,12 +152,12 @@ body {
 
 @keyframes ff-garland-sparkle {
   0%, 100% {
-    opacity: 0.14;
-    transform: translate(-50%, -50%) scale(0.68);
+    opacity: 0.1;
+    transform: translate(-50%, -50%) scale(0.82);
   }
   50% {
-    opacity: 1;
-    transform: translate(-50%, -50%) scale(1.22);
+    opacity: 0.68;
+    transform: translate(-50%, -50%) scale(1.06);
   }
 }
 
@@ -166,12 +170,12 @@ body {
 
 @keyframes ff-garland-jewel {
   0%, 100% {
-    opacity: 0.25;
-    transform: translate(-50%, -50%) scale(0.88);
+    opacity: 0.12;
+    transform: translate(-50%, -50%) scale(0.9);
   }
   50% {
-    opacity: 0.85;
-    transform: translate(-50%, -50%) scale(1.14);
+    opacity: 0.44;
+    transform: translate(-50%, -50%) scale(1.05);
   }
 }
 
