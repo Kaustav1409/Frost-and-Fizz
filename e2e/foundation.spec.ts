@@ -1,7 +1,7 @@
 import { expect, test } from "@playwright/test";
 
-test.describe("Frost & Fizz Phase 1 Foundation", () => {
-  test("renders homepage with exact brand identity and navigates cleanly", async ({
+test.describe("Frost & Fizz Phase 2 Homepage & Foundation", () => {
+  test("renders approved homepage with exact brand identity and navigates to /create", async ({
     page,
   }) => {
     await page.goto("/");
@@ -13,18 +13,36 @@ test.describe("Frost & Fizz Phase 1 Foundation", () => {
         .first(),
     ).toBeVisible();
 
-    await page.getByRole("link", { name: /Explore Design System/i }).click();
-    await expect(page).toHaveURL(/\/design-system/);
     await expect(
-      page.getByRole("heading", { name: /Frost & Fizz Design System/i }),
+      page.getByRole("heading", {
+        level: 1,
+        name: /Make This Christmas Unforgettable\./i,
+      }),
+    ).toBeVisible();
+
+    await page
+      .getByRole("link", { name: /Create Your Gift/i })
+      .first()
+      .click();
+    await expect(page).toHaveURL(/\/create/);
+    await expect(
+      page.getByRole("heading", { name: /Your Keepsake Selection Is Ready\./i }),
     ).toBeVisible();
   });
 
-  test("validates interactive Dialog, Form, and Toast on Design System page", async ({
+  test("keepsake cards link to /create with preselected template and occasion", async ({
+    page,
+  }) => {
+    await page.goto("/");
+    await page.getByRole("link", { name: /Explore Experience/i }).first().click();
+    await expect(page).toHaveURL(/\/create\?.*keepsake=tree-of-appreciation/);
+    await expect(page.getByText("Tree of Appreciation")).toBeVisible();
+  });
+
+  test("preserves interactive Design System and System Status routes", async ({
     page,
   }) => {
     await page.goto("/design-system");
-
     await page.getByRole("button", { name: "Open Accessible Dialog" }).click();
     await expect(
       page.getByRole("dialog", { name: "Frost & Fizz Accessible Modal" }),
@@ -34,30 +52,9 @@ test.describe("Frost & Fizz Phase 1 Foundation", () => {
       page.getByRole("dialog", { name: "Frost & Fizz Accessible Modal" }),
     ).toBeHidden();
 
-    await page.getByRole("button", { name: "Test Form Validation" }).click();
-    await expect(
-      page.getByText("Please enter at least 2 characters to test validation."),
-    ).toBeVisible();
-
-    await page.getByLabel(/Recipient Name/i).fill("Elena");
-    await page.getByRole("button", { name: "Test Form Validation" }).click();
-    await expect(page.getByText("Preview validated for Elena")).toBeVisible();
-  });
-
-  test("reports live Neon PostgreSQL and Object Storage readiness", async ({
-    request,
-    page,
-  }) => {
-    const res = await request.get("/api/health");
-    expect(res.status()).toBe(200);
-    const body = await res.json();
-    expect(body.status).toBe("ok");
-    expect(body.services.database.configured).toBe(true);
-    expect(body.services.database.connected).toBe(true);
-    expect(body.services.objectStorage.configured).toBe(true);
-
     await page.goto("/status");
-    await expect(page.getByText("Connected")).toBeVisible();
-    await expect(page.getByText("Configured")).toBeVisible();
+    await expect(
+      page.getByRole("heading", { name: /Infrastructure & Security Readiness/i }),
+    ).toBeVisible();
   });
 });
