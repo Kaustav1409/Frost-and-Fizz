@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
-import { Cormorant, Lato, Source_Code_Pro } from "next/font/google";
+import { Cormorant, Lato } from "next/font/google";
+import localFont from "next/font/local";
 import type { ReactNode } from "react";
 import { BRAND } from "@/components/design-system/tokens";
 import {
@@ -28,9 +29,10 @@ const lato = Lato({
   display: "swap",
 });
 
-const sourceCodePro = Source_Code_Pro({
-  subsets: ["latin"],
-  weight: ["400", "500", "600"],
+const sourceCodePro = localFont({
+  src: "./fonts/SourceCodePro-Variable.woff2",
+  weight: "200 900",
+  style: "normal",
   variable: "--font-source-code-pro",
   display: "swap",
 });
