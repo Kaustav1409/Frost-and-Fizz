@@ -254,7 +254,9 @@ export function PublicGiftReveal({
             >
               <Input
                 label="Passcode"
+                name="passcode"
                 type="password"
+                autoComplete="current-password"
                 placeholder="Enter passcode"
                 value={passcode}
                 onChange={(e) => setPasscode(e.target.value)}
