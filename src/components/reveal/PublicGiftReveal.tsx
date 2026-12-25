@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import { AnimatePresence, motion } from "framer-motion";
@@ -27,11 +27,16 @@ import { Card } from "@/components/ui/Card";
 import { Input } from "@/components/ui/Input";
 import {
   MAGIC_ADD_ONS,
+  getMusicTrackById,
   getTemplateById,
   getThemeById,
   type CreatorTemplateId,
   type CreatorThemeId,
 } from "@/lib/creator";
+import {
+  FESTIVE_AUDIO_SRC,
+  christmasMusicEngine,
+} from "@/lib/audio/christmasMusic";
 import type { PublicGiftResult } from "@/lib/gifts/service";
 import { cn } from "@/lib/utils/cn";
 
@@ -47,6 +52,25 @@ export function PublicGiftReveal({
   const [unlockError, setUnlockError] = useState<string | null>(null);
   const [unwrapped, setUnwrapped] = useState(false);
   const [selectedOrnamentIndex, setSelectedOrnamentIndex] = useState(0);
+
+  const giftMusicTrackId =
+    initialResult.state === "ready" ? initialResult.gift.musicTrack : undefined;
+  const selectedTrack =
+    giftMusicTrackId !== undefined
+      ? getMusicTrackById(giftMusicTrackId)
+      : null;
+
+  useEffect(() => {
+    if (!selectedTrack) return;
+    if (!selectedTrack.src) {
+      christmasMusicEngine.stop();
+      return;
+    }
+    christmasMusicEngine.setSourceUrl(selectedTrack.src);
+    return () => {
+      christmasMusicEngine.setSourceUrl(FESTIVE_AUDIO_SRC);
+    };
+  }, [selectedTrack]);
 
   if (initialResult.state === "not_found") {
     return (
@@ -280,7 +304,7 @@ export function PublicGiftReveal({
               <Sparkles className="h-3.5 w-3.5" aria-hidden="true" />
               For {gift.recipientName} · {gift.occasion}
             </p>
-            <FestiveSoundToggle />
+            {selectedTrack?.src && <FestiveSoundToggle />}
           </div>
 
           <h1 className="font-serif text-4xl font-semibold text-snow-white sm:text-6xl sm:leading-[1.1]">

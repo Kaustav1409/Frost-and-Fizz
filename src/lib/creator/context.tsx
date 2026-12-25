@@ -11,6 +11,7 @@ import {
 } from "react";
 import {
   CREATOR_OCCASIONS,
+  MUSIC_TRACKS,
   createInitialCreatorState,
 } from "./catalog";
 import type {
@@ -121,6 +122,12 @@ export function GiftCreatorProvider({ children }: { children: ReactNode }) {
           parsed.occasion && allowedOccasions.includes(parsed.occasion)
             ? parsed.occasion
             : base.occasion;
+        const allowedTracks = MUSIC_TRACKS.map((t) => t.id);
+        const safeMusicTrack =
+          parsed.customization?.musicTrack &&
+          allowedTracks.includes(parsed.customization.musicTrack)
+            ? parsed.customization.musicTrack
+            : base.customization.musicTrack;
         setState({
           ...base,
           ...parsed,
@@ -130,7 +137,11 @@ export function GiftCreatorProvider({ children }: { children: ReactNode }) {
                 (p) => Boolean(p?.assetId) && !String(p?.previewUrl).startsWith("blob:"),
               )
             : [],
-          customization: { ...base.customization, ...(parsed.customization ?? {}) },
+          customization: {
+            ...base.customization,
+            ...(parsed.customization ?? {}),
+            musicTrack: safeMusicTrack,
+          },
           sharing: {
             ...base.sharing,
             ...(parsed.sharing ?? {}),

@@ -26,9 +26,9 @@ export type CreatorAddOnId =
 export type CreatorShareTab = "whatsapp" | "email" | "copy-link" | "qr-code";
 
 export type CreatorMusicTrack =
-  | "silent-night"
-  | "winter-waltz"
-  | "hearthside-piano"
+  | "we-wish-you-a-merry-christmas"
+  | "sugar-plum-fairy"
+  | "up-on-a-housetop"
   | "none";
 
 export interface CreatorPhoto {

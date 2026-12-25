@@ -46,8 +46,17 @@ export const publishCustomizationSchema = z.object({
   revealPace: z.enum(["gentle", "cinematic", "brisk"]).default("cinematic"),
   autoPlayStages: z.boolean().default(false),
   musicTrack: z
-    .enum(["silent-night", "winter-waltz", "hearthside-piano", "none"])
-    .default("silent-night"),
+    .enum([
+      "we-wish-you-a-merry-christmas",
+      "sugar-plum-fairy",
+      "up-on-a-housetop",
+      "none",
+      // Legacy values preserved for backwards compatibility with older saved drafts
+      "silent-night",
+      "winter-waltz",
+      "hearthside-piano",
+    ])
+    .default("we-wish-you-a-merry-christmas"),
   musicStartOnTap: z.boolean().default(true),
   dedicationSignature: cleanText(80).default("With love"),
   showReplayButton: z.boolean().default(true),

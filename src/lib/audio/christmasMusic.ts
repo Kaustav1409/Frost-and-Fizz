@@ -20,6 +20,7 @@ export interface FestiveAudioState {
   playing: boolean;
   volume: number; // 0..1
   error: string | null;
+  src: string;
 }
 
 type AudioListener = (state: FestiveAudioState) => void;
@@ -31,16 +32,65 @@ const LOOP_FADE_WINDOW_SEC = 1.4;
 
 class ChristmasMusicEngine {
   private audio: HTMLAudioElement | null = null;
+  private currentSrc: string = FESTIVE_AUDIO_SRC;
   private fadeRafId: number | null = null;
   private listeners = new Set<AudioListener>();
   private state: FestiveAudioState = {
     playing: false,
     volume: DEFAULT_VOLUME,
     error: null,
+    src: FESTIVE_AUDIO_SRC,
   };
 
   getSourceUrl(): string {
-    return FESTIVE_AUDIO_SRC;
+    return this.currentSrc;
+  }
+
+  /**
+   * Switches the active audio track cleanly. Stops any currently playing track
+   * before loading the new source so two tracks never overlap.
+   */
+  setSourceUrl(nextSrc: string) {
+    if (nextSrc === this.currentSrc) return;
+    this.cancelFade();
+    const wasPlaying = this.state.playing;
+    if (this.audio) {
+      this.audio.pause();
+      this.audio.src = nextSrc;
+      this.audio.load();
+      this.audio.volume = 0;
+    }
+    this.currentSrc = nextSrc;
+    this.emit({
+      playing: false,
+      error: null,
+      src: nextSrc,
+    });
+    if (wasPlaying) {
+      void this.start();
+    }
+  }
+
+  /**
+   * Plays or pauses a specific track URL for Step 3 creator preview.
+   */
+  async toggleTrack(targetSrc: string): Promise<boolean> {
+    if (this.currentSrc === targetSrc && this.state.playing) {
+      this.stop();
+      return false;
+    }
+    this.cancelFade();
+    if (this.currentSrc !== targetSrc) {
+      if (this.audio) {
+        this.audio.pause();
+        this.audio.src = targetSrc;
+        this.audio.load();
+        this.audio.volume = 0;
+      }
+      this.currentSrc = targetSrc;
+      this.emit({ playing: false, error: null, src: targetSrc });
+    }
+    return this.start();
   }
 
   getState(): FestiveAudioState {
@@ -127,7 +177,7 @@ class ChristmasMusicEngine {
     }
     if (this.audio) return this.audio;
 
-    const audio = new Audio(FESTIVE_AUDIO_SRC);
+    const audio = new Audio(this.currentSrc);
     audio.preload = "auto";
     audio.loop = false; // Handled manually for smooth end-of-intro crossfade loop
     audio.volume = 0;

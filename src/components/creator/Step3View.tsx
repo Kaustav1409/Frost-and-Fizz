@@ -35,6 +35,10 @@ import {
   type CreatorMusicTrack,
   type CreatorTemplateId,
 } from "@/lib/creator";
+import {
+  christmasMusicEngine,
+  type FestiveAudioState,
+} from "@/lib/audio/christmasMusic";
 import { cn } from "@/lib/utils/cn";
 
 const ATMOSPHERE_BG: Record<CreatorAtmospherePreset, string> = {
@@ -55,6 +59,13 @@ export function Step3View() {
   const [isPlaying, setIsPlaying] = useState(false);
   const [selectedOrnamentIndex, setSelectedOrnamentIndex] = useState(0);
   const [openSection, setOpenSection] = useState<AccordionId>("A");
+  const [audioState, setAudioState] = useState<FestiveAudioState>(() =>
+    christmasMusicEngine.getState(),
+  );
+
+  useEffect(() => {
+    return christmasMusicEngine.subscribe(setAudioState);
+  }, []);
 
   const activeTemplate = getTemplateById(state.templateId);
   const displayRecipient = state.recipientName.trim() || "Someone Special";
@@ -814,11 +825,18 @@ export function Step3View() {
                       name="musicTrack"
                       aria-label="Background music track"
                       value={state.customization.musicTrack}
-                      onChange={(e) =>
-                        updateCustomization({
-                          musicTrack: e.target.value as CreatorMusicTrack,
-                        })
-                      }
+                      onChange={(e) => {
+                        const nextId = e.target.value as CreatorMusicTrack;
+                        updateCustomization({ musicTrack: nextId });
+                        const nextTrack = MUSIC_TRACKS.find(
+                          (t) => t.id === nextId,
+                        );
+                        if (!nextTrack?.src) {
+                          christmasMusicEngine.stop();
+                        } else {
+                          christmasMusicEngine.setSourceUrl(nextTrack.src);
+                        }
+                      }}
                       className="h-10 w-full rounded-lg border border-champagne-gold/25 bg-midnight-navy px-3 text-xs text-snow-white"
                     >
                       {MUSIC_TRACKS.map((track) => (
@@ -827,6 +845,67 @@ export function Step3View() {
                         </option>
                       ))}
                     </select>
+
+                    <div className="rounded-lg border border-champagne-gold/20 bg-midnight-navy/60 p-3">
+                      <div className="flex items-center justify-between gap-3">
+                        <div className="min-w-0">
+                          <p className="truncate text-xs font-semibold text-snow-white">
+                            {activeTrack.label}
+                          </p>
+                          <p className="text-[11px] text-warm-ivory/70">
+                            {activeTrack.instruments}
+                          </p>
+                        </div>
+                        {activeTrack.src ? (
+                          <button
+                            type="button"
+                            onClick={() => {
+                              if (activeTrack.src) {
+                                void christmasMusicEngine.toggleTrack(
+                                  activeTrack.src,
+                                );
+                              }
+                            }}
+                            aria-pressed={
+                              audioState.playing &&
+                              audioState.src === activeTrack.src
+                            }
+                            className="inline-flex h-8 shrink-0 cursor-pointer items-center gap-1.5 rounded-full border border-champagne-gold/50 bg-champagne-gold/15 px-3 text-[11px] font-semibold text-champagne-gold transition-colors hover:bg-champagne-gold hover:text-midnight-forest focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-champagne-gold"
+                          >
+                            {audioState.playing &&
+                            audioState.src === activeTrack.src ? (
+                              <>
+                                <Pause className="h-3.5 w-3.5" aria-hidden="true" />
+                                <span>Pause</span>
+                              </>
+                            ) : (
+                              <>
+                                <Play className="h-3.5 w-3.5" aria-hidden="true" />
+                                <span>Preview</span>
+                              </>
+                            )}
+                          </button>
+                        ) : (
+                          <span className="shrink-0 text-[11px] text-warm-ivory/55">
+                            Muted
+                          </span>
+                        )}
+                      </div>
+                      {audioState.error && activeTrack.src && (
+                        <p
+                          role="alert"
+                          className="mt-2 text-[11px] text-champagne-gold"
+                        >
+                          {audioState.error}
+                        </p>
+                      )}
+                      {activeTrack.attribution && (
+                        <p className="mt-2 text-[10px] leading-snug text-warm-ivory/50">
+                          {activeTrack.attribution}
+                        </p>
+                      )}
+                    </div>
+
                     <label className="flex cursor-pointer items-center gap-2.5 text-xs text-warm-ivory">
                       <input
                         id="music-start-on-tap-toggle"

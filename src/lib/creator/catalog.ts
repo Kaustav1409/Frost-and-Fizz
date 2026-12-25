@@ -198,16 +198,61 @@ export const ATMOSPHERE_PRESETS: ReadonlyArray<{
   { id: "elegant-burgundy", label: "Elegant Burgundy", accent: "#5C1728" },
 ] as const;
 
-export const MUSIC_TRACKS: ReadonlyArray<{
+export interface MusicTrackCatalogItem {
   id: CreatorMusicTrack;
   label: string;
   mood: string;
-}> = [
-  { id: "silent-night", label: "Silent Night (Music Box)", mood: "Warm & nostalgic" },
-  { id: "winter-waltz", label: "Midnight Winter Waltz", mood: "Cinematic strings" },
-  { id: "hearthside-piano", label: "Hearthside Piano", mood: "Soft candlelight" },
-  { id: "none", label: "No Background Music", mood: "Quiet reading" },
+  src: string | null;
+  instruments: string;
+  attribution: string | null;
+}
+
+export const MUSIC_TRACKS: readonly MusicTrackCatalogItem[] = [
+  {
+    id: "we-wish-you-a-merry-christmas",
+    label: "We Wish You a Merry Christmas",
+    mood: "Cheerful orchestral & bells",
+    src: "/audio/we-wish-you-a-merry-christmas.mp3",
+    instruments: "Strings, brass, festive bells & percussion",
+    attribution:
+      '"We Wish You a Merry Christmas" — Kevin MacLeod (incompetech.com), CC BY 4.0',
+  },
+  {
+    id: "sugar-plum-fairy",
+    label: "Dance of the Sugar Plum Fairy",
+    mood: "Magical celesta & strings",
+    src: "/audio/sugar-plum-fairy.mp3",
+    instruments: "Celesta, strings & woodwinds",
+    attribution:
+      '"Dance of the Sugar Plum Fairy" — Kevin MacLeod (incompetech.com), CC BY 4.0',
+  },
+  {
+    id: "up-on-a-housetop",
+    label: "Up on a Housetop",
+    mood: "Upbeat playful holiday",
+    src: "/audio/up-on-a-housetop.mp3",
+    instruments: "Bright melody, festive rhythm & percussion",
+    attribution:
+      '"Up on a Housetop" — Kevin MacLeod (incompetech.com), CC BY 4.0',
+  },
+  {
+    id: "none",
+    label: "No Background Music",
+    mood: "Quiet reading",
+    src: null,
+    instruments: "Silent keepsake reveal",
+    attribution: null,
+  },
 ] as const;
+
+export function getMusicTrackById(
+  id: string | null | undefined,
+): MusicTrackCatalogItem {
+  return (
+    MUSIC_TRACKS.find((t) => t.id === id) ??
+    (id === "none" ? MUSIC_TRACKS[3]! : MUSIC_TRACKS[0]!)
+  );
+}
 
 export function getTemplateById(id: CreatorTemplateId): TemplateCatalogItem {
   return CREATOR_TEMPLATES.find((t) => t.id === id) ?? CREATOR_TEMPLATES[0]!;
@@ -256,7 +301,7 @@ export function createInitialCreatorState(): GiftCreatorState {
       fontSizeScale: "comfortable",
       revealPace: "cinematic",
       autoPlayStages: false,
-      musicTrack: "silent-night",
+      musicTrack: "we-wish-you-a-merry-christmas",
       musicStartOnTap: true,
       dedicationSignature: "With love",
       showReplayButton: true,
