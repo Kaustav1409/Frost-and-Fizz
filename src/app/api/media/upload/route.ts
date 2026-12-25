@@ -11,7 +11,10 @@ import {
   getStorageClient,
   type MediaKind,
 } from "@/lib/storage";
-import { detectMediaMimeFromBytes } from "@/lib/storage/magicBytes";
+import {
+  detectAudioMimeFromBytes,
+  detectMediaMimeFromBytes,
+} from "@/lib/storage/magicBytes";
 import { AppError, toErrorResponse } from "@/lib/utils/errors";
 
 export const dynamic = "force-dynamic";
@@ -75,18 +78,23 @@ export async function POST(request: Request) {
     const bytes = new Uint8Array(arrayBuffer);
 
     // Validate actual binary magic bytes, not just the client-declared MIME type.
-    const detectedMime = detectMediaMimeFromBytes(bytes);
+    const detectedMime =
+      mediaKind === "audio"
+        ? detectAudioMimeFromBytes(bytes)
+        : detectMediaMimeFromBytes(bytes);
     if (!detectedMime || !ALLOWED_MIME_TYPES[mediaKind].includes(detectedMime)) {
       throw new AppError({
         code: "UNSUPPORTED_FILE_CONTENT",
         statusCode: 400,
         message: `Rejected file with detected MIME ${detectedMime ?? "unknown"} for ${mediaKind}.`,
         publicMessage:
-          mediaKind === "gif"
-            ? "Only genuine animated GIF or WebP files are supported."
-            : mediaKind === "video"
-              ? "Only genuine WebM or MP4 video greetings are supported."
-              : "Only genuine JPG, PNG, and WebP photographs are supported.",
+          mediaKind === "audio"
+            ? "Only genuine MP3, WAV, or M4A audio files are supported."
+            : mediaKind === "gif"
+              ? "Only genuine animated GIF or WebP files are supported."
+              : mediaKind === "video"
+                ? "Only genuine WebM or MP4 video greetings are supported."
+                : "Only genuine JPG, PNG, and WebP photographs are supported.",
       });
     }
 

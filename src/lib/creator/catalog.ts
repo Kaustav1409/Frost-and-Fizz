@@ -236,6 +236,14 @@ export const MUSIC_TRACKS: readonly MusicTrackCatalogItem[] = [
       '"Up on a Housetop" — Kevin MacLeod (incompetech.com), CC BY 4.0',
   },
   {
+    id: "custom",
+    label: "Upload Your Own Music",
+    mood: "MP3, WAV or M4A (up to 10 MB)",
+    src: null,
+    instruments: "Your personal uploaded audio track",
+    attribution: null,
+  },
+  {
     id: "none",
     label: "No Background Music",
     mood: "Quiet reading",
@@ -248,10 +256,9 @@ export const MUSIC_TRACKS: readonly MusicTrackCatalogItem[] = [
 export function getMusicTrackById(
   id: string | null | undefined,
 ): MusicTrackCatalogItem {
-  return (
-    MUSIC_TRACKS.find((t) => t.id === id) ??
-    (id === "none" ? MUSIC_TRACKS[3]! : MUSIC_TRACKS[0]!)
-  );
+  if (id === "none") return MUSIC_TRACKS[4]!;
+  if (id === "custom") return MUSIC_TRACKS[3]!;
+  return MUSIC_TRACKS.find((t) => t.id === id) ?? MUSIC_TRACKS[0]!;
 }
 
 export function getTemplateById(id: CreatorTemplateId): TemplateCatalogItem {

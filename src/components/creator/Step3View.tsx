@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
@@ -16,6 +16,8 @@ import {
   RotateCcw,
   Smartphone,
   Sparkles,
+  Trash2,
+  Upload,
 } from "lucide-react";
 import { Container } from "@/components/design-system/Container";
 import { FESTIVE_EASE } from "@/components/festive";
@@ -39,6 +41,7 @@ import {
   christmasMusicEngine,
   type FestiveAudioState,
 } from "@/lib/audio/christmasMusic";
+import { uploadMediaFile } from "@/lib/storage/uploadClient";
 import { cn } from "@/lib/utils/cn";
 
 const ATMOSPHERE_BG: Record<CreatorAtmospherePreset, string> = {
@@ -62,10 +65,109 @@ export function Step3View() {
   const [audioState, setAudioState] = useState<FestiveAudioState>(() =>
     christmasMusicEngine.getState(),
   );
+  const [audioUploading, setAudioUploading] = useState(false);
+  const [audioUploadProgress, setAudioUploadProgress] = useState(0);
+  const [audioUploadError, setAudioUploadError] = useState<string | null>(null);
+  const audioInputRef = useRef<HTMLInputElement>(null);
 
   useEffect(() => {
     return christmasMusicEngine.subscribe(setAudioState);
   }, []);
+
+  const customMusicUrl = state.customization.customMusicUrl ?? null;
+  const customMusicAssetId = state.customization.customMusicAssetId ?? null;
+  const customMusicName = state.customization.customMusicName ?? null;
+
+  const handleAudioFileSelected = async (file: File | null) => {
+    if (!file) return;
+    setAudioUploadError(null);
+
+    const ext = file.name.split(".").pop()?.toLowerCase() ?? "";
+    const allowedExts = ["mp3", "wav", "m4a"];
+    if (!allowedExts.includes(ext)) {
+      setAudioUploadError(
+        "Unsupported audio format. Please upload an MP3, WAV, or M4A file.",
+      );
+      return;
+    }
+
+    if (file.size <= 0 || file.size > 10 * 1024 * 1024) {
+      setAudioUploadError("Audio file must be between 1 byte and 10 MB.");
+      return;
+    }
+
+    const previousAssetId = customMusicAssetId;
+    setAudioUploading(true);
+    setAudioUploadProgress(5);
+    christmasMusicEngine.stop();
+
+    try {
+      const normalizedMime =
+        file.type ||
+        (ext === "wav"
+          ? "audio/wav"
+          : ext === "m4a"
+            ? "audio/mp4"
+            : "audio/mpeg");
+      const uploadFile =
+        file.type === normalizedMime
+          ? file
+          : new File([file], file.name, { type: normalizedMime });
+
+      const uploaded = await uploadMediaFile({
+        file: uploadFile,
+        mediaKind: "audio",
+        onProgress: setAudioUploadProgress,
+      });
+
+      updateCustomization({
+        musicTrack: "custom",
+        customMusicAssetId: uploaded.assetId,
+        customMusicName: file.name.slice(0, 120),
+        customMusicUrl: uploaded.url,
+      });
+      christmasMusicEngine.setSourceUrl(uploaded.url);
+
+      // Clean up replaced unassigned draft audio safely
+      if (previousAssetId && previousAssetId !== uploaded.assetId) {
+        void fetch(`/api/media/${previousAssetId}`, { method: "DELETE" }).catch(
+          () => {},
+        );
+      }
+
+      notify({
+        tone: "success",
+        title: "Custom music uploaded",
+        description: `${file.name} is ready to preview.`,
+      });
+    } catch (err) {
+      setAudioUploadError(
+        err instanceof Error
+          ? err.message
+          : "Unable to upload audio file. Please try again.",
+      );
+    } finally {
+      setAudioUploading(false);
+      setAudioUploadProgress(0);
+      if (audioInputRef.current) audioInputRef.current.value = "";
+    }
+  };
+
+  const handleRemoveCustomAudio = async () => {
+    christmasMusicEngine.stop();
+    const toDelete = customMusicAssetId;
+    updateCustomization({
+      customMusicAssetId: undefined,
+      customMusicName: undefined,
+      customMusicUrl: undefined,
+    });
+    setAudioUploadError(null);
+    if (toDelete) {
+      void fetch(`/api/media/${toDelete}`, { method: "DELETE" }).catch(
+        () => {},
+      );
+    }
+  };
 
   const activeTemplate = getTemplateById(state.templateId);
   const displayRecipient = state.recipientName.trim() || "Someone Special";
@@ -74,6 +176,10 @@ export function Step3View() {
   const activeTrack =
     MUSIC_TRACKS.find((t) => t.id === state.customization.musicTrack) ??
     MUSIC_TRACKS[0]!;
+  const activePreviewSrc =
+    state.customization.musicTrack === "custom"
+      ? customMusicUrl
+      : activeTrack.src;
 
   useEffect(() => {
     if (!isPlaying) return;
@@ -828,6 +934,15 @@ export function Step3View() {
                       onChange={(e) => {
                         const nextId = e.target.value as CreatorMusicTrack;
                         updateCustomization({ musicTrack: nextId });
+                        setAudioUploadError(null);
+                        if (nextId === "custom") {
+                          if (customMusicUrl) {
+                            christmasMusicEngine.setSourceUrl(customMusicUrl);
+                          } else {
+                            christmasMusicEngine.stop();
+                          }
+                          return;
+                        }
                         const nextTrack = MUSIC_TRACKS.find(
                           (t) => t.id === nextId,
                         );
@@ -846,34 +961,111 @@ export function Step3View() {
                       ))}
                     </select>
 
+                    {state.customization.musicTrack === "custom" && (
+                      <div className="space-y-3 rounded-lg border border-champagne-gold/25 bg-midnight-navy/70 p-3">
+                        <p className="text-[11px] leading-relaxed text-warm-ivory/75">
+                          Please upload music you own or have permission to use.
+                          You&apos;re responsible for ensuring your music can be
+                          shared with your recipient.
+                        </p>
+
+                        <input
+                          ref={audioInputRef}
+                          id="custom-music-file"
+                          name="customMusicFile"
+                          type="file"
+                          accept=".mp3,.wav,.m4a,audio/mpeg,audio/wav,audio/x-wav,audio/mp4,audio/x-m4a"
+                          onChange={(e) => {
+                            void handleAudioFileSelected(
+                              e.target.files?.[0] ?? null,
+                            );
+                          }}
+                          className="sr-only"
+                        />
+
+                        <div className="flex flex-wrap items-center gap-2">
+                          <button
+                            type="button"
+                            disabled={audioUploading}
+                            onClick={() => audioInputRef.current?.click()}
+                            className="inline-flex h-8 cursor-pointer items-center gap-1.5 rounded-full border border-champagne-gold/50 bg-champagne-gold/15 px-3 text-[11px] font-semibold text-champagne-gold transition-colors hover:bg-champagne-gold hover:text-midnight-forest disabled:cursor-not-allowed disabled:opacity-60 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-champagne-gold"
+                          >
+                            <Upload className="h-3.5 w-3.5" aria-hidden="true" />
+                            <span>
+                              {audioUploading
+                                ? `Uploading ${audioUploadProgress}%`
+                                : customMusicUrl
+                                  ? "Replace Audio"
+                                  : "Upload Audio (MP3, WAV, M4A)"}
+                            </span>
+                          </button>
+
+                          {customMusicUrl && !audioUploading && (
+                            <button
+                              type="button"
+                              onClick={() => void handleRemoveCustomAudio()}
+                              className="inline-flex h-8 cursor-pointer items-center gap-1 rounded-full border border-warm-ivory/20 px-2.5 text-[11px] text-warm-ivory/75 transition-colors hover:border-champagne-gold/50 hover:text-snow-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-champagne-gold"
+                            >
+                              <Trash2 className="h-3 w-3" aria-hidden="true" />
+                              <span>Remove</span>
+                            </button>
+                          )}
+                        </div>
+
+                        {audioUploading && (
+                          <div className="h-1.5 w-full overflow-hidden rounded-full bg-midnight-forest">
+                            <div
+                              className="h-full rounded-full bg-champagne-gold transition-all duration-200"
+                              style={{ width: `${audioUploadProgress}%` }}
+                            />
+                          </div>
+                        )}
+
+                        {audioUploadError && (
+                          <p
+                            role="alert"
+                            className="text-[11px] text-champagne-gold"
+                          >
+                            {audioUploadError}
+                          </p>
+                        )}
+                      </div>
+                    )}
+
                     <div className="rounded-lg border border-champagne-gold/20 bg-midnight-navy/60 p-3">
                       <div className="flex items-center justify-between gap-3">
                         <div className="min-w-0">
                           <p className="truncate text-xs font-semibold text-snow-white">
-                            {activeTrack.label}
+                            {state.customization.musicTrack === "custom"
+                              ? customMusicName || "No custom track uploaded yet"
+                              : activeTrack.label}
                           </p>
                           <p className="text-[11px] text-warm-ivory/70">
-                            {activeTrack.instruments}
+                            {state.customization.musicTrack === "custom"
+                              ? customMusicUrl
+                                ? "Custom audio · Ready to preview"
+                                : "Upload MP3, WAV, or M4A (max 10 MB)"
+                              : activeTrack.instruments}
                           </p>
                         </div>
-                        {activeTrack.src ? (
+                        {activePreviewSrc ? (
                           <button
                             type="button"
                             onClick={() => {
-                              if (activeTrack.src) {
+                              if (activePreviewSrc) {
                                 void christmasMusicEngine.toggleTrack(
-                                  activeTrack.src,
+                                  activePreviewSrc,
                                 );
                               }
                             }}
                             aria-pressed={
                               audioState.playing &&
-                              audioState.src === activeTrack.src
+                              audioState.src === activePreviewSrc
                             }
                             className="inline-flex h-8 shrink-0 cursor-pointer items-center gap-1.5 rounded-full border border-champagne-gold/50 bg-champagne-gold/15 px-3 text-[11px] font-semibold text-champagne-gold transition-colors hover:bg-champagne-gold hover:text-midnight-forest focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-champagne-gold"
                           >
                             {audioState.playing &&
-                            audioState.src === activeTrack.src ? (
+                            audioState.src === activePreviewSrc ? (
                               <>
                                 <Pause className="h-3.5 w-3.5" aria-hidden="true" />
                                 <span>Pause</span>
@@ -887,11 +1079,13 @@ export function Step3View() {
                           </button>
                         ) : (
                           <span className="shrink-0 text-[11px] text-warm-ivory/55">
-                            Muted
+                            {state.customization.musicTrack === "none"
+                              ? "Muted"
+                              : "No file"}
                           </span>
                         )}
                       </div>
-                      {audioState.error && activeTrack.src && (
+                      {audioState.error && activePreviewSrc && (
                         <p
                           role="alert"
                           className="mt-2 text-[11px] text-champagne-gold"

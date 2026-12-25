@@ -15,7 +15,10 @@ import {
   getStorageClient,
   type MediaKind,
 } from "@/lib/storage";
-import { detectMediaMimeFromBytes } from "@/lib/storage/magicBytes";
+import {
+  detectAudioMimeFromBytes,
+  detectMediaMimeFromBytes,
+} from "@/lib/storage/magicBytes";
 import { AppError, toErrorResponse } from "@/lib/utils/errors";
 
 export const dynamic = "force-dynamic";
@@ -180,13 +183,22 @@ export async function POST(request: Request) {
     );
     const headerBytes = await rangeRes.Body?.transformToByteArray();
     const detectedMime = headerBytes
-      ? detectMediaMimeFromBytes(headerBytes)
+      ? mediaKind === "audio"
+        ? detectAudioMimeFromBytes(headerBytes)
+        : detectMediaMimeFromBytes(headerBytes)
       : null;
+
+    const audioFamilyMatch =
+      mediaKind === "audio" &&
+      ((detectedMime === "audio/wav" &&
+        ["audio/wav", "audio/x-wav", "audio/wave"].includes(asset.mimeType)) ||
+        (detectedMime === "audio/mp4" &&
+          ["audio/mp4", "audio/x-m4a"].includes(asset.mimeType)));
 
     if (
       !detectedMime ||
       !ALLOWED_MIME_TYPES[mediaKind].includes(detectedMime) ||
-      detectedMime !== asset.mimeType
+      (detectedMime !== asset.mimeType && !audioFamilyMatch)
     ) {
       await client
         .send(new DeleteObjectCommand({ Bucket: bucket, Key: asset.objectKey }))

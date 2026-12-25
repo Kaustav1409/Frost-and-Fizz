@@ -50,6 +50,7 @@ export const publishCustomizationSchema = z.object({
       "we-wish-you-a-merry-christmas",
       "sugar-plum-fairy",
       "up-on-a-housetop",
+      "custom",
       "none",
       // Legacy values preserved for backwards compatibility with older saved drafts
       "silent-night",
@@ -58,6 +59,8 @@ export const publishCustomizationSchema = z.object({
     ])
     .default("we-wish-you-a-merry-christmas"),
   musicStartOnTap: z.boolean().default(true),
+  customMusicAssetId: z.string().uuid("Invalid audio asset ID.").optional(),
+  customMusicName: cleanText(200).optional(),
   dedicationSignature: cleanText(80).default("With love"),
   showReplayButton: z.boolean().default(true),
 });

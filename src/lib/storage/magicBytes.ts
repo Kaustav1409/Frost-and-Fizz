@@ -83,3 +83,46 @@ export function detectMediaMimeFromBytes(bytes: Uint8Array): string | null {
 
   return null;
 }
+
+/**
+ * Detects genuine MP3, WAV, or M4A audio binary signatures (never trusts extension alone).
+ */
+export function detectAudioMimeFromBytes(bytes: Uint8Array): string | null {
+  if (bytes.length < 12) return null;
+
+  // MP3 with ID3v2 tag: "ID3"
+  if (bytes[0] === 0x49 && bytes[1] === 0x44 && bytes[2] === 0x33) {
+    return "audio/mpeg";
+  }
+
+  // MP3 raw MPEG frame sync: 11 set bits (0xFF followed by 0xE0 mask)
+  if (bytes[0] === 0xff && (bytes[1]! & 0xe0) === 0xe0) {
+    return "audio/mpeg";
+  }
+
+  // WAV: "RIFF" .... "WAVE"
+  if (
+    bytes[0] === 0x52 &&
+    bytes[1] === 0x49 &&
+    bytes[2] === 0x46 &&
+    bytes[3] === 0x46 &&
+    bytes[8] === 0x57 &&
+    bytes[9] === 0x41 &&
+    bytes[10] === 0x56 &&
+    bytes[11] === 0x45
+  ) {
+    return "audio/wav";
+  }
+
+  // M4A / MP4 audio container: "ftyp" at offset 4..7
+  if (
+    bytes[4] === 0x66 &&
+    bytes[5] === 0x74 &&
+    bytes[6] === 0x79 &&
+    bytes[7] === 0x70
+  ) {
+    return "audio/mp4";
+  }
+
+  return null;
+}

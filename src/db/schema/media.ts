@@ -16,6 +16,7 @@ export const mediaKindEnum = pgEnum("media_kind", [
   "gif",
   "video",
   "photo_studio",
+  "audio",
 ]);
 
 export const mediaStatusEnum = pgEnum("media_status", [

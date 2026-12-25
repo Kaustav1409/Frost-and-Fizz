@@ -1,7 +1,13 @@
 import { randomBytes } from "crypto";
 import { z } from "zod";
 
-export const MEDIA_KINDS = ["photo", "gif", "video", "photo_studio"] as const;
+export const MEDIA_KINDS = [
+  "photo",
+  "gif",
+  "video",
+  "photo_studio",
+  "audio",
+] as const;
 export type MediaKind = (typeof MEDIA_KINDS)[number];
 
 export const ALLOWED_MIME_TYPES: Record<MediaKind, readonly string[]> = {
@@ -9,6 +15,14 @@ export const ALLOWED_MIME_TYPES: Record<MediaKind, readonly string[]> = {
   photo_studio: ["image/jpeg", "image/png", "image/webp"],
   gif: ["image/gif", "image/webp"],
   video: ["video/webm", "video/mp4"],
+  audio: [
+    "audio/mpeg",
+    "audio/wav",
+    "audio/x-wav",
+    "audio/wave",
+    "audio/mp4",
+    "audio/x-m4a",
+  ],
 };
 
 export const MAX_FILE_BYTES: Record<MediaKind, number> = {
@@ -16,6 +30,7 @@ export const MAX_FILE_BYTES: Record<MediaKind, number> = {
   photo_studio: 12 * 1024 * 1024, // 12 MB
   gif: 15 * 1024 * 1024, // 15 MB
   video: 50 * 1024 * 1024, // 50 MB
+  audio: 10 * 1024 * 1024, // 10 MB
 };
 
 const MIME_TO_EXTENSION: Record<string, string> = {
@@ -25,6 +40,12 @@ const MIME_TO_EXTENSION: Record<string, string> = {
   "image/gif": "gif",
   "video/webm": "webm",
   "video/mp4": "mp4",
+  "audio/mpeg": "mp3",
+  "audio/wav": "wav",
+  "audio/x-wav": "wav",
+  "audio/wave": "wav",
+  "audio/mp4": "m4a",
+  "audio/x-m4a": "m4a",
 };
 
 export const mediaUploadRequestSchema = z

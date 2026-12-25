@@ -79,9 +79,16 @@ export async function publishGift(rawInput: unknown) {
   const input: PublishGiftInput = publishGiftSchema.parse(rawInput);
   const db = getDb();
 
-  // Verify every referenced media asset exists, is uploaded, belongs to the configured bucket,
-  // and is NOT already bound to another gift (prevents IDOR & cross-environment media hijacking).
-  const requestedAssetIds = input.photos.map((p) => p.assetId);
+  // Verify every referenced media asset (photos + optional custom audio) exists, is uploaded,
+  // belongs to the configured bucket, and is NOT already bound to another gift (S-05 & IDOR guard).
+  const customAudioAssetId =
+    input.customization.musicTrack === "custom"
+      ? input.customization.customMusicAssetId
+      : undefined;
+  const requestedAssetIds = [
+    ...input.photos.map((p) => p.assetId),
+    ...(customAudioAssetId ? [customAudioAssetId] : []),
+  ];
   let configuredBucket: string | null = null;
   if (requestedAssetIds.length > 0) {
     configuredBucket = getStorageClient().bucket;
@@ -91,6 +98,7 @@ export async function publishGift(rawInput: unknown) {
         status: mediaAssets.status,
         giftId: mediaAssets.giftId,
         bucket: mediaAssets.bucket,
+        mediaKind: mediaAssets.mediaKind,
       })
       .from(mediaAssets)
       .where(
@@ -113,6 +121,19 @@ export async function publishGift(rawInput: unknown) {
         publicMessage:
           "One or more uploaded media items are unavailable. Please re-upload and try again.",
       });
+    }
+
+    if (customAudioAssetId) {
+      const audioRow = foundAssets.find((a) => a.id === customAudioAssetId);
+      if (!audioRow || audioRow.mediaKind !== "audio") {
+        throw new AppError({
+          code: "INVALID_AUDIO_ASSET",
+          statusCode: 400,
+          message: "Referenced custom music asset is not a valid audio upload.",
+          publicMessage:
+            "The selected custom music file is invalid. Please upload it again.",
+        });
+      }
     }
   }
 
@@ -194,8 +215,8 @@ export async function publishGift(rawInput: unknown) {
   }
 
   try {
-    // Link unassigned media assets atomically with prior-state & bucket checks (S-05 race guard).
-    if (input.photos.length > 0) {
+    // Link unassigned media assets (photos + custom audio) atomically with prior-state & bucket checks (S-05 race guard).
+    if (requestedAssetIds.length > 0) {
       const targetBucket = configuredBucket ?? getStorageClient().bucket;
       const linkedAssets = await db
         .update(mediaAssets)
@@ -220,14 +241,16 @@ export async function publishGift(rawInput: unknown) {
         });
       }
 
-      await db.insert(giftMemories).values(
-        input.photos.map((photo, index) => ({
-          giftId: insertedGift.id,
-          mediaAssetId: photo.assetId,
-          caption: photo.caption,
-          sortOrder: index,
-        })),
-      );
+      if (input.photos.length > 0) {
+        await db.insert(giftMemories).values(
+          input.photos.map((photo, index) => ({
+            giftId: insertedGift.id,
+            mediaAssetId: photo.assetId,
+            caption: photo.caption,
+            sortOrder: index,
+          })),
+        );
+      }
     }
 
     // Insert ornaments & enabled magic add-ons into gift_keepsake_items.
@@ -392,6 +415,12 @@ export async function getPublicGiftBySlug(
       mimeType: m.mimeType ?? "image/jpeg",
     }));
 
+  const customMusicAssetId =
+    gift.musicTrack === "custom" &&
+    typeof customizationCfg.customMusicAssetId === "string"
+      ? customizationCfg.customMusicAssetId
+      : null;
+
   return {
     state: "ready",
     gift: {
@@ -402,7 +431,12 @@ export async function getPublicGiftBySlug(
       messageStyle,
       finalDedication: gift.closingDedication,
       musicTrack: gift.musicTrack,
-      customization: customizationCfg,
+      customization: {
+        ...customizationCfg,
+        ...(customMusicAssetId
+          ? { customMusicUrl: `/api/media/${customMusicAssetId}` }
+          : {}),
+      },
       privacy: {
         allowReplay: privacyCfg.allowReplay !== false,
         allowDownload: privacyCfg.allowDownload !== false,

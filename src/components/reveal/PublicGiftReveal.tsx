@@ -55,22 +55,29 @@ export function PublicGiftReveal({
 
   const giftMusicTrackId =
     initialResult.state === "ready" ? initialResult.gift.musicTrack : undefined;
+  const giftCustomMusicUrl =
+    initialResult.state === "ready" &&
+    typeof initialResult.gift.customization?.customMusicUrl === "string"
+      ? initialResult.gift.customization.customMusicUrl
+      : null;
   const selectedTrack =
     giftMusicTrackId !== undefined
       ? getMusicTrackById(giftMusicTrackId)
       : null;
+  const effectiveMusicSrc =
+    giftMusicTrackId === "custom" ? giftCustomMusicUrl : selectedTrack?.src ?? null;
 
   useEffect(() => {
     if (!selectedTrack) return;
-    if (!selectedTrack.src) {
+    if (!effectiveMusicSrc) {
       christmasMusicEngine.stop();
       return;
     }
-    christmasMusicEngine.setSourceUrl(selectedTrack.src);
+    christmasMusicEngine.setSourceUrl(effectiveMusicSrc);
     return () => {
       christmasMusicEngine.setSourceUrl(FESTIVE_AUDIO_SRC);
     };
-  }, [selectedTrack]);
+  }, [selectedTrack, effectiveMusicSrc]);
 
   if (initialResult.state === "not_found") {
     return (
@@ -304,7 +311,7 @@ export function PublicGiftReveal({
               <Sparkles className="h-3.5 w-3.5" aria-hidden="true" />
               For {gift.recipientName} · {gift.occasion}
             </p>
-            {selectedTrack?.src && <FestiveSoundToggle />}
+            {effectiveMusicSrc && <FestiveSoundToggle />}
           </div>
 
           <h1 className="font-serif text-4xl font-semibold text-snow-white sm:text-6xl sm:leading-[1.1]">

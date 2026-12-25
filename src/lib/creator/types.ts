@@ -29,6 +29,7 @@ export type CreatorMusicTrack =
   | "we-wish-you-a-merry-christmas"
   | "sugar-plum-fairy"
   | "up-on-a-housetop"
+  | "custom"
   | "none";
 
 export interface CreatorPhoto {
@@ -73,6 +74,9 @@ export interface CreatorCustomization {
   autoPlayStages: boolean;
   musicTrack: CreatorMusicTrack;
   musicStartOnTap: boolean;
+  customMusicAssetId?: string;
+  customMusicName?: string;
+  customMusicUrl?: string;
   dedicationSignature: string;
   showReplayButton: boolean;
 }
