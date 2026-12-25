@@ -460,6 +460,7 @@ export async function verifyGiftPasscode(
       id: gifts.id,
       status: gifts.status,
       passcodeHash: gifts.passcodeHash,
+      scheduledRevealAt: gifts.scheduledRevealAt,
       expiresAt: gifts.expiresAt,
     })
     .from(gifts)
@@ -470,7 +471,13 @@ export async function verifyGiftPasscode(
     return false;
   }
 
-  if (gift.expiresAt && gift.expiresAt.getTime() <= Date.now()) {
+  const now = Date.now();
+  if (gift.expiresAt && gift.expiresAt.getTime() <= now) {
+    return false;
+  }
+
+  // S-04: Never allow unlock cookie minting before a scheduled gift's reveal time.
+  if (gift.scheduledRevealAt && gift.scheduledRevealAt.getTime() > now) {
     return false;
   }
 

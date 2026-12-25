@@ -8,7 +8,7 @@ import {
   getUnlockCookieName,
   isGiftUnlockedByCookie,
 } from "@/lib/gifts/cookies";
-import { checkRateLimit } from "@/lib/security/rateLimit";
+import { checkDistributedRateLimit } from "@/lib/security/rateLimit";
 import { getStorageClient } from "@/lib/storage";
 import { toErrorResponse } from "@/lib/utils/errors";
 
@@ -150,7 +150,7 @@ export async function DELETE(
   try {
     const ip =
       request.headers.get("x-forwarded-for")?.split(",")[0]?.trim() ?? "local";
-    const rate = checkRateLimit({
+    const rate = await checkDistributedRateLimit({
       key: `media-delete:${ip}`,
       limit: 30,
       windowMs: 15 * 60 * 1000,

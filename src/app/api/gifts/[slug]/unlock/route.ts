@@ -5,7 +5,7 @@ import {
 } from "@/lib/gifts/cookies";
 import { unlockGiftSchema } from "@/lib/gifts/schema";
 import { verifyGiftPasscode } from "@/lib/gifts/service";
-import { checkRateLimit } from "@/lib/security/rateLimit";
+import { checkDistributedRateLimit } from "@/lib/security/rateLimit";
 import { toErrorResponse } from "@/lib/utils/errors";
 
 export const dynamic = "force-dynamic";
@@ -21,11 +21,20 @@ export async function POST(
     const ip =
       request.headers.get("x-forwarded-for")?.split(",")[0]?.trim() ?? "local";
 
-    const rate = checkRateLimit({
-      key: `unlock:${slug}:${ip}`,
-      limit: 5,
-      windowMs: 15 * 60 * 1000,
-    });
+    const [ipRate, slugRate] = await Promise.all([
+      checkDistributedRateLimit({
+        key: `unlock:${slug}:${ip}`,
+        limit: 5,
+        windowMs: 15 * 60 * 1000,
+      }),
+      checkDistributedRateLimit({
+        key: `unlock-slug:${slug}`,
+        limit: 25,
+        windowMs: 15 * 60 * 1000,
+      }),
+    ]);
+
+    const rate = !ipRate.allowed ? ipRate : slugRate;
 
     if (!rate.allowed) {
       return NextResponse.json(

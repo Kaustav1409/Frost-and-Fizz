@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server";
 import { publishGift } from "@/lib/gifts/service";
-import { checkRateLimit } from "@/lib/security/rateLimit";
+import { checkDistributedRateLimit } from "@/lib/security/rateLimit";
 import { toErrorResponse } from "@/lib/utils/errors";
 
 export const dynamic = "force-dynamic";
@@ -11,7 +11,7 @@ export async function POST(request: Request) {
   try {
     const ip =
       request.headers.get("x-forwarded-for")?.split(",")[0]?.trim() ?? "local";
-    const rate = checkRateLimit({
+    const rate = await checkDistributedRateLimit({
       key: `publish:${ip}`,
       limit: 20,
       windowMs: 15 * 60 * 1000,

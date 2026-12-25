@@ -2,7 +2,7 @@ import { PutObjectCommand } from "@aws-sdk/client-s3";
 import { NextResponse } from "next/server";
 import { getDb } from "@/db";
 import { mediaAssets } from "@/db/schema";
-import { checkRateLimit } from "@/lib/security/rateLimit";
+import { checkDistributedRateLimit } from "@/lib/security/rateLimit";
 import {
   ALLOWED_MIME_TYPES,
   MAX_FILE_BYTES,
@@ -25,7 +25,7 @@ export async function POST(request: Request) {
   try {
     const ip =
       request.headers.get("x-forwarded-for")?.split(",")[0]?.trim() ?? "local";
-    const rate = checkRateLimit({
+    const rate = await checkDistributedRateLimit({
       key: `upload:${ip}`,
       limit: 30,
       windowMs: 15 * 60 * 1000,

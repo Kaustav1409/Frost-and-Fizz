@@ -9,6 +9,7 @@ import {
   getPublicGiftBySlug,
   updateGiftByEditToken,
 } from "@/lib/gifts/service";
+import { checkDistributedRateLimit } from "@/lib/security/rateLimit";
 import { AppError, toErrorResponse } from "@/lib/utils/errors";
 
 export const dynamic = "force-dynamic";
@@ -55,6 +56,28 @@ export async function PATCH(
 ) {
   try {
     const { slug } = await context.params;
+    const ip =
+      request.headers.get("x-forwarded-for")?.split(",")[0]?.trim() ?? "local";
+    const rate = await checkDistributedRateLimit({
+      key: `gift-edit:${slug}:${ip}`,
+      limit: 10,
+      windowMs: 15 * 60 * 1000,
+    });
+    if (!rate.allowed) {
+      return NextResponse.json(
+        {
+          error: {
+            code: "RATE_LIMITED",
+            message: "Too many edit requests. Please wait a few minutes.",
+          },
+        },
+        {
+          status: 429,
+          headers: { "Retry-After": String(rate.retryAfterSeconds) },
+        },
+      );
+    }
+
     const editToken = request.headers.get("x-gift-edit-token") ?? "";
     if (!editToken) {
       throw new AppError({
@@ -78,6 +101,28 @@ export async function DELETE(
 ) {
   try {
     const { slug } = await context.params;
+    const ip =
+      request.headers.get("x-forwarded-for")?.split(",")[0]?.trim() ?? "local";
+    const rate = await checkDistributedRateLimit({
+      key: `gift-delete:${slug}:${ip}`,
+      limit: 10,
+      windowMs: 15 * 60 * 1000,
+    });
+    if (!rate.allowed) {
+      return NextResponse.json(
+        {
+          error: {
+            code: "RATE_LIMITED",
+            message: "Too many delete requests. Please wait a few minutes.",
+          },
+        },
+        {
+          status: 429,
+          headers: { "Retry-After": String(rate.retryAfterSeconds) },
+        },
+      );
+    }
+
     const editToken = request.headers.get("x-gift-edit-token") ?? "";
     if (!editToken) {
       throw new AppError({
