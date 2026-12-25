@@ -57,6 +57,31 @@ export function SiteFooter() {
           <p className="text-xs text-warm-ivory/65">
             © 2026 Frost &amp; Fizz. Crafted for winter wonder.
           </p>
+          <div className="flex flex-wrap items-center gap-x-3 gap-y-1.5 text-[11px] text-warm-ivory/65">
+            <StyledLink
+              href="/privacy"
+              variant="nav"
+              className="text-[11px] text-warm-ivory/75 hover:text-champagne-gold focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-champagne-gold"
+            >
+              Privacy Policy
+            </StyledLink>
+            <span aria-hidden="true">·</span>
+            <StyledLink
+              href="/terms"
+              variant="nav"
+              className="text-[11px] text-warm-ivory/75 hover:text-champagne-gold focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-champagne-gold"
+            >
+              Terms of Service
+            </StyledLink>
+            <span aria-hidden="true">·</span>
+            <StyledLink
+              href="/contact"
+              variant="nav"
+              className="text-[11px] text-warm-ivory/75 hover:text-champagne-gold focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-champagne-gold"
+            >
+              Contact &amp; Support
+            </StyledLink>
+          </div>
           <div className="flex items-center gap-3 text-[11px] text-warm-ivory/50">
             <StyledLink
               href="/design-system"
