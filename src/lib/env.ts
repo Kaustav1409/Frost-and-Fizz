@@ -11,6 +11,7 @@ const serverEnvSchema = z.object({
   AWS_REGION: z.string().min(1).default("ap-southeast-1"),
   NEON_STORAGE_BUCKET: z.string().min(1).default("gift-media"),
   GIFT_ACCESS_TOKEN_SECRET: z.string().min(32).optional(),
+  CRON_SECRET: z.string().min(24).optional(),
 });
 
 export type ServerEnv = z.infer<typeof serverEnvSchema>;
