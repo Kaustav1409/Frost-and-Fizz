@@ -22,6 +22,7 @@ import { Card } from "@/components/ui/Card";
 import { Input } from "@/components/ui/Input";
 import { Textarea } from "@/components/ui/Textarea";
 import { useToast } from "@/components/ui/Toast";
+import { uploadMediaFile } from "@/lib/storage/uploadClient";
 import {
   CREATOR_TEMPLATES,
   LETTER_STARTERS,
@@ -89,30 +90,15 @@ export function Step2View() {
       });
 
       try {
-        const formData = new FormData();
-        formData.append("file", file);
-
-        const res = await fetch("/api/media/upload", {
-          method: "POST",
-          body: formData,
+        const uploaded = await uploadMediaFile({
+          file,
+          mediaKind: "photo",
         });
-
-        const payload = (await res.json()) as {
-          assetId?: string;
-          url?: string;
-          error?: { message?: string };
-        };
-
-        if (!res.ok || !payload.assetId || !payload.url) {
-          throw new Error(
-            payload.error?.message ?? "Photo upload failed. Please try again.",
-          );
-        }
 
         URL.revokeObjectURL(tempPreviewUrl);
         updatePhoto(localId, {
-          assetId: payload.assetId,
-          previewUrl: payload.url,
+          assetId: uploaded.assetId,
+          previewUrl: uploaded.url,
           uploadStatus: "uploaded",
           uploadError: undefined,
         });

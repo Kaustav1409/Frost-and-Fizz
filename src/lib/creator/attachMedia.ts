@@ -1,20 +1,19 @@
 import type { CreatorPhoto, CreatorTemplateId, GiftCreatorState } from "./types";
 import { createInitialCreatorState } from "./catalog";
+import {
+  uploadMediaFile,
+  type UploadedMediaPayload,
+} from "@/lib/storage/uploadClient";
 import type { MediaKind } from "@/lib/storage/validation";
 
 const DRAFT_STORAGE_KEY = "frost_and_fizz_creator_draft_v1";
 
-export interface UploadedMediaResult {
-  assetId: string;
-  objectKey: string;
-  mimeType: string;
-  byteSize: number;
-  url: string;
-}
+export type UploadedMediaResult = UploadedMediaPayload;
 
 /**
- * Uploads a generated Blob/File permanently to Neon Object Storage via
- * `/api/media/upload` and attaches it directly to the Gift Creator Studio draft.
+ * Uploads a generated Blob/File permanently to Neon Object Storage using the
+ * hybrid uploader (direct presigned PUT for >4 MB, proxied POST for <=4 MB)
+ * and attaches it directly to the Gift Creator Studio draft.
  */
 export async function uploadAndAttachToGiftDraft(options: {
   blob: Blob;
@@ -25,37 +24,17 @@ export async function uploadAndAttachToGiftDraft(options: {
   recipientName?: string;
   senderName?: string;
   occasion?: string;
+  onProgress?: (percent: number) => void;
 }): Promise<UploadedMediaResult> {
   const file = new File([options.blob], options.filename, {
     type: options.blob.type || "image/png",
   });
 
-  const formData = new FormData();
-  formData.append("file", file);
-  formData.append("mediaKind", options.mediaKind);
-
-  const response = await fetch("/api/media/upload", {
-    method: "POST",
-    body: formData,
+  const uploaded = await uploadMediaFile({
+    file,
+    mediaKind: options.mediaKind,
+    onProgress: options.onProgress,
   });
-
-  const payload = (await response.json()) as Partial<UploadedMediaResult> & {
-    error?: { message?: string };
-  };
-
-  if (!response.ok || !payload.assetId || !payload.url) {
-    throw new Error(
-      payload.error?.message ?? "Unable to upload media to gift storage.",
-    );
-  }
-
-  const uploaded: UploadedMediaResult = {
-    assetId: payload.assetId,
-    objectKey: payload.objectKey ?? "",
-    mimeType: payload.mimeType ?? file.type,
-    byteSize: payload.byteSize ?? file.size,
-    url: payload.url,
-  };
 
   // Merge permanently uploaded media into the local Creator Studio draft
   try {

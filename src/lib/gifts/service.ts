@@ -79,14 +79,18 @@ export async function publishGift(rawInput: unknown) {
   const input: PublishGiftInput = publishGiftSchema.parse(rawInput);
   const db = getDb();
 
-  // Verify every referenced media asset exists, is uploaded, and is NOT already bound to another gift (prevents IDOR media hijacking).
+  // Verify every referenced media asset exists, is uploaded, belongs to the configured bucket,
+  // and is NOT already bound to another gift (prevents IDOR & cross-environment media hijacking).
   const requestedAssetIds = input.photos.map((p) => p.assetId);
+  let configuredBucket: string | null = null;
   if (requestedAssetIds.length > 0) {
+    configuredBucket = getStorageClient().bucket;
     const foundAssets = await db
       .select({
         id: mediaAssets.id,
         status: mediaAssets.status,
         giftId: mediaAssets.giftId,
+        bucket: mediaAssets.bucket,
       })
       .from(mediaAssets)
       .where(
@@ -98,12 +102,14 @@ export async function publishGift(rawInput: unknown) {
 
     if (
       foundAssets.length !== requestedAssetIds.length ||
-      foundAssets.some((a) => a.status !== "uploaded")
+      foundAssets.some(
+        (a) => a.status !== "uploaded" || a.bucket !== configuredBucket,
+      )
     ) {
       throw new AppError({
         code: "MISSING_MEDIA_ASSET",
         statusCode: 400,
-        message: "One or more uploaded media assets are missing or already assigned.",
+        message: "One or more uploaded media assets are missing, wrong bucket, or already assigned.",
         publicMessage:
           "One or more uploaded media items are unavailable. Please re-upload and try again.",
       });
@@ -188,17 +194,31 @@ export async function publishGift(rawInput: unknown) {
   }
 
   try {
-    // Link unassigned media assets & insert ordered gift_memories.
+    // Link unassigned media assets atomically with prior-state & bucket checks (S-05 race guard).
     if (input.photos.length > 0) {
-      await db
+      const targetBucket = configuredBucket ?? getStorageClient().bucket;
+      const linkedAssets = await db
         .update(mediaAssets)
         .set({ giftId: insertedGift.id })
         .where(
           and(
             inArray(mediaAssets.id, requestedAssetIds),
             isNull(mediaAssets.giftId),
+            eq(mediaAssets.status, "uploaded"),
+            eq(mediaAssets.bucket, targetBucket),
           ),
-        );
+        )
+        .returning({ id: mediaAssets.id });
+
+      if (linkedAssets.length !== requestedAssetIds.length) {
+        throw new AppError({
+          code: "MEDIA_CONFLICT",
+          statusCode: 409,
+          message: `Expected to link ${requestedAssetIds.length} media assets, linked ${linkedAssets.length}.`,
+          publicMessage:
+            "One or more uploaded media items were modified concurrently. Please re-upload and try again.",
+        });
+      }
 
       await db.insert(giftMemories).values(
         input.photos.map((photo, index) => ({
@@ -507,16 +527,17 @@ export async function deleteGiftByEditToken(slug: string, editToken: string) {
 
   if (assets.length > 0) {
     try {
-      const { client } = getStorageClient();
+      const { client, bucket } = getStorageClient();
+      const eligibleAssets = assets.filter((a) => a.bucket === bucket);
       await Promise.allSettled(
-        assets.map((a) =>
+        eligibleAssets.map((a) =>
           client.send(
-            new DeleteObjectCommand({ Bucket: a.bucket, Key: a.objectKey }),
+            new DeleteObjectCommand({ Bucket: bucket, Key: a.objectKey }),
           ),
         ),
       );
     } catch {
-      // Best-effort storage cleanup
+      // Best-effort storage cleanup; DB record removal still completes safely.
     }
     await db
       .delete(mediaAssets)
