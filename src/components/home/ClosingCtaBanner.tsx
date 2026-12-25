@@ -25,21 +25,22 @@ export function ClosingCtaBanner() {
                   id="closing-cta-heading"
                   className="font-serif text-3xl font-medium tracking-tight text-snow-white sm:text-4xl lg:text-[2.75rem] lg:leading-tight"
                 >
-                  Ready to light up someone&apos;s holiday?
+                  Ready to ring in 2027 for someone you love?
                 </h2>
                 <p className="text-sm leading-relaxed text-warm-ivory/80 sm:text-base">
-                  Craft a personal digital keepsake in minutes and send a moment
-                  they&apos;ll treasure long after the season fades.
+                  Craft a personal New Year 2027 digital keepsake in minutes —
+                  no account needed — and send a moment they&apos;ll treasure
+                  all year.
                 </p>
               </div>
 
               <StyledLink
-                href="/create"
+                href="/create?occasion=new-year&template=new-year-wish-jar"
                 variant="pill-primary"
                 size="lg"
                 className="shrink-0 transition-transform duration-200 hover:-translate-y-0.5"
               >
-                <span>Create Your Gift</span>
+                <span>Create Your New Year Gift</span>
                 <ArrowRight className="h-4 w-4" aria-hidden="true" />
               </StyledLink>
             </div>

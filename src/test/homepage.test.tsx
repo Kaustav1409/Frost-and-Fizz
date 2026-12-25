@@ -16,21 +16,22 @@ describe("Frost & Fizz Approved Homepage", () => {
     expect(
       screen.getByRole("heading", {
         level: 1,
-        name: /Make This Christmas Unforgettable\./i,
+        name: /Make New Year 2027 Unforgettable\./i,
       }),
     ).toBeInTheDocument();
 
     expect(
-      screen.getByText(
-        /Turn your love, memories, and wishes into magical digital gifts that make hearts glow\./i,
-      ),
+      screen.getByText(/Turn your gratitude, favorite memories, and boldest wishes/i),
     ).toBeInTheDocument();
 
     const createLinks = screen.getAllByRole("link", {
-      name: /Create Your Gift/i,
+      name: /Create Your New Year Gift/i,
     });
     expect(createLinks.length).toBeGreaterThanOrEqual(2);
-    expect(createLinks[0]).toHaveAttribute("href", "/create");
+    expect(createLinks[0]).toHaveAttribute(
+      "href",
+      "/create?occasion=new-year&template=new-year-wish-jar",
+    );
 
     expect(
       screen.getByRole("link", { name: /Explore Magical Experiences/i }),
@@ -89,7 +90,7 @@ describe("Frost & Fizz Approved Homepage", () => {
 
     expect(
       screen.getByRole("heading", {
-        name: /Ready to light up someone's holiday\?/i,
+        name: /Ready to ring in 2027 for someone you love\?/i,
       }),
     ).toBeInTheDocument();
   });

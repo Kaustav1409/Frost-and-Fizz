@@ -125,10 +125,10 @@ export const CREATOR_THEMES: readonly ThemeCatalogItem[] = [
 ] as const;
 
 export const CREATOR_OCCASIONS = [
-  "Christmas 2026",
-  "Christmas Eve",
   "New Year 2027",
   "New Year's Eve",
+  "Christmas 2026",
+  "Christmas Eve",
 ] as const;
 
 export const LETTER_STARTERS = [
@@ -271,13 +271,13 @@ export function getThemeById(id: CreatorThemeId): ThemeCatalogItem {
 
 export function createInitialCreatorState(): GiftCreatorState {
   return {
-    templateId: "tree-of-appreciation",
+    templateId: "new-year-wish-jar",
     themeId: "midnight-evergreen",
     recipientName: "",
     senderName: "",
-    occasion: "Christmas 2026",
+    occasion: "New Year 2027",
     recipientGreeting: "",
-    messageTitle: "A Winter Note for You",
+    messageTitle: "A New Year Note for You",
     personalMessage: "",
     messageStyle: "regular",
     photos: [],
@@ -299,7 +299,7 @@ export function createInitialCreatorState(): GiftCreatorState {
       },
     ],
     finalDedication:
-      "Thank you for making this year brighter simply by being in it.",
+      "Wishing you joy, warmth, and bright new beginnings throughout 2027.",
     customization: {
       atmospherePreset: "midnight-christmas",
       snowfallIntensity: 40,

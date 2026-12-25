@@ -39,11 +39,24 @@ const sourceCodePro = localFont({
 
 export const metadata: Metadata = {
   title: {
-    default: `${BRAND.name} — ${BRAND.tagline}`,
+    default: `${BRAND.name} — New Year 2027 Digital Gifting`,
     template: `%s | ${BRAND.name}`,
   },
   description:
-    "A luxury festive digital gifting experience for Christmas, New Year, birthdays, anniversaries, and cherished celebrations.",
+    "Create magical, account-free New Year 2027 and Christmas 2026 digital keepsakes with letters, photos, music, and interactive wishes. Making Your Favorite People Smile a Little Brighter.",
+  openGraph: {
+    title: `${BRAND.name} — Make New Year 2027 Unforgettable`,
+    description:
+      "Turn your gratitude, memories, and wishes into a private digital keepsake for New Year 2027 or Christmas 2026 — no account required.",
+    type: "website",
+    siteName: BRAND.name,
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: `${BRAND.name} — Make New Year 2027 Unforgettable`,
+    description:
+      "Create and share a magical New Year 2027 digital gift via a private link — no app or account needed.",
+  },
 };
 
 export default function RootLayout({ children }: { children: ReactNode }) {

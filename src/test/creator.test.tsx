@@ -124,15 +124,15 @@ describe("Gift Creator Studio — Validation & State", () => {
     await user.click(screen.getByRole("button", { name: /Winter Velvet/i }));
     await user.type(screen.getByLabelText(/Recipient’s Name/i), "Elena");
 
-    expect(screen.getByText(/For Elena · Christmas 2026/i)).toBeInTheDocument();
+    expect(screen.getByText(/For Elena · New Year 2027/i)).toBeInTheDocument();
 
     const occasionSelect = screen.getByLabelText(/Occasion/i) as HTMLSelectElement;
-    expect(occasionSelect.value).toBe("Christmas 2026");
+    expect(occasionSelect.value).toBe("New Year 2027");
     expect(Array.from(occasionSelect.options).map((o) => o.value)).toEqual([
-      "Christmas 2026",
-      "Christmas Eve",
       "New Year 2027",
       "New Year's Eve",
+      "Christmas 2026",
+      "Christmas Eve",
     ]);
 
     await user.selectOptions(occasionSelect, "New Year's Eve");

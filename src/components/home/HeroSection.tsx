@@ -70,7 +70,7 @@ export function HeroSection() {
             className="inline-flex items-center gap-2 rounded-full border border-champagne-gold/35 bg-deep-evergreen/80 px-4 py-1.5 font-sans text-[11px] font-semibold tracking-[0.22em] text-champagne-gold uppercase backdrop-blur-sm"
           >
             <Sparkles className="ff-float-gentle h-3.5 w-3.5" aria-hidden="true" />
-            Digital Winter Atelier
+            New Year 2027 Digital Atelier
           </motion.p>
 
           <motion.h1
@@ -80,7 +80,7 @@ export function HeroSection() {
             transition={{ duration: 0.55, delay: 0.1, ease: FESTIVE_EASE }}
             className="font-serif text-4xl font-medium tracking-tight text-snow-white sm:text-6xl lg:text-[4.25rem] lg:leading-[1.06]"
           >
-            Make This Christmas{" "}
+            Make New Year 2027{" "}
             <span className="italic text-champagne-gold">Unforgettable.</span>
           </motion.h1>
 
@@ -90,8 +90,9 @@ export function HeroSection() {
             transition={{ duration: 0.5, delay: 0.16, ease: FESTIVE_EASE }}
             className="max-w-xl text-base leading-relaxed text-warm-ivory/90 sm:text-lg sm:leading-8"
           >
-            Turn your love, memories, and wishes into magical digital gifts that
-            make hearts glow.
+            Turn your gratitude, favorite memories, and boldest wishes into a
+            magical New Year keepsake — with Christmas 2026 keepsakes still
+            ready whenever you need them.
           </motion.p>
 
           <motion.div
@@ -101,12 +102,12 @@ export function HeroSection() {
             className="flex flex-col gap-3.5 pt-2 sm:flex-row sm:flex-wrap sm:items-center"
           >
             <StyledLink
-              href="/create"
+              href="/create?occasion=new-year&template=new-year-wish-jar"
               variant="pill-primary"
               size="lg"
               className="transition-transform duration-200 hover:-translate-y-0.5"
             >
-              <span>Create Your Gift</span>
+              <span>Create Your New Year Gift</span>
               <ArrowRight className="h-4 w-4" aria-hidden="true" />
             </StyledLink>
             <StyledLink
