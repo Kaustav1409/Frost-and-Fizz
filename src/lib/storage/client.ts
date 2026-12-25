@@ -46,3 +46,7 @@ export function getStorageClient(): { client: S3Client; bucket: string } {
     bucket: env.NEON_STORAGE_BUCKET,
   };
 }
+
+export function resetStorageClientForTesting(): void {
+  cachedS3Client = null;
+}

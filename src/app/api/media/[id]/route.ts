@@ -106,10 +106,16 @@ export async function GET(
       }
     }
 
-    const { client } = getStorageClient();
+    const { client, bucket } = getStorageClient();
+    if (asset.bucket !== bucket) {
+      return NextResponse.json(
+        { error: { code: "FORBIDDEN", message: "Media unavailable in this environment." } },
+        { status: 403 },
+      );
+    }
     const res = await client.send(
       new GetObjectCommand({
-        Bucket: asset.bucket,
+        Bucket: bucket,
         Key: asset.objectKey,
       }),
     );
@@ -179,11 +185,17 @@ export async function DELETE(
       );
     }
 
-    const { client } = getStorageClient();
+    const { client, bucket } = getStorageClient();
+    if (asset.bucket !== bucket) {
+      return NextResponse.json(
+        { error: { code: "FORBIDDEN", message: "Cannot delete this asset." } },
+        { status: 403 },
+      );
+    }
     await client
       .send(
         new DeleteObjectCommand({
-          Bucket: asset.bucket,
+          Bucket: bucket,
           Key: asset.objectKey,
         }),
       )

@@ -2,7 +2,9 @@ import { NextResponse } from "next/server";
 import { sql } from "drizzle-orm";
 import { getDb } from "@/db";
 import {
+  getRuntimeEnvironment,
   getServerEnv,
+  getStorageEndpointHost,
   isDatabaseConfigured,
   isObjectStorageConfigured,
 } from "@/lib/env";
@@ -13,9 +15,11 @@ export const maxDuration = 15;
 
 export async function GET() {
   const env = getServerEnv();
+  const environment = getRuntimeEnvironment();
   const databaseConfigured = isDatabaseConfigured();
   const storageConfigured = isObjectStorageConfigured();
   const signingSecretConfigured = Boolean(env.GIFT_ACCESS_TOKEN_SECRET);
+  const storageEndpointHost = getStorageEndpointHost();
 
   let databaseConnected = false;
   let databaseLatencyMs: number | null = null;
@@ -45,6 +49,7 @@ export async function GET() {
   return NextResponse.json(
     {
       status: healthy ? "ok" : "degraded",
+      environment,
       timestamp: new Date().toISOString(),
       services: {
         database: {
@@ -54,6 +59,8 @@ export async function GET() {
         },
         objectStorage: {
           configured: storageConfigured,
+          bucket: storageConfigured ? env.NEON_STORAGE_BUCKET : null,
+          endpointHost: storageEndpointHost,
         },
         security: {
           signingSecretConfigured,
