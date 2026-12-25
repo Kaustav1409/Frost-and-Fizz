@@ -127,15 +127,8 @@ export const CREATOR_THEMES: readonly ThemeCatalogItem[] = [
 export const CREATOR_OCCASIONS = [
   "Christmas 2026",
   "Christmas Eve",
-  "Christmas Morning",
-  "New Year’s Eve",
-  "Winter Appreciation",
-  "Birthday",
-  "Anniversary",
-  "Valentine's Day",
-  "Friendship Day",
-  "Graduation",
-  "Farewell",
+  "New Year 2027",
+  "New Year's Eve",
 ] as const;
 
 export const LETTER_STARTERS = [

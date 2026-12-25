@@ -9,7 +9,10 @@ import {
   useState,
   type ReactNode,
 } from "react";
-import { createInitialCreatorState } from "./catalog";
+import {
+  CREATOR_OCCASIONS,
+  createInitialCreatorState,
+} from "./catalog";
 import type {
   AppreciationOrnament,
   CreatorAddOnId,
@@ -93,9 +96,10 @@ function mapExternalOccasionParam(occasion?: string | null): string | null {
   if (!occasion) return null;
   const normalized = occasion.toLowerCase();
   if (normalized === "christmas") return "Christmas 2026";
-  if (normalized === "new-year") return "New Year’s Eve";
-  if (normalized === "birthday") return "Birthday";
-  if (normalized === "anniversary") return "Anniversary";
+  if (normalized === "christmas-eve") return "Christmas Eve";
+  if (normalized === "new-year" || normalized === "new-year-2027")
+    return "New Year 2027";
+  if (normalized === "new-years-eve") return "New Year's Eve";
   return null;
 }
 
@@ -112,9 +116,15 @@ export function GiftCreatorProvider({ children }: { children: ReactNode }) {
       if (raw) {
         const parsed = JSON.parse(raw) as Partial<GiftCreatorState>;
         const base = createInitialCreatorState();
+        const allowedOccasions: readonly string[] = CREATOR_OCCASIONS;
+        const safeOccasion =
+          parsed.occasion && allowedOccasions.includes(parsed.occasion)
+            ? parsed.occasion
+            : base.occasion;
         setState({
           ...base,
           ...parsed,
+          occasion: safeOccasion,
           photos: Array.isArray(parsed.photos)
             ? parsed.photos.filter(
                 (p) => Boolean(p?.assetId) && !String(p?.previewUrl).startsWith("blob:"),
