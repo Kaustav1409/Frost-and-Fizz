@@ -182,6 +182,8 @@ export function Step3View() {
 
             <div className="flex flex-wrap items-center gap-2.5">
               <select
+                id="preview-template-select"
+                name="previewTemplate"
                 aria-label="Preview template"
                 value={state.templateId}
                 onChange={(e) =>
@@ -623,6 +625,7 @@ export function Step3View() {
                       </div>
                       <input
                         id="snowfall-slider"
+                        name="snowfallIntensity"
                         type="range"
                         min={0}
                         max={80}
@@ -639,6 +642,8 @@ export function Step3View() {
 
                     <label className="flex cursor-pointer items-center gap-2.5 text-xs text-warm-ivory">
                       <input
+                        id="ambient-glow-toggle"
+                        name="ambientGlow"
                         type="checkbox"
                         checked={state.customization.ambientGlow}
                         onChange={(e) =>
@@ -768,6 +773,8 @@ export function Step3View() {
                     </div>
                     <label className="flex cursor-pointer items-center gap-2.5 text-xs text-warm-ivory">
                       <input
+                        id="auto-play-stages-toggle"
+                        name="autoPlayStages"
                         type="checkbox"
                         checked={state.customization.autoPlayStages}
                         onChange={(e) =>
@@ -803,6 +810,8 @@ export function Step3View() {
                 {openSection === "D" && (
                   <div className="space-y-3 border-t border-champagne-gold/15 p-4">
                     <select
+                      id="music-track-select"
+                      name="musicTrack"
                       aria-label="Background music track"
                       value={state.customization.musicTrack}
                       onChange={(e) =>
@@ -820,6 +829,8 @@ export function Step3View() {
                     </select>
                     <label className="flex cursor-pointer items-center gap-2.5 text-xs text-warm-ivory">
                       <input
+                        id="music-start-on-tap-toggle"
+                        name="musicStartOnTap"
                         type="checkbox"
                         checked={state.customization.musicStartOnTap}
                         onChange={(e) =>
@@ -865,6 +876,8 @@ export function Step3View() {
                     />
                     <label className="flex cursor-pointer items-center gap-2.5 text-xs text-warm-ivory">
                       <input
+                        id="show-replay-button-toggle"
+                        name="showReplayButton"
                         type="checkbox"
                         checked={state.customization.showReplayButton}
                         onChange={(e) =>

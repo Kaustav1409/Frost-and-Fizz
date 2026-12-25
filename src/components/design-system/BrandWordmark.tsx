@@ -16,7 +16,7 @@ const wordmarkSizes = {
 } as const;
 
 const taglineSizes = {
-  sm: "text-xs sm:text-[0.8125rem] leading-snug",
+  sm: "text-[11px] leading-snug pr-1.5 min-[390px]:text-xs sm:text-[0.8125rem] sm:pr-0",
   md: "text-sm sm:text-[0.9375rem] leading-snug",
   lg: "text-base sm:text-lg leading-relaxed",
 } as const;

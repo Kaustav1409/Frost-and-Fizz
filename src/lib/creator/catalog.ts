@@ -168,7 +168,8 @@ export const MAGIC_ADD_ONS: readonly MagicAddOnCatalogItem[] = [
   {
     id: "video-greeting",
     title: "Video Greeting",
-    description: "Reserve a short personal video slot (upload connects in Phase 4).",
+    description:
+      "Add a short personal video greeting (up to 60s, or create one in the GIF & Video Maker).",
     placeholder: "e.g. 15-second holiday toast from the living room",
   },
   {
