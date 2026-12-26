@@ -72,7 +72,7 @@ export function Dialog({
         aria-describedby={description ? descriptionId : undefined}
         tabIndex={-1}
         className={cn(
-          "relative z-10 w-full max-w-lg rounded-2xl border border-champagne-gold/30 bg-midnight-forest p-6 sm:p-8 text-warm-ivory ff-card-glow focus:outline-none",
+          "ny-glass-panel relative z-10 w-full max-w-lg rounded-3xl p-6 sm:p-8 text-warm-ivory focus:outline-none",
           className,
         )}
       >
@@ -80,7 +80,7 @@ export function Dialog({
           <div className="space-y-1.5">
             <h2
               id={titleId}
-              className="font-serif text-2xl font-semibold text-snow-white"
+              className="font-headline text-2xl font-normal text-snow-white sm:text-3xl"
             >
               {title}
             </h2>

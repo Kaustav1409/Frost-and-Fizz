@@ -40,12 +40,12 @@ export const Input = forwardRef<HTMLInputElement, InputProps>(function Input(
         aria-invalid={error ? true : undefined}
         aria-describedby={describedBy}
         className={cn(
-          "h-11 w-full rounded-lg border bg-midnight-navy/70 px-4 text-sm text-snow-white placeholder:text-warm-ivory/45 transition-colors duration-200",
+          "h-11 w-full rounded-xl border bg-[#0A1022]/72 px-4 text-sm text-snow-white placeholder:text-warm-ivory/45 backdrop-blur-sm transition-all duration-200",
           "focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-champagne-gold",
           "disabled:cursor-not-allowed disabled:opacity-50",
           error
-            ? "border-velvet-burgundy ring-1 ring-velvet-burgundy/80"
-            : "border-champagne-gold/25 hover:border-champagne-gold/50 focus:border-champagne-gold",
+            ? "border-rose-400/65 ring-1 ring-rose-400/40"
+            : "border-champagne-gold/25 hover:border-champagne-gold/55 focus:border-metallic-gold focus:bg-[#0E1630]/85 focus:shadow-[0_0_0_3px_rgba(240,206,138,0.12)]",
           className,
         )}
         {...props}

@@ -23,15 +23,15 @@ export interface ButtonProps extends ButtonHTMLAttributes<HTMLButtonElement> {
 
 const variantClasses: Record<ButtonVariant, string> = {
   primary:
-    "bg-champagne-gold text-midnight-forest font-semibold hover:bg-warm-ivory ff-gold-halo ff-hover-cta",
+    "ny-shimmer-cta text-obsidian-black font-semibold hover:brightness-105 ff-gold-halo ff-hover-cta",
   secondary:
-    "border border-champagne-gold/45 bg-deep-evergreen/80 text-warm-ivory hover:border-champagne-gold hover:bg-deep-evergreen ff-hover-cta",
+    "ny-glass text-warm-ivory hover:border-champagne-gold/65 hover:text-snow-white ff-hover-cta",
   burgundy:
-    "border border-champagne-gold/30 bg-velvet-burgundy text-snow-white hover:bg-velvet-burgundy/90 hover:border-champagne-gold/60 ff-hover-cta",
+    "border border-champagne-gold/30 bg-velvet-burgundy/90 text-snow-white hover:bg-velvet-burgundy hover:border-champagne-gold/60 ff-hover-cta",
   ghost:
-    "bg-transparent text-warm-ivory hover:bg-deep-evergreen/60 hover:text-snow-white active:scale-[0.98]",
+    "bg-transparent text-warm-ivory hover:bg-deep-evergreen/65 hover:text-snow-white active:scale-[0.98]",
   danger:
-    "border border-velvet-burgundy bg-velvet-burgundy/90 text-snow-white hover:bg-velvet-burgundy active:scale-[0.98]",
+    "border border-rose-400/50 bg-rose-950/75 text-rose-100 hover:bg-rose-900/80 active:scale-[0.98]",
 };
 
 const sizeClasses: Record<ButtonSize, string> = {
@@ -79,7 +79,9 @@ export const Button = forwardRef<HTMLButtonElement, ButtonProps>(
         ) : (
           leftIcon
         )}
-        <span>{children}</span>
+        <span className="inline-flex items-center justify-center gap-2">
+          {children}
+        </span>
         {!loading && rightIcon}
       </button>
     );
