@@ -48,6 +48,7 @@ export default function PrivacyPage() {
           <li>Message title, personal letter, closing dedication, and keepsake notes (such as Tree of Appreciation ornaments or New Year Wish Jar scrolls).</li>
           <li>Visual theme, template selections, music preference, and reveal settings.</li>
           <li>Optional gift expiry date, scheduled reveal date/time, and privacy toggles (replay, download, reshare preferences).</li>
+          <li>New Year 2027 features you choose to use: public Wish Wall entries (signed or anonymous, kept separate from private gifts), Memory Capsules (with optional scheduled unlock), Resolution Boards (shared via private link), and Group Celebration Room messages.</li>
         </ul>
       </LegalSection>
 
