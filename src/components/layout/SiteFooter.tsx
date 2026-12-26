@@ -39,8 +39,9 @@ const FOOTER_GROUPS = [
 
 export function SiteFooter() {
   return (
-    <footer className="relative z-10 border-t border-champagne-gold/15 bg-[#03050C]/90 py-14">
+    <footer className="relative z-10 bg-[#04060E]/88 backdrop-blur-md pt-0 pb-14">
       <Container>
+        <div className="ny-ribbon-rule mb-14" aria-hidden="true" />
         <div className="grid gap-10 lg:grid-cols-[1.4fr_1fr_1fr_1fr]">
           <div className="space-y-4">
             <BrandWordmark size="sm" href="/" />

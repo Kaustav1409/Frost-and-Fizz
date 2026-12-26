@@ -60,10 +60,10 @@ export function Step1View() {
             <p className="font-mono text-xs tracking-[0.2em] text-champagne-gold uppercase">
               Step 1 of 4 · Gift Creator Studio
             </p>
-            <h1 className="font-serif text-3xl font-semibold text-snow-white sm:text-5xl">
+            <h1 className="font-display text-3xl font-semibold text-snow-white sm:text-5xl">
               Choose Your Keepsake &amp; Atmosphere.
             </h1>
-            <p className="max-w-2xl text-sm leading-relaxed text-warm-ivory/80 sm:text-base">
+            <p className="max-w-2xl font-serif text-lg leading-relaxed text-warm-ivory/88">
               Select the digital keepsake format, festive visual theme, and who
               you are celebrating. No account required.
             </p>
@@ -74,7 +74,7 @@ export function Step1View() {
             <div className="flex flex-wrap items-baseline justify-between gap-2">
               <h2
                 id="template-section-heading"
-                className="font-serif text-2xl font-semibold text-snow-white"
+                className="font-headline text-2xl font-normal text-snow-white"
               >
                 1. Select an Experience Template
               </h2>

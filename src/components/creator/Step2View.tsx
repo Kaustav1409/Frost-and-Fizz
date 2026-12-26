@@ -150,7 +150,7 @@ export function Step2View() {
           <p className="font-mono text-xs tracking-[0.2em] text-champagne-gold uppercase">
             Step 2 of 4 · Personalize Keepsake
           </p>
-          <h1 className="font-serif text-3xl font-semibold text-snow-white sm:text-5xl">
+          <h1 className="font-display text-3xl font-semibold text-snow-white sm:text-5xl">
             Make It Meaningful.
           </h1>
           <p className="max-w-2xl text-sm text-warm-ivory/80 sm:text-base">
