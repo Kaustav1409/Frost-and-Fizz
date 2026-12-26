@@ -11,7 +11,7 @@ import { getLegalConfig } from "@/lib/legal/config";
 export const metadata: Metadata = {
   title: "Privacy Policy",
   description:
-    "How Frost & Fizz collects, stores, protects, and handles gift messages, uploaded media, private recipient links, passcodes, and cookies.",
+    "How The New Year Gift collects, stores, protects, and handles gift messages, uploaded media, private recipient links, passcodes, and cookies.",
 };
 
 const PRIVACY_TOC: readonly LegalTocItem[] = [
@@ -32,14 +32,14 @@ export default function PrivacyPage() {
     <LegalPageShell
       eyebrow="Legal & Trust"
       title="Privacy Policy"
-      subtitle="A plain-language overview of how Frost & Fizz currently handles gift content, uploaded media, private links, passcodes, and technical logs."
+      subtitle="A plain-language overview of how The New Year Gift currently handles gift content, uploaded media, private links, passcodes, and technical logs."
       lastUpdated={legal.lastUpdated}
-      draftNotice="This policy accurately describes Frost & Fizz's current technical behavior as of the date above, but it has not yet been reviewed by qualified legal counsel. Operator identity, jurisdiction, final retention periods, and a verified support contact must be confirmed before broad public launch."
+      draftNotice="This policy accurately describes The New Year Gift's current technical behavior as of the date above, but it has not yet been reviewed by qualified legal counsel. Operator identity, jurisdiction, final retention periods, and a verified support contact must be confirmed before broad public launch."
       toc={PRIVACY_TOC}
     >
       <LegalSection id="information-you-provide" title="1. Information You Provide">
         <p>
-          Frost &amp; Fizz is designed to work without requiring senders or
+          The New Year Gift is designed to work without requiring senders or
           recipients to create an account. When you build and publish a digital
           gift, we store the information you choose to enter, including:
         </p>
@@ -54,7 +54,7 @@ export default function PrivacyPage() {
       <LegalSection id="uploaded-media" title="2. Photos, GIFs & Videos">
         <p>
           If you upload photographs, Photo Studio exports, animated GIFs, or
-          short video greetings, Frost &amp; Fizz stores those files in private
+          short video greetings, The New Year Gift stores those files in private
           S3-compatible object storage and saves metadata (object key, MIME type,
           file size, media kind, and optional original filename truncated to 200
           characters) in PostgreSQL.
@@ -83,7 +83,7 @@ export default function PrivacyPage() {
         </p>
         <p>
           Sender edit/delete authorization uses a separate 256-bit edit token
-          whose SHA-256 hash is stored in the database. Frost &amp; Fizz does{" "}
+          whose SHA-256 hash is stored in the database. The New Year Gift does{" "}
           <strong>not</strong> currently provide end-to-end encryption; gift
           content is stored so our servers can render it for authorized
           recipients.
@@ -111,7 +111,7 @@ export default function PrivacyPage() {
 
       <LegalSection id="storage-infrastructure" title="5. Storage & Infrastructure Providers">
         <p>
-          Frost &amp; Fizz relies on the following infrastructure providers to
+          The New Year Gift relies on the following infrastructure providers to
           operate:
         </p>
         <ul className="list-disc space-y-1.5 pl-6">
@@ -143,7 +143,7 @@ export default function PrivacyPage() {
         <p>
           <strong>Expired gifts:</strong> Once a gift&apos;s expiry date passes,
           the recipient view and media endpoints block access (returning expired
-          status). However, Frost &amp; Fizz does <strong>not</strong> currently
+          status). However, The New Year Gift does <strong>not</strong> currently
           run an automated background deletion job for expired gifts or
           abandoned draft uploads.
         </p>

@@ -10,7 +10,7 @@ import { getLegalConfig } from "@/lib/legal/config";
 export const metadata: Metadata = {
   title: "Contact & Support",
   description:
-    "How to reach Frost & Fizz for support questions, privacy inquiries, or abuse reports.",
+    "How to reach The New Year Gift for support questions, privacy inquiries, or abuse reports.",
 };
 
 export default function ContactPage() {
@@ -20,9 +20,9 @@ export default function ContactPage() {
     <LegalPageShell
       eyebrow="Support & Safety"
       title="Contact & Support"
-      subtitle="Need help with a digital gift, privacy request, or content-safety report? Here is how Frost & Fizz contact channels are configured."
+      subtitle="Need help with a digital gift, privacy request, or content-safety report? Here is how The New Year Gift contact channels are configured."
       lastUpdated={legal.lastUpdated}
-      draftNotice="We do not display an unverified email address or a non-functional contact form. Configure the public support and abuse email addresses in deployment settings before opening Frost & Fizz to broad public traffic."
+      draftNotice="We do not display an unverified email address or a non-functional contact form. Configure the public support and abuse email addresses in deployment settings before opening The New Year Gift to broad public traffic."
     >
       <div className="grid grid-cols-1 gap-6 md:grid-cols-2">
         <section
@@ -74,7 +74,7 @@ export default function ContactPage() {
           </h2>
           <p className="mt-2 text-sm leading-relaxed text-warm-ivory/80">
             Report harmful, illegal, harassing, or unauthorized content shared
-            via a Frost &amp; Fizz gift link. Please include the exact gift URL
+            via a The New Year Gift link. Please include the exact gift URL
             if available.
           </p>
           <div className="mt-4">
@@ -94,7 +94,7 @@ export default function ContactPage() {
 
       <LegalSection id="no-fake-form" title="Why There Is No Web Form Yet">
         <p>
-          Frost &amp; Fizz intentionally does not display an embedded message
+          The New Year Gift intentionally does not display an embedded message
           form until a verified mail-delivery or support-ticket backend is
           connected. That way, no message you try to send is ever silently
           discarded.
