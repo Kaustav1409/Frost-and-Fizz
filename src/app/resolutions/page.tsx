@@ -254,16 +254,21 @@ export default function ResolutionsPage() {
         )}
 
         {shareUrl && (
-          <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-luminous-turquoise/45 bg-luminous-turquoise/10 px-4 py-3 text-xs">
-            <span className="truncate font-mono text-snow-white">{shareUrl}</span>
-            <button
-              type="button"
-              onClick={() => void copyShareUrl()}
-              className="inline-flex cursor-pointer items-center gap-1.5 rounded-full border border-luminous-turquoise/50 px-3 py-1 text-luminous-turquoise"
-            >
-              {copied ? <Check className="h-3.5 w-3.5" /> : <Copy className="h-3.5 w-3.5" />}
-              {copied ? "Copied!" : "Copy Link"}
-            </button>
+          <div className="space-y-1.5 rounded-2xl border border-luminous-turquoise/45 bg-luminous-turquoise/10 px-4 py-3 text-xs">
+            <div className="flex flex-wrap items-center justify-between gap-3">
+              <span className="truncate font-mono text-snow-white">{shareUrl}</span>
+              <button
+                type="button"
+                onClick={() => void copyShareUrl()}
+                className="inline-flex cursor-pointer items-center gap-1.5 rounded-full border border-luminous-turquoise/50 px-3 py-1 text-luminous-turquoise"
+              >
+                {copied ? <Check className="h-3.5 w-3.5" /> : <Copy className="h-3.5 w-3.5" />}
+                {copied ? "Copied!" : "Copy Link"}
+              </button>
+            </div>
+            <p className="text-[11px] text-soft-silver/75">
+              Anyone with this exact private link can view and check off goals on this board.
+            </p>
           </div>
         )}
 

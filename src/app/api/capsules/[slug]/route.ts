@@ -30,29 +30,45 @@ export async function GET(
 
     // Scheduled reveal guard: never expose sealed capsule content early.
     if (row.revealAt && row.revealAt.getTime() > Date.now()) {
-      return NextResponse.json({
-        locked: true,
-        slug: row.slug,
-        recipientName: row.recipientName,
-        senderName: row.senderName,
-        revealAt: row.revealAt.toISOString(),
-      });
+      return NextResponse.json(
+        {
+          locked: true,
+          slug: row.slug,
+          recipientName: row.recipientName,
+          senderName: row.senderName,
+          revealAt: row.revealAt.toISOString(),
+        },
+        {
+          headers: {
+            "Cache-Control": "no-store",
+            "X-Robots-Tag": "noindex, nofollow",
+          },
+        },
+      );
     }
 
-    return NextResponse.json({
-      locked: false,
-      capsule: {
-        slug: row.slug,
-        recipientName: row.recipientName,
-        senderName: row.senderName,
-        reflection: row.reflection,
-        memories: row.memoriesJson,
-        achievements: row.achievementsJson,
-        predictions: row.predictionsJson,
-        revealAt: row.revealAt ? row.revealAt.toISOString() : null,
-        createdAt: row.createdAt.toISOString(),
+    return NextResponse.json(
+      {
+        locked: false,
+        capsule: {
+          slug: row.slug,
+          recipientName: row.recipientName,
+          senderName: row.senderName,
+          reflection: row.reflection,
+          memories: row.memoriesJson,
+          achievements: row.achievementsJson,
+          predictions: row.predictionsJson,
+          revealAt: row.revealAt ? row.revealAt.toISOString() : null,
+          createdAt: row.createdAt.toISOString(),
+        },
       },
-    });
+      {
+        headers: {
+          "Cache-Control": "no-store",
+          "X-Robots-Tag": "noindex, nofollow",
+        },
+      },
+    );
   } catch (error) {
     console.error("[capsules GET]", error);
     return NextResponse.json(
