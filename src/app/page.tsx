@@ -92,7 +92,7 @@ export default function HomePage() {
   return (
     <div className="w-full overflow-x-clip">
       {/* HERO SECTION */}
-      <section className="relative overflow-hidden py-12 sm:py-16 lg:py-24">
+      <section className="relative overflow-hidden py-8 sm:py-12 lg:py-14">
         <Container className="grid items-center gap-12 lg:grid-cols-[1.15fr_0.85fr] lg:gap-10">
           <div className="space-y-7">
             <div className="inline-flex items-center gap-2 rounded-full border border-champagne-gold/30 bg-deep-evergreen/65 px-4 py-1.5 text-[11px] font-semibold uppercase tracking-[0.22em] text-champagne-gold">

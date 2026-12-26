@@ -66,14 +66,8 @@ describe("Custom Music Upload — Magic Bytes, Limits & Catalog", () => {
     expect(badMime.success).toBe(false);
   });
 
-  it("exposes all 3 bundled Christmas tracks, Upload Your Own Music, and No Background Music", () => {
-    expect(MUSIC_TRACKS.map((t) => t.id)).toEqual([
-      "we-wish-you-a-merry-christmas",
-      "sugar-plum-fairy",
-      "up-on-a-housetop",
-      "custom",
-      "none",
-    ]);
+  it("exposes Upload Your Own Music and No Background Music with zero Christmas tracks", () => {
+    expect(MUSIC_TRACKS.map((t) => t.id)).toEqual(["custom", "none"]);
     expect(getMusicTrackById("custom").label).toBe("Upload Your Own Music");
     expect(getMusicTrackById("none").src).toBeNull();
   });

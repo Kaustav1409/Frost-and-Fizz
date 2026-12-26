@@ -9,93 +9,73 @@ vi.mock("next/navigation", () => ({
   usePathname: () => "/",
 }));
 
-describe("Frost & Fizz Approved Homepage", () => {
-  it("renders the exact hero headline, subtitle, dual CTAs, and private-link reassurance", () => {
+describe("The New Year Gift Homepage", () => {
+  it("renders the New Year 2027 hero, exact tagline, and primary CTAs", () => {
     render(<HomePage />);
 
     expect(
       screen.getByRole("heading", {
         level: 1,
-        name: /Make New Year 2027 Unforgettable\./i,
+        name: /Welcome 2027 with something they will/i,
       }),
     ).toBeInTheDocument();
 
     expect(
-      screen.getByText(/Turn your gratitude, favorite memories, and boldest wishes/i),
+      screen.getByText("Give More Than a Wish. Give a Memory."),
     ).toBeInTheDocument();
 
     const createLinks = screen.getAllByRole("link", {
       name: /Create Your New Year Gift/i,
     });
     expect(createLinks.length).toBeGreaterThanOrEqual(2);
-    expect(createLinks[0]).toHaveAttribute(
-      "href",
-      "/create?occasion=new-year&template=new-year-wish-jar",
-    );
+    expect(createLinks[0]).toHaveAttribute("href", "/create");
 
     expect(
-      screen.getByRole("link", { name: /Explore Magical Experiences/i }),
-    ).toHaveAttribute("href", "/#experiences");
+      screen.getByRole("link", { name: /Explore New Year Experiences/i }),
+    ).toHaveAttribute("href", "/experiences");
+
+    expect(
+      screen.getByRole("link", { name: /Play New Year Games/i }),
+    ).toHaveAttribute("href", "/games");
   });
 
-  it("renders all 4 Signature Keepsakes with real /create destinations", () => {
+  it("renders the 4 Signature Studios and interactive New Year links", () => {
     render(<HomePage />);
 
     expect(
-      screen.getByRole("heading", { name: /More Than a Gift\. A Memory\./i }),
-    ).toBeInTheDocument();
-
-    expect(
-      screen.getByRole("heading", { name: "Tree of Appreciation" }),
+      screen.getByRole("heading", { name: "Digital Gift Creator" }),
     ).toBeInTheDocument();
     expect(
-      screen.getByRole("heading", { name: "Magical Gift Boxes" }),
+      screen.getByRole("heading", { name: "Social Media Studio" }),
     ).toBeInTheDocument();
     expect(
-      screen.getByRole("heading", { name: "Christmas Photo Studio" }),
+      screen.getByRole("heading", { name: "Animated Greeting & GIF Studio" }),
     ).toBeInTheDocument();
     expect(
-      screen.getByRole("heading", { name: "New Year Wish Jar" }),
+      screen.getByRole("heading", { name: "New Year Memory Capsule" }),
     ).toBeInTheDocument();
-
-    const exploreLinks = screen.getAllByRole("link", {
-      name: /Explore Experience/i,
-    });
-    expect(exploreLinks).toHaveLength(4);
-    expect(exploreLinks.map((l) => l.getAttribute("href"))).toEqual([
-      "/experiences/tree-of-appreciation",
-      "/create?template=magical-gift-boxes&occasion=christmas",
-      "/photo-studio",
-      "/experiences/new-year-wish-jar",
-    ]);
+    expect(
+      screen.getByRole("heading", { name: "New Year Games" }),
+    ).toBeInTheDocument();
+    expect(
+      screen.getByRole("heading", { name: "Public Wish Wall" }),
+    ).toBeInTheDocument();
   });
 
-  it("renders The Gifting Ritual 4-step section and Closing CTA Banner", () => {
+  it("renders editorial storytelling and closing midnight invitation", () => {
     render(<HomePage />);
 
     expect(
-      screen.getByRole("heading", { name: /From Your Heart to Their Screen\./i }),
+      screen.getByRole("heading", { name: /One Moment, Not a Hundred Messages/i }),
     ).toBeInTheDocument();
-
-    for (const stepTitle of [
-      "Create",
-      "Personalize",
-      "Share",
-      "Surprise Someone",
-    ]) {
-      expect(
-        screen.getByRole("heading", { name: stepTitle }),
-      ).toBeInTheDocument();
-    }
-
     expect(
       screen.getByRole("heading", {
-        name: /Ready to ring in 2027 for someone you love\?/i,
+        name: /Make someone smile the moment 2027 begins\./i,
       }),
     ).toBeInTheDocument();
   });
 
-  it("renders approved Header navigation, exact brand identity, and working mobile menu toggle", async () => {
+  it("renders The New Year Gift header/footer identity and mobile menu toggle", async () => {
     const user = userEvent.setup();
     render(
       <>
@@ -104,11 +84,11 @@ describe("Frost & Fizz Approved Homepage", () => {
       </>,
     );
 
-    expect(screen.getAllByText("Frost & Fizz").length).toBeGreaterThanOrEqual(2);
     expect(
-      screen.getAllByText(
-        "Making Your Favorite People Smile a Little Brighter.",
-      ).length,
+      screen.getAllByText("The New Year Gift").length,
+    ).toBeGreaterThanOrEqual(2);
+    expect(
+      screen.getAllByText("Give More Than a Wish. Give a Memory.").length,
     ).toBeGreaterThanOrEqual(2);
 
     const toggleButtons = screen.getAllByRole("button", {

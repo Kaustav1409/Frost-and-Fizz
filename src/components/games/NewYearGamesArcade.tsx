@@ -30,7 +30,7 @@ const GAMES: ReadonlyArray<{
   subtitle: string;
   tag: string;
 }> = [
-  { id: "trivia", title: "New Year Trivia", subtitle: "Test your global midnight traditions IQ", tag: "10 Questions" },
+  { id: "trivia", title: "New Year Trivia", subtitle: "Test your global midnight traditions IQ", tag: "8 Questions" },
   { id: "reaction", title: "Midnight Reaction", subtitle: "Tap the instant the clock strikes 12:00", tag: "Reflex Game" },
   { id: "word", title: "2027 Word Scramble", subtitle: "Unscramble iconic New Year words fast", tag: "Word Puzzle" },
   { id: "puzzle", title: "Firework Grid", subtitle: "Ignite every star on the 3×3 midnight sky", tag: "Logic Puzzle" },

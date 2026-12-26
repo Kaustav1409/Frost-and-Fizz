@@ -5,30 +5,30 @@ import { BrandWordmark } from "@/components/design-system/BrandWordmark";
 import { BRAND, PALETTE } from "@/components/design-system/tokens";
 import { Button, Dialog, Input, ToastProvider, useToast } from "@/components/ui";
 
-describe("Frost & Fizz Design System", () => {
+describe("The New Year Gift Design System", () => {
   it("renders the exact text-only brand wordmark and official tagline without any icon or graphic", () => {
     const { container } = render(<BrandWordmark href={null} />);
 
-    expect(screen.getByText("Frost & Fizz")).toBeInTheDocument();
+    expect(screen.getByText("The New Year Gift")).toBeInTheDocument();
     expect(
-      screen.getByText("Making Your Favorite People Smile a Little Brighter."),
+      screen.getByText("Give More Than a Wish. Give a Memory."),
     ).toBeInTheDocument();
     expect(container.querySelector("svg")).toBeNull();
     expect(container.querySelector("img")).toBeNull();
   });
 
-  it("uses exact Palette A hex tokens", () => {
-    expect(BRAND.tagline).toBe(
-      "Making Your Favorite People Smile a Little Brighter.",
-    );
+  it("uses exact Midnight Luxury New Year 2027 palette hex tokens", () => {
+    expect(BRAND.tagline).toBe("Give More Than a Wish. Give a Memory.");
     expect(PALETTE).toEqual({
-      midnightForest: "#10231D",
-      deepEvergreen: "#18372C",
-      velvetBurgundy: "#5C1728",
-      champagneGold: "#D8B878",
-      warmIvory: "#F8F2E8",
-      midnightNavy: "#111827",
-      snowWhite: "#FFFDF8",
+      midnightNavy: "#070B18",
+      obsidianBlack: "#03050C",
+      deepSapphire: "#0E1A36",
+      champagneGold: "#E5C583",
+      warmIvory: "#F8F4EC",
+      softSilver: "#CBD5E1",
+      midnightViolet: "#2A1F4D",
+      luminousTurquoise: "#4AD8D2",
+      snowWhite: "#FFFDF9",
     });
   });
 

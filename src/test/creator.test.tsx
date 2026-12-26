@@ -121,7 +121,7 @@ describe("Gift Creator Studio — Validation & State", () => {
     expect(pushMock).not.toHaveBeenCalled();
 
     await user.click(screen.getByRole("button", { name: /New Year Wish Jar/i }));
-    await user.click(screen.getByRole("button", { name: /Winter Velvet/i }));
+    await user.click(screen.getByRole("button", { name: /Celestial Violet/i }));
     await user.type(screen.getByLabelText(/Recipient’s Name/i), "Elena");
 
     expect(screen.getByText(/For Elena · New Year 2027/i)).toBeInTheDocument();
@@ -131,18 +131,18 @@ describe("Gift Creator Studio — Validation & State", () => {
     expect(Array.from(occasionSelect.options).map((o) => o.value)).toEqual([
       "New Year 2027",
       "New Year's Eve",
-      "Christmas 2026",
-      "Christmas Eve",
+      "Midnight Toast",
+      "New Beginning 2027",
     ]);
 
     await user.selectOptions(occasionSelect, "New Year's Eve");
     expect(screen.getByText(/For Elena · New Year's Eve/i)).toBeInTheDocument();
+    await user.selectOptions(occasionSelect, "Midnight Toast");
+    expect(screen.getByText(/For Elena · Midnight Toast/i)).toBeInTheDocument();
+    await user.selectOptions(occasionSelect, "New Beginning 2027");
+    expect(screen.getByText(/For Elena · New Beginning 2027/i)).toBeInTheDocument();
     await user.selectOptions(occasionSelect, "New Year 2027");
     expect(screen.getByText(/For Elena · New Year 2027/i)).toBeInTheDocument();
-    await user.selectOptions(occasionSelect, "Christmas Eve");
-    expect(screen.getByText(/For Elena · Christmas Eve/i)).toBeInTheDocument();
-    await user.selectOptions(occasionSelect, "Christmas 2026");
-    expect(screen.getByText(/For Elena · Christmas 2026/i)).toBeInTheDocument();
 
     await user.click(
       screen.getByRole("button", { name: /Continue to Personalize/i }),
@@ -156,11 +156,11 @@ describe("Gift Creator Studio — Validation & State", () => {
 
     await user.click(
       screen.getByRole("button", {
-        name: /A memory I'll always cherish is\.\.\./i,
+        name: /A 2026 memory I will always cherish is\.\.\./i,
       }),
     );
     const textarea = screen.getByLabelText(/Personal Message/i);
-    expect(textarea).toHaveValue("A memory I'll always cherish is... ");
+    expect(textarea).toHaveValue("A 2026 memory I will always cherish is... ");
 
     const addButtons = screen.getAllByRole("button", { name: /^Add$/i });
     await user.click(addButtons[0]!);
