@@ -7,13 +7,13 @@ export interface CardProps extends HTMLAttributes<HTMLDivElement> {
 
 const cardVariants = {
   elevated:
-    "border border-champagne-gold/20 bg-deep-evergreen/65 text-warm-ivory ff-card-glow",
+    "border border-champagne-gold/20 bg-deep-evergreen/72 text-warm-ivory backdrop-blur-md ff-card-glow",
   interactive:
-    "border border-champagne-gold/25 bg-deep-evergreen/70 text-warm-ivory ff-card-glow ff-hover-card",
+    "border border-champagne-gold/24 bg-deep-evergreen/76 text-warm-ivory backdrop-blur-md ff-card-glow ff-hover-card",
   burgundy:
-    "border border-champagne-gold/30 bg-velvet-burgundy/55 text-snow-white ff-card-glow",
+    "border border-champagne-gold/28 bg-gradient-to-br from-velvet-burgundy/65 via-deep-evergreen/85 to-obsidian-black/90 text-snow-white backdrop-blur-md ff-card-glow",
   ivory:
-    "border border-champagne-gold/40 bg-warm-ivory text-midnight-forest shadow-xl",
+    "border border-champagne-gold/45 bg-warm-ivory text-midnight-forest shadow-[0_24px_60px_-24px_rgba(4,6,14,0.85)]",
 } as const;
 
 export function Card({

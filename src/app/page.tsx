@@ -1,13 +1,16 @@
 import Link from "next/link";
 import {
   ArrowRight,
+  CalendarClock,
   Clock,
   Film,
   Gamepad2,
   Gift,
   Hourglass,
   Image as ImageIcon,
+  Lock,
   MessageSquareHeart,
+  ShieldCheck,
   Sparkles,
   Target,
   Users,
@@ -17,6 +20,7 @@ import { Container } from "@/components/design-system/Container";
 import { CountdownBar } from "@/components/home/CountdownBar";
 import { NewYearTimepiece } from "@/components/home/NewYearTimepiece";
 import { StyledLink } from "@/components/ui/Link";
+import { NEW_YEAR_FRAMES } from "@/lib/social/frameCatalog";
 
 const FEATURED_EXPERIENCES = [
   {
@@ -85,6 +89,30 @@ const PLAY_AND_CONNECT = [
     title: "Group Celebration Rooms",
     detail: "Open a shared room code for friends and family wishes, memories, and party bingo.",
     icon: Users,
+  },
+] as const;
+
+const PREVIEW_FRAMES = [
+  NEW_YEAR_FRAMES[0],
+  NEW_YEAR_FRAMES[5],
+  NEW_YEAR_FRAMES[15],
+].filter((f): f is NonNullable<typeof f> => Boolean(f));
+
+const TRUST_POINTS = [
+  {
+    icon: ShieldCheck,
+    title: "No Account Required",
+    body: "Create, publish, and open gifts immediately — no sign-up walls or mandatory profiles.",
+  },
+  {
+    icon: Lock,
+    title: "Optional Passcode Lock",
+    body: "Protect personal letters and photos with a private passcode verified server-side.",
+  },
+  {
+    icon: CalendarClock,
+    title: "Scheduled Midnight Reveal",
+    body: "Set the exact date and time your keepsake unlocks so it opens right on cue.",
   },
 ] as const;
 
@@ -238,6 +266,96 @@ export default function HomePage() {
         </Container>
       </section>
 
+      {/* REAL PRODUCT PREVIEW SHOWCASE */}
+      <section className="py-16 sm:py-22">
+        <Container className="space-y-10">
+          <div className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
+            <div className="max-w-2xl space-y-2">
+              <p className="font-mono text-xs uppercase tracking-[0.24em] text-champagne-gold">
+                Real Preview
+              </p>
+              <h2 className="font-serif text-3xl font-semibold text-snow-white sm:text-5xl">
+                Crafted like a keepsake, not a template.
+              </h2>
+            </div>
+            <StyledLink
+              href="/social-studio"
+              variant="nav"
+              className="inline-flex items-center gap-1.5 text-sm font-medium text-champagne-gold hover:text-snow-white"
+            >
+              Browse all 16 frames
+              <ArrowRight className="h-4 w-4" aria-hidden="true" />
+            </StyledLink>
+          </div>
+
+          <div className="grid gap-6 lg:grid-cols-12">
+            {/* Real sample keepsake letter preview */}
+            <div className="rounded-3xl border border-champagne-gold/35 bg-warm-ivory p-8 text-[#080B18] shadow-[0_24px_60px_-24px_rgba(4,6,14,0.9)] sm:p-10 lg:col-span-6">
+              <p className="font-mono text-[10px] font-semibold uppercase tracking-[0.24em] text-[#7767C8]">
+                Sample Keepsake Letter
+              </p>
+              <h3 className="mt-4 font-serif text-3xl font-semibold text-[#080B18]">
+                Dearest Maya,
+              </h3>
+              <p className="mt-4 text-sm leading-7 text-[#10182B]/85 sm:text-base">
+                Before the clock turns to 2027, I wanted to pause and keep our
+                favorite memories in one place — the midnight drives, the honest
+                talks, and every small laugh that made this year brighter.
+              </p>
+              <div className="mt-7 flex items-center justify-between border-t border-[#080B18]/12 pt-5">
+                <p className="font-serif text-xl italic text-[#2A1F4D]">
+                  With gratitude, Aarav
+                </p>
+                <span className="rounded-full border border-[#D8B56D]/70 bg-[#D8B56D]/20 px-3 py-1 font-mono text-[10px] font-semibold uppercase tracking-[0.16em] text-[#080B18]">
+                  New Year 2027
+                </span>
+              </div>
+            </div>
+
+            {/* Real frame style previews directly from FRAME_CATALOG */}
+            <div className="grid gap-4 sm:grid-cols-3 lg:col-span-6">
+              {PREVIEW_FRAMES.map((frame) => (
+                <Link
+                  key={frame.id}
+                  href={`/social-studio?frame=${encodeURIComponent(frame.id)}`}
+                  style={{
+                    background: `linear-gradient(155deg, ${frame.bg1} 0%, ${frame.bg2} 55%, ${frame.bg3} 100%)`,
+                    color: frame.text,
+                  }}
+                  className="ny-hover-card flex flex-col justify-between rounded-2xl border border-champagne-gold/25 p-5 shadow-xl"
+                >
+                  <div className="space-y-2">
+                    <span
+                      style={{ color: frame.accent }}
+                      className="block font-mono text-[10px] uppercase tracking-[0.2em]"
+                    >
+                      {frame.category}
+                    </span>
+                    <div
+                      style={{ borderColor: `${frame.accent}55` }}
+                      className="my-3 rounded-xl border p-3 text-center"
+                    >
+                      <p
+                        style={{ color: frame.accent }}
+                        className="font-serif text-2xl font-semibold"
+                      >
+                        2027
+                      </p>
+                    </div>
+                  </div>
+                  <div className="space-y-1">
+                    <p className="font-serif text-lg font-semibold leading-tight">
+                      {frame.name}
+                    </p>
+                    <p className="text-[11px] opacity-75">{frame.tagline}</p>
+                  </div>
+                </Link>
+              ))}
+            </div>
+          </div>
+        </Container>
+      </section>
+
       {/* PLAY, SHARE & CONNECT */}
       <section className="border-t border-champagne-gold/12 bg-[#070B18]/60 py-20">
         <Container className="space-y-10">
@@ -276,6 +394,33 @@ export default function HomePage() {
               );
             })}
           </div>
+        </Container>
+      </section>
+
+      {/* PRIVACY & TRUST STRIP */}
+      <section className="border-t border-champagne-gold/12 bg-[#04060E]/80 py-14">
+        <Container className="grid gap-6 md:grid-cols-3">
+          {TRUST_POINTS.map((item) => {
+            const Icon = item.icon;
+            return (
+              <div
+                key={item.title}
+                className="flex items-start gap-4 rounded-2xl border border-champagne-gold/15 bg-[#10182B]/45 p-5"
+              >
+                <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-champagne-gold/25 bg-[#080B18] text-champagne-gold">
+                  <Icon className="h-5 w-5" aria-hidden="true" />
+                </span>
+                <div className="space-y-1">
+                  <h3 className="font-serif text-xl font-semibold text-snow-white">
+                    {item.title}
+                  </h3>
+                  <p className="text-xs leading-relaxed text-soft-silver/80 sm:text-sm">
+                    {item.body}
+                  </p>
+                </div>
+              </div>
+            );
+          })}
         </Container>
       </section>
 
