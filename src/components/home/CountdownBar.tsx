@@ -80,7 +80,7 @@ export function CountdownBar({
   return (
     <div
       className={cn(
-        "ny-card-glass rounded-2xl border border-champagne-gold/25 bg-[#0E1A36]/65 px-5 py-5 backdrop-blur-xl sm:px-7",
+        "ny-glass-panel rounded-2xl px-5 py-5 sm:px-7",
         className,
       )}
     >

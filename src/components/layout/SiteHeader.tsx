@@ -34,10 +34,10 @@ export function SiteHeader() {
   return (
     <header
       className={cn(
-        "sticky top-0 z-40 w-full border-b transition-all duration-200",
+        "ny-glass-nav sticky top-0 z-40 w-full border-b transition-all duration-300",
         scrolled
-          ? "border-champagne-gold/20 bg-[#070B18]/92 backdrop-blur-xl shadow-[0_8px_32px_rgba(3,5,12,0.65)]"
-          : "border-champagne-gold/10 bg-[#070B18]/80 backdrop-blur-md",
+          ? "border-champagne-gold/28 shadow-[0_12px_38px_rgba(4,6,14,0.72)]"
+          : "border-champagne-gold/14",
       )}
     >
       <Container className="flex items-center justify-between gap-4 py-3.5">

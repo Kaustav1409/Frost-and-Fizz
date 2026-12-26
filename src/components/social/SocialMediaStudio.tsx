@@ -305,11 +305,15 @@ export function SocialMediaStudio() {
   const [photoOffsetX, setPhotoOffsetX] = useState(0);
   const [photoOffsetY, setPhotoOffsetY] = useState(0);
   const [exportFormat, setExportFormat] = useState<"png" | "jpeg">("png");
+  const [fontsVersion, setFontsVersion] = useState(0);
 
   useEffect(() => {
     const requested = new URLSearchParams(window.location.search).get("frame");
     if (requested && NEW_YEAR_FRAMES.some((f) => f.id === requested)) {
       setFrameId(requested);
+    }
+    if (typeof document !== "undefined" && "fonts" in document) {
+      document.fonts.ready.then(() => setFontsVersion((v) => v + 1));
     }
   }, []);
 
@@ -390,23 +394,29 @@ export function SocialMediaStudio() {
     drawFrameArtwork(ctx, frame, w, h);
 
     const textColor = photoEl ? "#FFFDF9" : frame.text;
-    const accentColor = photoEl ? "#E5C583" : frame.accent;
+    const accentColor = photoEl ? "#F0CE8A" : frame.accent;
 
     ctx.textAlign = "center";
     ctx.fillStyle = accentColor;
-    ctx.font = `600 ${Math.round(minSide * 0.032)}px monospace`;
-    ctx.fillText("2026  →  2027", w / 2, frame.style === "hourglass" ? h * 0.36 : h * 0.24);
+    ctx.font = `600 ${Math.round(minSide * 0.028)}px "Source Code Pro", monospace`;
+    ctx.fillText("2026  →  2027", w / 2, frame.style === "hourglass" ? h * 0.34 : h * 0.22);
 
-    // Wrapped editorial headline
-    const headlineSize = Math.round(minSide * 0.092);
+    // Category-tuned headline font (Bodoni Moda for luxury/cinematic, DM Serif Display for romantic/editorial)
+    const isDisplay =
+      frame.category === "Midnight Luxury" || frame.category === "Cinematic Celebration";
+    const headlineFontFamily = isDisplay
+      ? '"Bodoni Moda", Georgia, serif'
+      : '"DM Serif Display", Georgia, serif';
+    const headlineSize = Math.round(minSide * (isDisplay ? 0.095 : 0.092));
+
     ctx.fillStyle = textColor;
-    ctx.font = `600 ${headlineSize}px Georgia, serif`;
+    ctx.font = `${isDisplay ? "600" : "400"} ${headlineSize}px ${headlineFontFamily}`;
     const words = headline.split(" ");
     const lines: string[] = [];
     let current = "";
     for (const word of words) {
       const test = current ? `${current} ${word}` : word;
-      if (ctx.measureText(test).width > w * 0.76 && current) {
+      if (ctx.measureText(test).width > w * 0.78 && current) {
         lines.push(current);
         current = word;
       } else {
@@ -415,30 +425,30 @@ export function SocialMediaStudio() {
     }
     if (current) lines.push(current);
 
-    const startY = h * 0.49 - ((lines.length - 1) * headlineSize * 0.56) / 2;
+    const startY = h * 0.48 - ((lines.length - 1) * headlineSize * 0.56) / 2;
     lines.forEach((line, idx) => {
-      ctx.fillText(line, w / 2, startY + idx * headlineSize * 1.12);
+      ctx.fillText(line, w / 2, startY + idx * headlineSize * 1.1);
     });
 
-    // Subtext
+    // Editorial subtitle in Cormorant Garamond
     ctx.fillStyle = textColor;
-    ctx.globalAlpha = 0.86;
-    ctx.font = `400 ${Math.round(minSide * 0.032)}px sans-serif`;
-    ctx.fillText(subtext.slice(0, 74), w / 2, h * 0.67);
+    ctx.globalAlpha = 0.9;
+    ctx.font = `italic 500 ${Math.round(minSide * 0.04)}px "Cormorant Garamond", Georgia, serif`;
+    ctx.fillText(subtext.slice(0, 74), w / 2, h * 0.65);
     ctx.globalAlpha = 1;
 
-    // Signature
+    // Handwritten signature in Great Vibes
     ctx.fillStyle = accentColor;
-    ctx.font = `italic 500 ${Math.round(minSide * 0.03)}px Georgia, serif`;
-    ctx.fillText(`— ${sender || "The New Year Gift"}`, w / 2, h * 0.78);
+    ctx.font = `400 ${Math.round(minSide * 0.068)}px "Great Vibes", Georgia, cursive`;
+    ctx.fillText(sender || "With Warmth", w / 2, h * 0.76);
 
-    // Brand mark
-    ctx.globalAlpha = 0.65;
+    // Subtle brand mark
+    ctx.globalAlpha = 0.68;
     ctx.fillStyle = textColor;
-    ctx.font = `500 ${Math.round(minSide * 0.02)}px monospace`;
-    ctx.fillText("THE NEW YEAR GIFT", w / 2, h * 0.86);
+    ctx.font = `500 ${Math.round(minSide * 0.019)}px "Source Code Pro", monospace`;
+    ctx.fillText("THE NEW YEAR GIFT · 2027", w / 2, h * 0.87);
     ctx.globalAlpha = 1;
-  }, [format, frame, filter, headline, subtext, sender, photoEl, photoZoom, photoOffsetX, photoOffsetY]);
+  }, [format, frame, filter, headline, subtext, sender, photoEl, photoZoom, photoOffsetX, photoOffsetY, fontsVersion]);
 
   const handlePhotoUpload = (file: File | undefined) => {
     if (!file || !file.type.startsWith("image/")) return;
@@ -467,7 +477,7 @@ export function SocialMediaStudio() {
 
   return (
     <div className="grid gap-8 lg:grid-cols-[1.05fr_1fr] lg:items-start">
-      <div className="ny-card-glass space-y-5 rounded-3xl border border-champagne-gold/20 bg-[#0E1A36]/65 p-6 backdrop-blur-md">
+      <div className="ny-glass-panel space-y-5 rounded-3xl p-6">
         <div className="space-y-1.5">
           <label className="text-xs font-semibold uppercase tracking-[0.18em] text-champagne-gold">
             Platform Format

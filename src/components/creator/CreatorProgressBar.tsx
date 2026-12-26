@@ -72,7 +72,7 @@ export function CreatorProgressBar() {
 
         <nav
           aria-label="Gift creator progress"
-          className="grid grid-cols-2 gap-2 rounded-2xl border border-champagne-gold/20 bg-midnight-forest/80 p-2 lg:grid-cols-4"
+          className="ny-glass grid grid-cols-2 gap-2 rounded-2xl p-2 lg:grid-cols-4"
         >
           {STEPS.map((step) => {
             const isActive = step.num === currentStep;

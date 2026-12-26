@@ -1,5 +1,11 @@
 import type { Metadata } from "next";
-import { Cormorant_Garamond, Plus_Jakarta_Sans } from "next/font/google";
+import {
+  Bodoni_Moda,
+  Cormorant_Garamond,
+  DM_Serif_Display,
+  Great_Vibes,
+  Plus_Jakarta_Sans,
+} from "next/font/google";
 import localFont from "next/font/local";
 import type { ReactNode } from "react";
 import { BRAND } from "@/components/design-system/tokens";
@@ -10,11 +16,34 @@ import { MidnightAmbience } from "@/components/newyear/MidnightAmbience";
 import { ToastProvider } from "@/components/ui/Toast";
 import "./globals.css";
 
+const bodoniModa = Bodoni_Moda({
+  subsets: ["latin"],
+  weight: ["400", "500", "600", "700"],
+  style: ["normal", "italic"],
+  variable: "--font-bodoni",
+  display: "swap",
+});
+
+const dmSerifDisplay = DM_Serif_Display({
+  subsets: ["latin"],
+  weight: ["400"],
+  style: ["normal", "italic"],
+  variable: "--font-dm-serif",
+  display: "swap",
+});
+
 const cormorantGaramond = Cormorant_Garamond({
   subsets: ["latin"],
   weight: ["400", "500", "600", "700"],
   style: ["normal", "italic"],
   variable: "--font-cormorant",
+  display: "swap",
+});
+
+const greatVibes = Great_Vibes({
+  subsets: ["latin"],
+  weight: ["400"],
+  variable: "--font-great-vibes",
   display: "swap",
 });
 
@@ -57,7 +86,7 @@ export default function RootLayout({ children }: { children: ReactNode }) {
   return (
     <html
       lang="en"
-      className={`${cormorantGaramond.variable} ${plusJakartaSans.variable} ${sourceCodePro.variable}`}
+      className={`${bodoniModa.variable} ${dmSerifDisplay.variable} ${cormorantGaramond.variable} ${greatVibes.variable} ${plusJakartaSans.variable} ${sourceCodePro.variable}`}
     >
       <body className="flex min-h-screen flex-col bg-obsidian-black text-warm-ivory antialiased">
         <MotionProvider>

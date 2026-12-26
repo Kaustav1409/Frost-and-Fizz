@@ -22,9 +22,8 @@ const taglineSizes = {
 } as const;
 
 /**
- * Official Frost & Fizz text-only editorial serif wordmark with the exact
- * Champagne Gold tagline placed directly beneath it.
- * No icons, monograms, symbols, or placeholder logo containers are permitted.
+ * Official The New Year Gift text-only Bodoni Moda display wordmark with the
+ * exact Champagne Gold tagline placed directly beneath it.
  */
 export function BrandWordmark({
   size = "sm",
@@ -42,7 +41,7 @@ export function BrandWordmark({
     >
       <span
         className={cn(
-          "font-serif font-semibold tracking-normal text-snow-white",
+          "font-display font-semibold tracking-[0.01em] text-snow-white",
           wordmarkSizes[size],
         )}
       >

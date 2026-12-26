@@ -98,10 +98,10 @@ export default function ExperiencesPage() {
             <Sparkles className="h-3.5 w-3.5" aria-hidden="true" />
             New Year 2027 Explorer
           </p>
-          <h1 className="font-serif text-4xl font-semibold text-snow-white sm:text-5xl">
+          <h1 className="font-display text-4xl font-semibold text-snow-white sm:text-5xl">
             Every New Year experience, in one place.
           </h1>
-          <p className="text-base leading-relaxed text-soft-silver/85">
+          <p className="font-serif text-lg leading-relaxed text-soft-silver/88 sm:text-xl">
             From private keepsake gifts to real GIF exports, social media designs,
             playable party games, and midnight countdown celebrations.
           </p>
@@ -114,7 +114,7 @@ export default function ExperiencesPage() {
               <Link
                 key={item.href}
                 href={item.href}
-                className="ny-hover-card ny-card-glass group flex flex-col justify-between rounded-2xl border border-champagne-gold/20 bg-[#0E1A36]/60 p-6 backdrop-blur-md"
+                className="ny-hover-card ny-glass group flex flex-col justify-between rounded-2xl p-6"
               >
                 <div className="space-y-4">
                   <div className="flex items-center justify-between">
@@ -123,7 +123,7 @@ export default function ExperiencesPage() {
                     </span>
                     <Icon className="h-5 w-5 text-champagne-gold" aria-hidden="true" />
                   </div>
-                  <h2 className="font-serif text-2xl font-semibold text-snow-white">
+                  <h2 className="font-headline text-2xl font-normal text-snow-white">
                     {item.title}
                   </h2>
                   <p className="text-sm leading-relaxed text-soft-silver/80">

@@ -132,10 +132,10 @@ export default function WishWallPage() {
             <MessageSquareHeart className="h-4 w-4" aria-hidden="true" />
             Community New Year Wish Wall
           </p>
-          <h1 className="font-serif text-4xl font-semibold text-snow-white sm:text-5xl">
+          <h1 className="font-display text-4xl font-semibold text-snow-white sm:text-5xl">
             Leave a wish for 2027.
           </h1>
-          <p className="text-base leading-relaxed text-soft-silver/85">
+          <p className="font-serif text-lg leading-relaxed text-soft-silver/88">
             Public wishes are persisted live and kept strictly separate from
             private gifts and memory capsules. Post anonymously or sign your name.
           </p>
@@ -143,7 +143,7 @@ export default function WishWallPage() {
 
         <form
           onSubmit={(e) => void submit(e)}
-          className="ny-card-glass space-y-4 rounded-3xl border border-champagne-gold/25 bg-[#0E1A36]/65 p-6 backdrop-blur-xl"
+          className="ny-glass-panel space-y-4 rounded-3xl p-6"
         >
           <div className="flex flex-wrap gap-2">
             {CATEGORIES.map((c) => (

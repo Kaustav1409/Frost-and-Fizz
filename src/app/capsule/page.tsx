@@ -231,7 +231,7 @@ export default function MemoryCapsulePage() {
             <Hourglass className="h-4 w-4" aria-hidden="true" />
             2026 → 2027 Time Capsule
           </p>
-          <h1 className="font-serif text-4xl font-semibold text-snow-white sm:text-5xl">
+          <h1 className="font-display text-4xl font-semibold text-snow-white sm:text-5xl">
             New Year Memory Capsule
           </h1>
           <p className="text-base leading-relaxed text-soft-silver/85">
