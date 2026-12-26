@@ -114,7 +114,7 @@ export default function ExperiencesPage() {
               <Link
                 key={item.href}
                 href={item.href}
-                className="ny-hover-card ny-glass group flex flex-col justify-between rounded-2xl p-6"
+                className="ny-hover-card ny-glass-luxe group flex flex-col justify-between rounded-2xl p-6"
               >
                 <div className="space-y-4">
                   <div className="flex items-center justify-between">

@@ -19,6 +19,10 @@ import { BRAND } from "@/components/design-system/tokens";
 import { Container } from "@/components/design-system/Container";
 import { CountdownBar } from "@/components/home/CountdownBar";
 import { NewYearTimepiece } from "@/components/home/NewYearTimepiece";
+import {
+  CelestialHaloRings,
+  FestiveHeroDecor,
+} from "@/components/newyear/FestiveAtmosphereDecor";
 import { StyledLink } from "@/components/ui/Link";
 import { NEW_YEAR_FRAMES } from "@/lib/social/frameCatalog";
 
@@ -121,7 +125,8 @@ export default function HomePage() {
     <div className="w-full overflow-x-clip">
       {/* HERO SECTION */}
       <section className="relative overflow-hidden py-8 sm:py-12 lg:py-14">
-        <Container className="grid items-center gap-12 lg:grid-cols-[1.15fr_0.85fr] lg:gap-10">
+        <FestiveHeroDecor />
+        <Container className="relative z-10 grid items-center gap-12 lg:grid-cols-[1.15fr_0.85fr] lg:gap-10">
           <div className="space-y-7">
             <div className="inline-flex items-center gap-2 rounded-full border border-champagne-gold/30 bg-deep-evergreen/65 px-4 py-1.5 text-[11px] font-semibold uppercase tracking-[0.22em] text-champagne-gold">
               <Sparkles className="h-3.5 w-3.5" aria-hidden="true" />
@@ -173,12 +178,9 @@ export default function HomePage() {
           </div>
 
           <div className="relative flex flex-col items-center justify-center">
-            <div
-              aria-hidden="true"
-              className="ny-halo-breathe pointer-events-none absolute h-72 w-72 rounded-full bg-radial from-champagne-gold/25 via-violet-accent/14 to-transparent blur-2xl sm:h-96 sm:w-96"
-            />
+            <CelestialHaloRings />
             <NewYearTimepiece targetYear={2027} progressPercent={98.6} />
-            <p className="mt-2 text-center font-mono text-[11px] uppercase tracking-[0.24em] text-soft-silver/70">
+            <p className="relative z-10 mt-2 text-center font-mono text-[11px] uppercase tracking-[0.24em] text-soft-silver/70">
               Move pointer to tilt · Real-time midnight timepiece
             </p>
           </div>
@@ -210,7 +212,7 @@ export default function HomePage() {
               body: "Optional passcode lock, scheduled midnight reveal, and download-ready keepsakes ensure every private memory stays yours.",
             },
           ].map((item) => (
-            <div key={item.step} className="ny-glass rounded-3xl p-7 space-y-3">
+            <div key={item.step} className="ny-glass-luxe rounded-3xl p-7 space-y-3">
               <span className="font-mono text-xs tracking-[0.25em] text-champagne-gold">
                 {item.step}
               </span>
@@ -254,7 +256,7 @@ export default function HomePage() {
                 <Link
                   key={exp.href}
                   href={exp.href}
-                  className={`ny-hover-card ny-card-glass group relative flex flex-col justify-between overflow-hidden rounded-3xl border border-champagne-gold/20 bg-gradient-to-br p-8 sm:p-10 ${exp.span} ${exp.accent}`}
+                  className={`ny-hover-card ny-glass-luxe group relative flex flex-col justify-between rounded-3xl bg-gradient-to-br p-8 sm:p-10 ${exp.span} ${exp.accent}`}
                 >
                   <div className="space-y-5">
                     <div className="flex items-center justify-between">
@@ -392,7 +394,7 @@ export default function HomePage() {
                 <Link
                   key={item.href}
                   href={item.href}
-                  className="ny-hover-card flex flex-col justify-between rounded-2xl border border-champagne-gold/18 bg-[#0E1A36]/55 p-6 backdrop-blur-md"
+                  className="ny-hover-card ny-glass-luxe flex flex-col justify-between rounded-2xl p-6"
                 >
                   <div className="space-y-4">
                     <Icon className="h-6 w-6 text-champagne-gold" aria-hidden="true" />
@@ -444,7 +446,7 @@ export default function HomePage() {
       {/* CLOSING MIDNIGHT INVITATION */}
       <section className="py-20 sm:py-24">
         <Container>
-          <div className="ny-card-glass relative overflow-hidden rounded-3xl border border-champagne-gold/30 bg-gradient-to-br from-midnight-violet/55 via-[#0E1A36] to-[#03050C] px-6 py-14 text-center sm:px-12 sm:py-20">
+          <div className="ny-glass-luxe relative rounded-3xl bg-gradient-to-br from-midnight-violet/55 via-[#10182B]/85 to-[#04060E]/92 px-6 py-14 text-center sm:px-12 sm:py-20">
             <div className="mx-auto max-w-2xl space-y-6">
               <p className="inline-flex items-center gap-2 font-mono text-xs uppercase tracking-[0.26em] text-champagne-gold">
                 <Clock className="h-4 w-4" aria-hidden="true" />

@@ -4,6 +4,10 @@ import { useEffect, useRef } from "react";
 import { Sparkles, Volume2 } from "lucide-react";
 import { CountdownBar } from "@/components/home/CountdownBar";
 import { NewYearTimepiece } from "@/components/home/NewYearTimepiece";
+import {
+  CelestialHaloRings,
+  FestiveHeroDecor,
+} from "@/components/newyear/FestiveAtmosphereDecor";
 import { Button } from "@/components/ui/Button";
 import { newYearAudio } from "@/lib/audio/newYearMusic";
 
@@ -100,6 +104,7 @@ export function CountdownCelebration() {
         launchFirework(e.clientX, e.clientY);
       }}
     >
+      <FestiveHeroDecor />
       <canvas
         ref={canvasRef}
         aria-hidden="true"
@@ -111,12 +116,20 @@ export function CountdownCelebration() {
           Live Midnight Celebration Room
         </p>
 
-        <h1 className="font-serif text-4xl font-semibold text-snow-white sm:text-6xl">
-          Counting every second to{" "}
-          <span className="italic text-champagne-gold">2027.</span>
-        </h1>
+        <div className="space-y-2">
+          <p className="font-script text-3xl text-metallic-gold sm:text-4xl">
+            Almost Midnight
+          </p>
+          <h1 className="font-display text-4xl font-semibold text-snow-white sm:text-6xl">
+            Counting every second to{" "}
+            <span className="ny-text-shimmer italic">2027.</span>
+          </h1>
+        </div>
 
-        <NewYearTimepiece targetYear={2027} progressPercent={98.8} />
+        <div className="relative flex items-center justify-center">
+          <CelestialHaloRings />
+          <NewYearTimepiece targetYear={2027} progressPercent={98.8} />
+        </div>
 
         <CountdownBar className="w-full" />
 

@@ -241,7 +241,7 @@ export default function WishWallPage() {
             {entries.map((wish) => (
               <article
                 key={wish.id}
-                className="ny-card-glass flex flex-col justify-between rounded-2xl border border-champagne-gold/20 bg-[#070B18]/80 p-5"
+                className="ny-glass-luxe flex flex-col justify-between rounded-2xl p-5"
               >
                 <div className="space-y-3">
                   <span className="font-mono text-[10px] uppercase tracking-[0.2em] text-champagne-gold">
