@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { Cormorant, Lato } from "next/font/google";
+import { Cormorant_Garamond, Plus_Jakarta_Sans } from "next/font/google";
 import localFont from "next/font/local";
 import type { ReactNode } from "react";
 import { BRAND } from "@/components/design-system/tokens";
@@ -10,7 +10,7 @@ import { MidnightAmbience } from "@/components/newyear/MidnightAmbience";
 import { ToastProvider } from "@/components/ui/Toast";
 import "./globals.css";
 
-const cormorant = Cormorant({
+const cormorantGaramond = Cormorant_Garamond({
   subsets: ["latin"],
   weight: ["400", "500", "600", "700"],
   style: ["normal", "italic"],
@@ -18,10 +18,10 @@ const cormorant = Cormorant({
   display: "swap",
 });
 
-const lato = Lato({
+const plusJakartaSans = Plus_Jakarta_Sans({
   subsets: ["latin"],
-  weight: ["300", "400", "700"],
-  variable: "--font-lato",
+  weight: ["400", "500", "600", "700"],
+  variable: "--font-jakarta",
   display: "swap",
 });
 
@@ -39,10 +39,10 @@ export const metadata: Metadata = {
     template: `%s | ${BRAND.name}`,
   },
   description:
-    "Create unforgettable New Year 2027 digital gifts, memory capsules, animated greetings, social media posts, playable New Year games, and live midnight countdown experiences.",
+    "Create unforgettable New Year 2027 digital gifts, 16 designer frames, memory capsules, animated greetings, social media posts, playable New Year games, and live midnight countdown experiences.",
   openGraph: {
     title: `${BRAND.name} — Welcome 2027`,
-    description: `${BRAND.tagline} Craft personalized New Year gifts, capsules, games, and countdown celebrations.`,
+    description: `${BRAND.tagline} Craft personalized New Year gifts, designer frames, capsules, games, and countdown celebrations.`,
     type: "website",
     siteName: BRAND.name,
   },
@@ -57,7 +57,7 @@ export default function RootLayout({ children }: { children: ReactNode }) {
   return (
     <html
       lang="en"
-      className={`${cormorant.variable} ${lato.variable} ${sourceCodePro.variable}`}
+      className={`${cormorantGaramond.variable} ${plusJakartaSans.variable} ${sourceCodePro.variable}`}
     >
       <body className="flex min-h-screen flex-col bg-obsidian-black text-warm-ivory antialiased">
         <MotionProvider>

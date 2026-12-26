@@ -17,6 +17,7 @@ import {
   slugSchema,
   uuidSchema,
 } from "@/lib/newyear/validation";
+import { FRAME_CATEGORIES, NEW_YEAR_FRAMES } from "@/lib/social/frameCatalog";
 
 describe("New Year Countdown Math", () => {
   it("calculates exact remaining time before midnight Jan 1 2027 UTC", () => {
@@ -116,5 +117,16 @@ describe("New Year Validation & Security Schemas", () => {
     expect(roomCodeSchema.safeParse(code).success).toBe(true);
     expect(uuidSchema.safeParse("not-a-uuid").success).toBe(false);
     expect(slugSchema.safeParse("../etc/passwd").success).toBe(false);
+  });
+});
+
+describe("Phase 5 — 16 Designer New Year Frame Catalog", () => {
+  it("contains exactly 16 unique frames spanning all 4 categories", () => {
+    expect(NEW_YEAR_FRAMES).toHaveLength(16);
+    const ids = new Set(NEW_YEAR_FRAMES.map((f) => f.id));
+    expect(ids.size).toBe(16);
+    for (const cat of FRAME_CATEGORIES) {
+      expect(NEW_YEAR_FRAMES.filter((f) => f.category === cat).length).toBe(4);
+    }
   });
 });
