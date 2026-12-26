@@ -103,7 +103,7 @@ export default function HomePage() {
             <div className="space-y-4">
               <h1 className="font-serif text-5xl leading-[1.03] font-semibold tracking-tight text-snow-white sm:text-6xl lg:text-[4.35rem]">
                 Welcome 2027 with something they will{" "}
-                <span className="italic text-champagne-gold">actually keep.</span>
+                <span className="ny-text-shimmer italic">actually keep.</span>
               </h1>
               <p className="font-sans text-lg font-normal tracking-wide text-champagne-gold/95 sm:text-xl">
                 {BRAND.tagline}

@@ -49,7 +49,7 @@
   --color-snow-white: #FFFDF9;
 
   --font-serif: var(--font-cormorant), "Cormorant Garamond", Georgia, "Times New Roman", serif;
-  --font-sans: var(--font-lato), -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  --font-sans: var(--font-jakarta), "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
   --font-mono: var(--font-source-code-pro), ui-monospace, SFMono-Regular, Menlo, monospace;
 
   --radius-sm: 4px;
@@ -143,6 +143,28 @@ body {
   50% {
     opacity: 0.92;
   }
+}
+
+@keyframes ny-aurora-drift {
+  0%, 100% {
+    background-position: 0% 50%;
+  }
+  50% {
+    background-position: 100% 50%;
+  }
+}
+
+.ny-text-shimmer {
+  background: linear-gradient(120deg, #F6E2B0 0%, #FFFDF9 38%, #E5C583 65%, #F6E2B0 100%);
+  background-size: 220% auto;
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  animation: ny-aurora-drift 7.5s ease-in-out infinite;
+}
+
+.ny-tabular {
+  font-variant-numeric: tabular-nums;
 }
 
 .ny-float {
