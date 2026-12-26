@@ -36,15 +36,23 @@ export async function GET(
       );
     }
 
-    return NextResponse.json({
-      board: {
-        slug: row.slug,
-        ownerName: row.ownerName,
-        year: row.year,
-        goals: row.goalsJson,
-        createdAt: row.createdAt.toISOString(),
+    return NextResponse.json(
+      {
+        board: {
+          slug: row.slug,
+          ownerName: row.ownerName,
+          year: row.year,
+          goals: row.goalsJson,
+          createdAt: row.createdAt.toISOString(),
+        },
       },
-    });
+      {
+        headers: {
+          "Cache-Control": "no-store",
+          "X-Robots-Tag": "noindex, nofollow",
+        },
+      },
+    );
   } catch (error) {
     console.error("[resolutions GET]", error);
     return NextResponse.json(

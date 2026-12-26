@@ -52,7 +52,15 @@ export async function GET(
       .orderBy(desc(groupRoomEntries.createdAt))
       .limit(100);
 
-    return NextResponse.json({ room, entries });
+    return NextResponse.json(
+      { room, entries },
+      {
+        headers: {
+          "Cache-Control": "no-store",
+          "X-Robots-Tag": "noindex, nofollow",
+        },
+      },
+    );
   } catch (error) {
     console.error("[groups GET]", error);
     return NextResponse.json(
