@@ -312,7 +312,7 @@ export function PublicGiftReveal({
             {effectiveMusicSrc && <FestiveSoundToggle />}
           </div>
 
-          <h1 className="font-serif text-4xl font-semibold text-snow-white sm:text-6xl sm:leading-[1.1]">
+          <h1 className="font-display text-4xl font-semibold text-snow-white sm:text-6xl sm:leading-[1.08]">
             {gift.messageTitle || "A Little Surprise, Made Just for You"}
           </h1>
 
@@ -468,21 +468,21 @@ export function PublicGiftReveal({
                     <p className="font-mono text-[11px] tracking-[0.2em] text-velvet-burgundy uppercase">
                       Personal Letter
                     </p>
-                    <h2 className="font-serif text-3xl font-semibold text-midnight-forest">
+                    <h2 className="font-headline text-3xl font-normal text-midnight-forest">
                       {gift.recipientGreeting || `Dearest ${gift.recipientName},`}
                     </h2>
                     <p
                       className={cn(
-                        "whitespace-pre-line text-base leading-8 text-midnight-forest/90",
+                        "whitespace-pre-line font-serif text-lg leading-8 text-midnight-forest/92 sm:text-xl",
                         gift.messageStyle === "italic" && "italic",
                         gift.messageStyle === "handwriting" &&
-                          "font-serif text-xl italic",
+                          "font-script text-2xl sm:text-3xl leading-relaxed",
                       )}
                     >
                       {gift.personalMessage}
                     </p>
                     <div className="border-t border-midnight-forest/15 pt-5">
-                      <p className="font-serif text-2xl italic text-velvet-burgundy">
+                      <p className="font-script text-3xl text-velvet-burgundy sm:text-4xl">
                         {signature}, {gift.senderName}
                       </p>
                       <p className="mt-1 font-mono text-xs text-midnight-forest/65">
@@ -627,7 +627,7 @@ export function PublicGiftReveal({
                         "Thank you for making this year brighter."}
                       ”
                     </blockquote>
-                    <p className="text-sm font-medium text-champagne-gold">
+                    <p className="font-script text-3xl text-metallic-gold">
                       — {signature}, {gift.senderName}
                     </p>
 

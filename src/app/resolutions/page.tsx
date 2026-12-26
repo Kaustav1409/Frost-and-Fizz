@@ -226,7 +226,7 @@ export default function ResolutionsPage() {
               <Target className="h-4 w-4" aria-hidden="true" />
               2027 Resolution Studio
             </p>
-            <h1 className="font-serif text-4xl font-semibold text-snow-white sm:text-5xl">
+            <h1 className="font-display text-4xl font-semibold text-snow-white sm:text-5xl">
               Shape your year with intention.
             </h1>
           </div>

@@ -129,14 +129,17 @@ export default function HomePage() {
             </div>
 
             <div className="space-y-4">
-              <h1 className="font-serif text-5xl leading-[1.03] font-semibold tracking-tight text-snow-white sm:text-6xl lg:text-[4.35rem]">
+              <p className="font-script text-3xl text-metallic-gold sm:text-4xl">
+                Cheers to 2027
+              </p>
+              <h1 className="font-display text-5xl leading-[1.02] font-semibold tracking-tight text-snow-white sm:text-6xl lg:text-[4.5rem]">
                 Welcome 2027 with something they will{" "}
                 <span className="ny-text-shimmer italic">actually keep.</span>
               </h1>
-              <p className="font-sans text-lg font-normal tracking-wide text-champagne-gold/95 sm:text-xl">
+              <p className="font-headline text-xl font-normal tracking-wide text-champagne-gold/95 sm:text-2xl">
                 {BRAND.tagline}
               </p>
-              <p className="max-w-xl text-base leading-relaxed text-soft-silver/85">
+              <p className="max-w-xl font-serif text-lg leading-relaxed text-soft-silver/90 sm:text-xl">
                 Move beyond a copy-pasted midnight text. Craft personalized New Year
                 digital gifts, time capsules, animated GIFs, social posts, and playable
                 party games — delivered via one private, unforgettable link.
@@ -144,11 +147,16 @@ export default function HomePage() {
             </div>
 
             <div className="flex flex-wrap items-center gap-3.5">
-              <StyledLink href="/create" variant="pill-primary" size="lg">
+              <StyledLink
+                href="/create"
+                variant="pill-primary"
+                size="lg"
+                className="ny-shimmer-cta text-obsidian-black font-semibold"
+              >
                 Create Your New Year Gift
                 <ArrowRight className="ml-2 h-4 w-4" aria-hidden="true" />
               </StyledLink>
-              <StyledLink href="/experiences" variant="pill" size="lg">
+              <StyledLink href="/experiences" variant="pill" size="lg" className="ny-glass">
                 Explore New Year Experiences
               </StyledLink>
               <StyledLink
@@ -165,6 +173,10 @@ export default function HomePage() {
           </div>
 
           <div className="relative flex flex-col items-center justify-center">
+            <div
+              aria-hidden="true"
+              className="ny-halo-breathe pointer-events-none absolute h-72 w-72 rounded-full bg-radial from-champagne-gold/25 via-violet-accent/14 to-transparent blur-2xl sm:h-96 sm:w-96"
+            />
             <NewYearTimepiece targetYear={2027} progressPercent={98.6} />
             <p className="mt-2 text-center font-mono text-[11px] uppercase tracking-[0.24em] text-soft-silver/70">
               Move pointer to tilt · Real-time midnight timepiece
@@ -173,9 +185,14 @@ export default function HomePage() {
         </Container>
       </section>
 
+      {/* ORNAMENTAL DIVIDER */}
+      <Container>
+        <div className="ny-ribbon-rule" aria-hidden="true" />
+      </Container>
+
       {/* EDITORIAL STORYTELLING BAND */}
-      <section className="border-y border-champagne-gold/12 bg-[#03050C]/65 py-16 sm:py-20">
-        <Container className="grid gap-10 lg:grid-cols-3">
+      <section className="py-16 sm:py-20">
+        <Container className="grid gap-6 lg:grid-cols-3">
           {[
             {
               step: "01",
@@ -193,14 +210,14 @@ export default function HomePage() {
               body: "Optional passcode lock, scheduled midnight reveal, and download-ready keepsakes ensure every private memory stays yours.",
             },
           ].map((item) => (
-            <div key={item.step} className="space-y-3">
+            <div key={item.step} className="ny-glass rounded-3xl p-7 space-y-3">
               <span className="font-mono text-xs tracking-[0.25em] text-champagne-gold">
                 {item.step}
               </span>
-              <h2 className="font-serif text-2xl font-semibold text-snow-white">
+              <h2 className="font-headline text-2xl font-normal text-snow-white">
                 {item.title}
               </h2>
-              <p className="text-sm leading-relaxed text-soft-silver/80">
+              <p className="text-sm leading-relaxed text-soft-silver/82">
                 {item.body}
               </p>
             </div>
@@ -216,7 +233,7 @@ export default function HomePage() {
               <p className="font-mono text-xs uppercase tracking-[0.24em] text-champagne-gold">
                 Signature Studios
               </p>
-              <h2 className="font-serif text-4xl font-semibold text-snow-white sm:text-5xl">
+              <h2 className="font-headline text-4xl font-normal text-snow-white sm:text-5xl">
                 Every way to celebrate 2027.
               </h2>
             </div>
@@ -248,10 +265,10 @@ export default function HomePage() {
                         <Icon className="h-5 w-5" aria-hidden="true" />
                       </span>
                     </div>
-                    <h3 className="font-serif text-3xl font-semibold text-snow-white sm:text-4xl">
+                    <h3 className="font-headline text-3xl font-normal text-snow-white sm:text-4xl">
                       {exp.title}
                     </h3>
-                    <p className="max-w-lg text-sm leading-relaxed text-soft-silver/85 sm:text-base">
+                    <p className="max-w-lg font-serif text-lg leading-relaxed text-soft-silver/88">
                       {exp.description}
                     </p>
                   </div>
@@ -274,7 +291,7 @@ export default function HomePage() {
               <p className="font-mono text-xs uppercase tracking-[0.24em] text-champagne-gold">
                 Real Preview
               </p>
-              <h2 className="font-serif text-3xl font-semibold text-snow-white sm:text-5xl">
+              <h2 className="font-headline text-3xl font-normal text-snow-white sm:text-5xl">
                 Crafted like a keepsake, not a template.
               </h2>
             </div>
@@ -294,16 +311,16 @@ export default function HomePage() {
               <p className="font-mono text-[10px] font-semibold uppercase tracking-[0.24em] text-[#7767C8]">
                 Sample Keepsake Letter
               </p>
-              <h3 className="mt-4 font-serif text-3xl font-semibold text-[#080B18]">
+              <h3 className="mt-4 font-display text-3xl font-semibold text-[#080B18]">
                 Dearest Maya,
               </h3>
-              <p className="mt-4 text-sm leading-7 text-[#10182B]/85 sm:text-base">
+              <p className="mt-4 font-serif text-lg leading-7 text-[#10182B]/90 sm:text-xl">
                 Before the clock turns to 2027, I wanted to pause and keep our
                 favorite memories in one place — the midnight drives, the honest
                 talks, and every small laugh that made this year brighter.
               </p>
               <div className="mt-7 flex items-center justify-between border-t border-[#080B18]/12 pt-5">
-                <p className="font-serif text-xl italic text-[#2A1F4D]">
+                <p className="font-script text-3xl text-[#24193E]">
                   With gratitude, Aarav
                 </p>
                 <span className="rounded-full border border-[#D8B56D]/70 bg-[#D8B56D]/20 px-3 py-1 font-mono text-[10px] font-semibold uppercase tracking-[0.16em] text-[#080B18]">
@@ -363,7 +380,7 @@ export default function HomePage() {
             <p className="font-mono text-xs uppercase tracking-[0.24em] text-luminous-turquoise">
               Interactive Celebration
             </p>
-            <h2 className="font-serif text-3xl font-semibold text-snow-white sm:text-4xl">
+            <h2 className="font-headline text-3xl font-normal text-snow-white sm:text-4xl">
               Play together. Wish together. Enter 2027 together.
             </h2>
           </div>
@@ -433,19 +450,27 @@ export default function HomePage() {
                 <Clock className="h-4 w-4" aria-hidden="true" />
                 Before the Clock Strikes Twelve
               </p>
-              <h2 className="font-serif text-4xl font-semibold text-snow-white sm:text-5xl">
+              <h2 className="font-display text-4xl font-semibold text-snow-white sm:text-5xl">
                 Make someone smile the moment 2027 begins.
               </h2>
-              <p className="text-base leading-relaxed text-soft-silver/85">
+              <p className="font-script text-3xl text-metallic-gold">
+                Give a memory they will treasure
+              </p>
+              <p className="font-serif text-lg leading-relaxed text-soft-silver/88">
                 Start your personalized New Year gift in seconds — share privately
                 with a passcode or schedule it to unlock right at midnight.
               </p>
               <div className="flex flex-wrap items-center justify-center gap-4 pt-2">
-                <StyledLink href="/create" variant="pill-primary" size="lg">
+                <StyledLink
+                  href="/create"
+                  variant="pill-primary"
+                  size="lg"
+                  className="ny-shimmer-cta text-obsidian-black font-semibold"
+                >
                   Create Your New Year Gift
                   <ArrowRight className="ml-2 h-4 w-4" aria-hidden="true" />
                 </StyledLink>
-                <StyledLink href="/countdown" variant="pill" size="lg">
+                <StyledLink href="/countdown" variant="pill" size="lg" className="ny-glass">
                   Open Midnight Countdown
                 </StyledLink>
               </div>

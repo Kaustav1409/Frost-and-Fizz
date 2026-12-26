@@ -11,10 +11,10 @@ export default function SocialStudioPage() {
             <Sparkles className="h-3.5 w-3.5" aria-hidden="true" />
             New Year Social Media Studio
           </p>
-          <h1 className="font-serif text-4xl font-semibold text-snow-white sm:text-5xl">
+          <h1 className="font-display text-4xl font-semibold text-snow-white sm:text-5xl">
             Design posts built for midnight.
           </h1>
-          <p className="text-base leading-relaxed text-soft-silver/85">
+          <p className="font-serif text-lg leading-relaxed text-soft-silver/88 sm:text-xl">
             Create Instagram Stories, Posts, WhatsApp Status cards, and Facebook
             greetings with your own photo and export at exact platform resolution.
           </p>

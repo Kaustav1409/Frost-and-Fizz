@@ -144,10 +144,10 @@ export default function GroupsPage() {
             <Users className="h-4 w-4" aria-hidden="true" />
             Group New Year Experiences
           </p>
-          <h1 className="font-serif text-4xl font-semibold text-snow-white sm:text-5xl">
+          <h1 className="font-display text-4xl font-semibold text-snow-white sm:text-5xl">
             Celebrate together in a shared room.
           </h1>
-          <p className="text-base leading-relaxed text-soft-silver/85">
+          <p className="font-serif text-lg leading-relaxed text-soft-silver/88 sm:text-xl">
             Create a live persistent room code for your circle or join an
             existing room to share wishes and 2026 memories.
           </p>
