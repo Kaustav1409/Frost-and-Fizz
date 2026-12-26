@@ -1,104 +1,81 @@
 "use client";
 
-import { Hand } from "lucide-react";
 import { BrandWordmark } from "@/components/design-system/BrandWordmark";
 import { Container } from "@/components/design-system/Container";
-import { FestiveSoundToggle, useSantaCursor } from "@/components/festive";
+import { NewYearSoundToggle } from "@/components/newyear/NewYearSoundToggle";
 import { StyledLink } from "@/components/ui/Link";
 
-const FOOTER_LINKS = [
-  { href: "/#experiences", label: "Experiences" },
-  { href: "/experiences/tree-of-appreciation", label: "Christmas" },
-  { href: "/experiences/new-year-wish-jar", label: "New Year" },
-  { href: "/photo-studio", label: "Photo Studio" },
-  { href: "/gif-video-maker", label: "GIF & Video Maker" },
+const FOOTER_GROUPS = [
+  {
+    title: "Create",
+    links: [
+      { href: "/create", label: "Digital Gift Creator" },
+      { href: "/social-studio", label: "Social Media Studio" },
+      { href: "/gif-video-maker", label: "Animated GIF Studio" },
+      { href: "/capsule", label: "Memory Capsule" },
+    ],
+  },
+  {
+    title: "Celebrate",
+    links: [
+      { href: "/games", label: "New Year Games" },
+      { href: "/countdown", label: "Live Countdown" },
+      { href: "/wish-wall", label: "Wish Wall" },
+      { href: "/resolutions", label: "2027 Resolutions" },
+      { href: "/groups", label: "Group Rooms" },
+    ],
+  },
+  {
+    title: "Trust",
+    links: [
+      { href: "/privacy", label: "Privacy Policy" },
+      { href: "/terms", label: "Terms of Service" },
+      { href: "/contact", label: "Contact & Support" },
+      { href: "/status", label: "System Status" },
+      { href: "/design-system", label: "Design System" },
+    ],
+  },
 ] as const;
 
 export function SiteFooter() {
-  const { enabled: santaCursorOn, supported: cursorSupported, toggleCursor } =
-    useSantaCursor();
-
   return (
-    <footer className="relative z-10 border-t border-champagne-gold/15 bg-midnight-navy/75 py-12">
-      <Container className="flex flex-col gap-8 lg:flex-row lg:items-center lg:justify-between">
-        <BrandWordmark size="sm" href="/" />
+    <footer className="relative z-10 border-t border-champagne-gold/15 bg-[#03050C]/90 py-14">
+      <Container>
+        <div className="grid gap-10 lg:grid-cols-[1.4fr_1fr_1fr_1fr]">
+          <div className="space-y-4">
+            <BrandWordmark size="sm" href="/" />
+            <p className="max-w-xs text-sm leading-relaxed text-soft-silver/75">
+              A private, refined digital gifting destination crafted exclusively
+              for New Year 2027. No account required to create or open a memory.
+            </p>
+            <NewYearSoundToggle showVolume />
+          </div>
 
-        <nav
-          aria-label="Footer navigation"
-          className="flex flex-wrap items-center gap-x-6 gap-y-2"
-        >
-          {FOOTER_LINKS.map((item) => (
-            <StyledLink
-              key={item.label}
-              href={item.href}
-              variant="nav"
-              className="text-xs font-medium tracking-wide text-warm-ivory/80 hover:text-champagne-gold sm:text-sm"
-            >
-              {item.label}
-            </StyledLink>
+          {FOOTER_GROUPS.map((group) => (
+            <div key={group.title} className="space-y-3">
+              <p className="text-xs font-semibold uppercase tracking-[0.18em] text-champagne-gold/90">
+                {group.title}
+              </p>
+              <ul className="space-y-2">
+                {group.links.map((item) => (
+                  <li key={item.href}>
+                    <StyledLink
+                      href={item.href}
+                      variant="nav"
+                      className="text-sm text-soft-silver/80 hover:text-champagne-gold"
+                    >
+                      {item.label}
+                    </StyledLink>
+                  </li>
+                ))}
+              </ul>
+            </div>
           ))}
-        </nav>
+        </div>
 
-        <div className="flex flex-col items-start gap-3 lg:items-end">
-          <div className="flex flex-wrap items-center gap-2">
-            <FestiveSoundToggle showVolume />
-            {cursorSupported && (
-              <button
-                type="button"
-                onClick={toggleCursor}
-                aria-pressed={santaCursorOn}
-                className="ff-hover-cta inline-flex h-8 cursor-pointer items-center gap-1.5 rounded-full border border-champagne-gold/25 bg-midnight-forest/70 px-3 text-[11px] font-medium text-warm-ivory/80 hover:border-champagne-gold/60 hover:text-snow-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-champagne-gold"
-              >
-                <Hand className="h-3.5 w-3.5 text-champagne-gold" aria-hidden="true" />
-                <span>{santaCursorOn ? "Santa Cursor: On" : "Native Cursor"}</span>
-              </button>
-            )}
-          </div>
-          <p className="text-xs text-warm-ivory/65">
-            © 2026 Frost &amp; Fizz. Crafted for winter wonder.
-          </p>
-          <div className="flex flex-wrap items-center gap-x-3 gap-y-1.5 text-[11px] text-warm-ivory/65">
-            <StyledLink
-              href="/privacy"
-              variant="nav"
-              className="text-[11px] text-warm-ivory/75 hover:text-champagne-gold focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-champagne-gold"
-            >
-              Privacy Policy
-            </StyledLink>
-            <span aria-hidden="true">·</span>
-            <StyledLink
-              href="/terms"
-              variant="nav"
-              className="text-[11px] text-warm-ivory/75 hover:text-champagne-gold focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-champagne-gold"
-            >
-              Terms of Service
-            </StyledLink>
-            <span aria-hidden="true">·</span>
-            <StyledLink
-              href="/contact"
-              variant="nav"
-              className="text-[11px] text-warm-ivory/75 hover:text-champagne-gold focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-champagne-gold"
-            >
-              Contact &amp; Support
-            </StyledLink>
-          </div>
-          <div className="flex items-center gap-3 text-[11px] text-warm-ivory/50">
-            <StyledLink
-              href="/design-system"
-              variant="nav"
-              className="text-[11px] text-warm-ivory/55 hover:text-champagne-gold"
-            >
-              Design System
-            </StyledLink>
-            <span aria-hidden="true">·</span>
-            <StyledLink
-              href="/status"
-              variant="nav"
-              className="text-[11px] text-warm-ivory/55 hover:text-champagne-gold"
-            >
-              System Status
-            </StyledLink>
-          </div>
+        <div className="mt-12 flex flex-col gap-3 border-t border-champagne-gold/10 pt-6 text-xs text-soft-silver/60 sm:flex-row sm:items-center sm:justify-between">
+          <p>© 2026–2027 The New Year Gift. Crafted for midnight memories.</p>
+          <p>New Year 2027 Edition · Private &amp; Account-Free</p>
         </div>
       </Container>
     </footer>
