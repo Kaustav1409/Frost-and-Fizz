@@ -18,7 +18,6 @@ import { Container } from "@/components/design-system/Container";
 import {
   FESTIVE_EASE,
   FestiveSoundToggle,
-  HangingOrnaments,
 } from "@/components/festive";
 import { NewYearWishJarInteractive } from "@/components/experiences/NewYearWishJarInteractive";
 import { TreeOfAppreciationInteractive } from "@/components/experiences/TreeOfAppreciationInteractive";
@@ -52,6 +51,7 @@ export function PublicGiftReveal({
   const [unlockError, setUnlockError] = useState<string | null>(null);
   const [unwrapped, setUnwrapped] = useState(false);
   const [selectedOrnamentIndex, setSelectedOrnamentIndex] = useState(0);
+  const [failedMediaIds, setFailedMediaIds] = useState<Record<string, boolean>>({});
 
   const giftMusicTrackId =
     initialResult.state === "ready" ? initialResult.gift.musicTrack : undefined;
@@ -103,7 +103,7 @@ export function PublicGiftReveal({
                 href="/"
                 className="inline-flex h-11 items-center justify-center rounded-full bg-champagne-gold px-6 text-sm font-semibold text-midnight-forest hover:bg-warm-ivory"
               >
-                Visit Frost &amp; Fizz
+                Visit The New Year Gift
               </Link>
             </div>
           </Card>
@@ -157,7 +157,6 @@ export function PublicGiftReveal({
             variant="burgundy"
             className="relative overflow-hidden space-y-5 p-10"
           >
-            <HangingOrnaments className="opacity-65" />
             <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-full border border-champagne-gold/40 bg-midnight-forest text-champagne-gold">
               <CalendarClock className="h-5 w-5" aria-hidden="true" />
             </div>
@@ -230,7 +229,6 @@ export function PublicGiftReveal({
             variant="elevated"
             className="relative overflow-hidden space-y-6 p-8 text-center sm:p-10"
           >
-            <HangingOrnaments className="opacity-65" />
             <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-full border border-champagne-gold/40 bg-velvet-burgundy text-champagne-gold">
               <Lock className="h-6 w-6" aria-hidden="true" />
             </div>
@@ -279,7 +277,7 @@ export function PublicGiftReveal({
     );
   }
 
-  // Authorized & Ready: Cinematic Christmas Reveal
+  // Authorized & Ready: Cinematic Midnight Luxury Reveal
   const { gift } = initialResult;
   const template = getTemplateById(gift.templateId as CreatorTemplateId);
   const theme = getThemeById(gift.themeId as CreatorThemeId);
@@ -298,8 +296,6 @@ export function PublicGiftReveal({
         theme.surfaceClass,
       )}
     >
-      <HangingOrnaments />
-
       <Container size="narrow" className="relative space-y-16">
         {/* Stage 1: Personalized Welcome */}
         <motion.section
@@ -366,14 +362,23 @@ export function PublicGiftReveal({
                       Take your time. There&apos;s something heartfelt inside.
                     </p>
                   </div>
-                  <Button
-                    variant="primary"
-                    size="lg"
-                    leftIcon={<Gift className="h-4 w-4" aria-hidden="true" />}
-                    onClick={() => setUnwrapped(true)}
-                  >
-                    Unwrap Your Gift
-                  </Button>
+                  <div className="flex flex-col items-center gap-3">
+                    <Button
+                      variant="primary"
+                      size="lg"
+                      leftIcon={<Gift className="h-4 w-4" aria-hidden="true" />}
+                      onClick={() => setUnwrapped(true)}
+                    >
+                      Unwrap Your Gift
+                    </Button>
+                    <button
+                      type="button"
+                      onClick={() => setUnwrapped(true)}
+                      className="cursor-pointer text-xs font-medium text-soft-silver/70 underline-offset-4 transition-colors hover:text-champagne-gold hover:underline"
+                    >
+                      Skip intro &amp; read letter
+                    </button>
+                  </div>
                 </Card>
               </motion.div>
             ) : (
@@ -513,11 +518,24 @@ export function PublicGiftReveal({
                           }}
                           className="overflow-hidden rounded-2xl border border-champagne-gold/30 bg-deep-evergreen/75 ff-card-glow"
                         >
-                          {photo.mimeType?.startsWith("video/") ? (
+                          {failedMediaIds[photo.id] ? (
+                            <div className="flex aspect-[4/3] w-full flex-col items-center justify-center gap-2 bg-midnight-navy/90 px-6 text-center text-soft-silver/75">
+                              <Sparkles className="h-5 w-5 text-champagne-gold/70" aria-hidden="true" />
+                              <p className="text-xs font-medium">
+                                This media file could not be loaded right now.
+                              </p>
+                            </div>
+                          ) : photo.mimeType?.startsWith("video/") ? (
                             <video
                               src={photo.url}
                               controls
                               playsInline
+                              onError={() =>
+                                setFailedMediaIds((prev) => ({
+                                  ...prev,
+                                  [photo.id]: true,
+                                }))
+                              }
                               className="aspect-[4/3] w-full bg-midnight-navy object-cover"
                             />
                           ) : (
@@ -525,6 +543,12 @@ export function PublicGiftReveal({
                             <img
                               src={photo.url}
                               alt={photo.caption || "Shared keepsake memory"}
+                              onError={() =>
+                                setFailedMediaIds((prev) => ({
+                                  ...prev,
+                                  [photo.id]: true,
+                                }))
+                              }
                               className="aspect-[4/3] w-full object-cover"
                             />
                           )}

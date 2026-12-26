@@ -306,6 +306,13 @@ export function SocialMediaStudio() {
   const [photoOffsetY, setPhotoOffsetY] = useState(0);
   const [exportFormat, setExportFormat] = useState<"png" | "jpeg">("png");
 
+  useEffect(() => {
+    const requested = new URLSearchParams(window.location.search).get("frame");
+    if (requested && NEW_YEAR_FRAMES.some((f) => f.id === requested)) {
+      setFrameId(requested);
+    }
+  }, []);
+
   const frame = getFrameById(frameId);
   const filter = FILTERS.find((f) => f.id === filterId) ?? FILTERS[0];
   const visibleFrames =

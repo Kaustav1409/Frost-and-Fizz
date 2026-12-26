@@ -2,50 +2,51 @@
 
 :root {
   /* The New Year Gift — Midnight Luxury Palette */
-  --ny-midnight-navy: #070B18;
-  --ny-obsidian-black: #03050C;
-  --ny-deep-sapphire: #0E1A36;
-  --ny-champagne-gold: #E5C583;
-  --ny-warm-ivory: #F8F4EC;
-  --ny-soft-silver: #CBD5E1;
-  --ny-midnight-violet: #2A1F4D;
+  --ny-midnight-navy: #080B18;
+  --ny-obsidian-black: #04060E;
+  --ny-deep-sapphire: #10182B;
+  --ny-champagne-gold: #D8B56D;
+  --ny-warm-ivory: #F7F2E8;
+  --ny-soft-silver: #C7CBD5;
+  --ny-midnight-violet: #7767C8;
   --ny-luminous-turquoise: #4AD8D2;
   --ny-snow-white: #FFFDF9;
 
   /* Mapped surface tokens for shared components */
-  --ff-midnight-forest: #070B18;
-  --ff-deep-evergreen: #0E1A36;
+  --ff-midnight-forest: #080B18;
+  --ff-deep-evergreen: #10182B;
   --ff-velvet-burgundy: #2A1F4D;
-  --ff-champagne-gold: #E5C583;
-  --ff-warm-ivory: #F8F4EC;
-  --ff-midnight-navy: #03050C;
+  --ff-champagne-gold: #D8B56D;
+  --ff-warm-ivory: #F7F2E8;
+  --ff-midnight-navy: #04060E;
   --ff-snow-white: #FFFDF9;
 
-  --ff-surface-base: #070B18;
-  --ff-surface-elevated: #0E1A36;
-  --ff-surface-overlay: rgba(3, 5, 12, 0.82);
-  --ff-border-subtle: rgba(229, 197, 131, 0.22);
-  --ff-border-strong: rgba(229, 197, 131, 0.58);
-  --ff-text-primary: #F8F4EC;
-  --ff-text-muted: rgba(203, 213, 225, 0.82);
-  --ff-glow-gold: rgba(229, 197, 131, 0.18);
+  --ff-surface-base: #080B18;
+  --ff-surface-elevated: #10182B;
+  --ff-surface-overlay: rgba(4, 6, 14, 0.84);
+  --ff-border-subtle: rgba(216, 181, 109, 0.22);
+  --ff-border-strong: rgba(216, 181, 109, 0.58);
+  --ff-text-primary: #F7F2E8;
+  --ff-text-muted: rgba(199, 203, 213, 0.85);
+  --ff-glow-gold: rgba(216, 181, 109, 0.18);
 }
 
 @theme inline {
   /* New Year semantic tokens */
-  --color-obsidian-black: #03050C;
-  --color-deep-sapphire: #0E1A36;
+  --color-obsidian-black: #04060E;
+  --color-deep-sapphire: #10182B;
   --color-midnight-violet: #2A1F4D;
+  --color-violet-accent: #7767C8;
   --color-luminous-turquoise: #4AD8D2;
-  --color-soft-silver: #CBD5E1;
+  --color-soft-silver: #C7CBD5;
 
   /* Backwards-compatible aliases remapped to New Year palette */
-  --color-midnight-forest: #070B18;
-  --color-deep-evergreen: #0E1A36;
+  --color-midnight-forest: #080B18;
+  --color-deep-evergreen: #10182B;
   --color-velvet-burgundy: #2A1F4D;
-  --color-champagne-gold: #E5C583;
-  --color-warm-ivory: #F8F4EC;
-  --color-midnight-navy: #03050C;
+  --color-champagne-gold: #D8B56D;
+  --color-warm-ivory: #F7F2E8;
+  --color-midnight-navy: #04060E;
   --color-snow-white: #FFFDF9;
 
   --font-serif: var(--font-cormorant), "Cormorant Garamond", Georgia, "Times New Roman", serif;
